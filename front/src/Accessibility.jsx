@@ -3,6 +3,7 @@ import FontDropdown from './accessibility-helpers/FontDropdown';
 import SwitchSlider from './accessibility-helpers/SwitchSlider';
 import TextSizeSlider from './accessibility-helpers/TextSizeSlider'
 import Magnifier from './accessibility-helpers/Magnifier';
+import Narrator from './accessibility-helpers/Narrator';
 
 
 // function that displays accessibility settings and handles switches
@@ -31,12 +32,20 @@ function Accessibility() {
     localStorage.setItem('magnifier', String(isMagnifier));
   }, [isMagnifier]);
 
-  const [isNarrator, setIsNarrator] = useState(false);
+  const [isNarrator, setIsNarrator] = useState(() => {
+    return localStorage.getItem('narrator') === 'true';
+  });
+
+  useEffect(() => {
+    localStorage.setItem('narrator', String(isNarrator));
+  }, [isNarrator]);
 
   //displays accessibility options
   return (
     <main className="accessibility-container">
       <Magnifier isActive={isMagnifier} zoom={1.75} size={180} />
+      <Narrator isActive={isNarrator} />
+      
       <div className="accessibility-content">
         <h1>Accessibility</h1>
         <TextSizeSlider />
