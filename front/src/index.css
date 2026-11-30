@@ -1,9 +1,22 @@
 :root {
-  --ink: #172536;
-  --muted: #5d6f82;
-  --navy: #06264b;
-  --line: #d9e1ea;
-  --chat-bg: #f4f7fb;
+  color-scheme: light dark;
+  --ink: light-dark(#172536, #f7f3eb);
+  --muted: light-dark(#5d6f82, #a0aec0);
+  --navy: light-dark(#06264b, #c3d1e0);
+  --line: light-dark(#d9e1ea, #3a4a5c);
+  --chat-bg: light-dark(#f4f7fb, #1e2c3d);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+html {
+  font-size: var(--font-size, 16px);
 }
 
 body {
@@ -12,7 +25,7 @@ body {
   /* How much the 1920 x 1080 design is scaled to fill the window, same as background-size: cover */
   --wallpaper-scale: max(calc(100vw / 1920), calc(100vh / 1080));
 
-  background-color: #f7f3eb;
+  background-color: light-dark(#f7f3eb, #172536);
 
   /* Two layers, the first is on top: Steve Jobs (calm face), then the pastel background */
   background-image:
@@ -32,7 +45,7 @@ body {
   background-repeat: no-repeat;
   background-attachment: fixed;
   color: var(--ink);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--chosen-font, Arial), Arial, Helvetica, sans-serif;
 }
 
 /* The face of Steve Jobs follows his mood. App.jsx sets data-mood on the body,
@@ -77,6 +90,10 @@ body[data-mood='delighted'] {
   padding: 24px 16px;
 }
 
+select{
+  font: inherit;
+}
+
 /* Main chat panel */
 .container {
   box-sizing: border-box;
@@ -86,9 +103,9 @@ body[data-mood='delighted'] {
   max-width: 700px;
   max-height: 100%;
   padding: 28px;
-  border: 1px solid rgb(255 255 255 / 70%);
+  border: 1px solid light-dark(rgb(255 255 255 / 70%), rgb(255 255 255 / 15%));
   border-radius: 22px;
-  background-color: rgb(255 255 255 / 92%);
+  background-color: light-dark(rgb(255 255 255 / 92%), rgb(23 37 54 / 85%));
   box-shadow:
     0 24px 60px rgb(23 37 54 / 18%),
     0 2px 8px rgb(23 37 54 / 6%);
@@ -133,7 +150,7 @@ body[data-mood='delighted'] {
   border-radius: 14px;
   background-color: var(--chat-bg);
   box-shadow: inset 0 2px 6px rgb(23 37 54 / 4%);
-  scrollbar-color: #c3cedb transparent;
+  scrollbar-color: light-dark(#c3cedb, #3a4a5c) transparent;
   scrollbar-width: thin;
 }
 
@@ -143,7 +160,7 @@ body[data-mood='delighted'] {
 
 .chat-history::-webkit-scrollbar-thumb {
   border-radius: 999px;
-  background-color: #c3cedb;
+  background-color: light-dark(#c3cedb, #3a4a5c);
 }
 
 .chat-empty {
@@ -181,9 +198,9 @@ body[data-mood='delighted'] {
   max-width: 80%;
   margin: 0;
   padding: 10px 14px;
-  border: 1px solid #d7dee6;
+  border: 1px solid var(--line);
   border-radius: 16px;
-  background-color: #ffffff;
+  background-color: light-dark(#ffffff, #1e2c3d);
   color: var(--ink);
   font-size: 0.95rem;
   line-height: 1.45;
@@ -195,7 +212,7 @@ body[data-mood='delighted'] {
   border-color: var(--navy);
   border-bottom-right-radius: 4px;
   background-color: var(--navy);
-  color: #ffffff;
+  color: light-dark(#ffffff, #172536);
 }
 
 .bubble-bot {
@@ -225,20 +242,20 @@ body[data-mood='delighted'] {
   padding: 13px 16px;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background-color: #ffffff;
+  background-color: light-dark(#ffffff, #1e2c3d);
   color: inherit;
   font: inherit;
   transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 
 .chat-form input::placeholder {
-  color: #93a1b1;
+  color: light-dark(#93a1b1, #a0aec0);
 }
 
 .chat-form input:focus {
   outline: none;
   border-color: var(--navy);
-  box-shadow: 0 0 0 3px rgb(6 38 75 / 12%);
+  box-shadow: 0 0 0 3px light-dark(rgb(6 38 75 / 12%), rgb(195 209 224 / 22%));
 }
 
 .chat-form button {
@@ -248,8 +265,8 @@ body[data-mood='delighted'] {
   padding: 13px 20px;
   border: 1px solid transparent;
   border-radius: 12px;
-  background: linear-gradient(160deg, #0a3160, var(--navy));
-  color: #ffffff;
+  background: linear-gradient(160deg, light-dark(#0a3160, #dce6f2), var(--navy));
+  color: light-dark(#ffffff, #172536);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
@@ -379,17 +396,17 @@ body[data-mood='delighted'] {
 }
 
 .bubble-user .bubble-meta {
-  color: #c5d2e2;
+  color: light-dark(#c5d2e2, #3a4a5c);
 }
 
 .message-ticks {
   display: inline-flex;
   flex-shrink: 0;
-  color: #b0bac6;
+  color: light-dark(#b0bac6, #6b7280);
 }
 
 .message-ticks-read {
-  color: #67c7ff;
+  color: light-dark(#67c7ff, #1d4ed8);
 }
 
 .message-ticks svg {
@@ -426,38 +443,38 @@ body[data-mood='delighted'] {
 
 /* Mood 50–59. */
 .mood-neutral {
-  background-color: #dcfce7;
-  color: #166534;
+  background-color: light-dark(#dcfce7, #1e2c3d);
+  color: light-dark(#166534, #d1fae5);
 }
 
 /* Mood 60–79. */
 .mood-positive {
-  background-color: #86efac;
-  color: #14532d;
+  background-color: light-dark(#86efac, #166534);
+  color: light-dark(#14532d, #d1fae5);
 }
 
 /* Mood 80–100. */
 .mood-very-positive {
-  background-color: #15803d;
-  color: #ffffff;
+  background-color: light-dark(#15803d, #1e2c3d);
+  color: light-dark(#ffffff, #172536);
 }
 
 /* Mood 26–49. */
 .mood-negative {
-  background-color: #fee2e2;
-  color: #7f1d1d;
+  background-color: light-dark(#fee2e2, #1e2c3d);
+  color: light-dark(#7f1d1d, #d1fae5);
 }
 
 /* Mood 0–25. */
 .mood-very-negative {
-  background-color: #b91c1c;
-  color: #ffffff;
+  background-color: light-dark(#b91c1c, #1e2c3d);
+  color: light-dark(#ffffff, #172536);
 }
 
 /* Backend unavailable. */
 .mood-offline {
-  background-color: #e5e7eb;
-  color: #374151;
+  background-color: light-dark(#e5e7eb, #1e2c3d);
+  color: light-dark(#374151, #a0aec0);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -486,13 +503,14 @@ body[data-mood='delighted'] {
 /* The wrapper now positions the badge. */
 .mood-status {
   position: static;
+  color-scheme: light;
 }
 
 .mood-reset {
   padding: 8px 12px;
   border: 1px solid var(--line);
   border-radius: 999px;
-  background-color: #ffffff;
+  background-color: light-dark(#ffffff,#121212);
   color: var(--ink);
   font: inherit;
   font-size: 0.8rem;
@@ -503,7 +521,7 @@ body[data-mood='delighted'] {
 }
 
 .mood-reset:hover:not(:disabled) {
-  background-color: #f1f5f9;
+  background-color: light-dark(#1e293b);
 }
 
 .mood-reset:disabled {
@@ -521,4 +539,175 @@ body[data-mood='delighted'] {
   margin: 0;
   color: #991b1b;
   font-size: 0.75rem;
+}
+
+.accessibility-container {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  max-height: 100%;
+  padding: 28px;
+  border: 1px solid light-dark(rgb(255 255 255 / 70%), rgb(255 255 255 / 15%));
+  border-radius: 22px;
+  background-color: light-dark(rgb(255 255 255 / 92%), rgb(23 37 54 / 85%));
+  box-shadow:
+    0 24px 60px rgb(23 37 54 / 18%),
+    0 2px 8px rgb(23 37 54 / 6%);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.accessibility-container div {
+  margin-top: 8px;
+  font-size: 0.9rem;
+}
+
+.accessibility-container p {
+  margin-bottom: 5px;
+  font-size: 0.9rem;
+}
+
+.accessibility-container h1 {
+  margin: 0;
+  font-size: 1.25rem;
+  letter-spacing: -0.01em;
+}
+
+.font-size-slider {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  width: 100%;
+  max-width: 240px;
+  margin-bottom: 18px;
+}
+
+.slider-row {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.slider-row input[type="range"] {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+  height: 16px;
+  margin: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.slider-value {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  height: 16px;
+  line-height: 1;
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.slider-title {
+  margin: 0;
+  font-weight: bold;
+}
+
+.font-dropdown {
+  padding: 5px 14px 5px 7px;
+  line-height: normal;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  width: 100%;
+  height: 1.875rem;
+  max-width: 240px;
+}
+
+.dropdown-title {
+  margin: 0;
+  font-weight: bold;
+}
+
+.switch-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  box-sizing: border-box;
+  gap: 12px;
+  margin-top: 16px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.switch-label {
+  text-align: left;
+  flex: 1; /* Allows text to take up available space and wrap cleanly on the left */
+  font-weight: bold;
+}
+
+.switch-input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+/* Fixed-size pill container */
+.switch-track {
+  --track-width: 52px;
+  --track-height: 28px;
+  --padding: 3px;
+  --thumb-size: calc(var(--track-height) - (var(--padding) * 2));
+
+  position: relative;
+  display: inline-block;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  width: var(--track-width);
+  min-width: var(--track-width);
+  height: var(--track-height);
+  min-height: var(--track-height);
+  background-color: light-dark(#cbd5e1,#3e4e65);
+  border-radius: 999px;
+  transition: background-color 0.25s ease;
+}
+
+/* Sliding circle */
+.switch-thumb {
+  position: absolute;
+  box-sizing: border-box;
+  top: var(--padding);
+  left: var(--padding);
+  width: var(--thumb-size);
+  height: var(--thumb-size);
+  background-color: light-dark(#ffffff,#555555);
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: transform 0.25s ease;
+}
+
+/* Checked state */
+.switch-input:checked + .switch-track {
+  background-color: light-dark(#2563eb,#60a5fa);
+}
+
+/* Exact travel distance */
+.switch-input:checked + .switch-track .switch-thumb {
+  transform: translateX(
+    calc(var(--track-width) - var(--thumb-size) - (var(--padding) * 2))
+  );
+}
+
+/* Keyboard focus ring */
+.switch-input:focus-visible + .switch-track {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
 }
