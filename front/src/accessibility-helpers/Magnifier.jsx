@@ -13,8 +13,14 @@ export default function Magnifier() {
     const view = viewRef.current;
     let frame = 0;
     let scrollPairs = [];
+    let appCopy = null;
 
     function syncScroll() {
+      // The copy uses viewport coordinates, so move page content as the page scrolls.
+      if (appCopy) {
+        appCopy.style.top = `${-window.scrollY}px`;
+        appCopy.style.left = `${-window.scrollX}px`;
+      }
       for (const [source, copy] of scrollPairs) {
         copy.scrollTop = source.scrollTop;
         copy.scrollLeft = source.scrollLeft;
@@ -27,6 +33,8 @@ export default function Magnifier() {
       const copy = app.cloneNode(true);
       copy.removeAttribute('id');
       copy.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
+      copy.style.position = 'relative';
+      appCopy = copy;
 
       const controls = copy.querySelectorAll('input, select, textarea');
       app.querySelectorAll('input, select, textarea').forEach((source, index) => {
@@ -73,6 +81,7 @@ export default function Magnifier() {
     app.addEventListener('input', queueRefresh);
     app.addEventListener('change', queueRefresh);
     app.addEventListener('scroll', syncScroll, true);
+    window.addEventListener('scroll', syncScroll, { passive: true });
     window.addEventListener('resize', queueRefresh);
     window.addEventListener('mousemove', move);
     window.addEventListener('blur', hide);
@@ -85,6 +94,7 @@ export default function Magnifier() {
       app.removeEventListener('input', queueRefresh);
       app.removeEventListener('change', queueRefresh);
       app.removeEventListener('scroll', syncScroll, true);
+      window.removeEventListener('scroll', syncScroll);
       window.removeEventListener('resize', queueRefresh);
       window.removeEventListener('mousemove', move);
       window.removeEventListener('blur', hide);
