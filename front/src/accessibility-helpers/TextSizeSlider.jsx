@@ -21,12 +21,13 @@ export default function TextSizeSlider() {
 
   return (
     <div className="font-size-slider">
-      <label className="slider-title">
+      <label className="slider-title" htmlFor="text-size">
         Text Size:
       </label>
 
       <div className="slider-row">
         <input
+          id="text-size"
           type="range"
           min={14}
           max={32}

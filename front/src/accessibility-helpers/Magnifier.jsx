@@ -1,134 +1,101 @@
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 
-/** Adds a circle with content magnified within
- *  Magnifier lens follows the mouse to zoom in on content hovered over
- */
+const zoom = 1.75;
 
-function Magnifier({ isActive, zoom = 1.75, size = 180 }) {
+export default function Magnifier() {
   const lensRef = useRef(null);
-  const cloneContainerRef = useRef(null);
+  const viewRef = useRef(null);
 
   useEffect(() => {
-    if (!isActive) return;
-
-    const cloneContainer = cloneContainerRef.current;
+    const app = document.getElementById('root');
     const lens = lensRef.current;
-    if (!cloneContainer || !lens) return;
+    const view = viewRef.current;
+    let frame = 0;
+    let scrollPairs = [];
 
-    const updateClone = () => {
-      // Clone document.body so all #root and page-level CSS selectors still match
-      const bodyClone = document.body.cloneNode(true);
+    function syncScroll() {
+      for (const [source, copy] of scrollPairs) {
+        copy.scrollTop = source.scrollTop;
+        copy.scrollLeft = source.scrollLeft;
+      }
+    }
 
-      // Remove the lens itself from the clone
-      const nestedLens = bodyClone.querySelector('.magnifier-lens');
-      if (nestedLens) nestedLens.remove();
+    function refresh() {
+      frame = 0;
+      // Only copy the app. The portal lives outside it, so it cannot copy itself.
+      const copy = app.cloneNode(true);
+      copy.removeAttribute('id');
+      copy.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
 
-      // Strip IDs from form inputs/labels only, keeping #root intact for layout CSS
-      bodyClone.querySelectorAll('input[id], select[id], label[for]').forEach((el) => {
-        el.removeAttribute('id');
-        el.removeAttribute('for');
+      const controls = copy.querySelectorAll('input, select, textarea');
+      app.querySelectorAll('input, select, textarea').forEach((source, index) => {
+        controls[index].value = source.value;
+        if (source.type === 'checkbox') controls[index].checked = source.checked;
       });
 
-      // Sync live input, slider, and checkbox values
-      const origInputs = document.body.querySelectorAll('input, select');
-      const cloneInputs = bodyClone.querySelectorAll('input, select');
-      origInputs.forEach((input, index) => {
-        if (!cloneInputs[index]) return;
-        if (input.type === 'checkbox') {
-          cloneInputs[index].checked = input.checked;
-        } else {
-          cloneInputs[index].value = input.value;
-        }
-      });
+      // The wallpaper belongs to the body, outside the copied app.
+      const bodyStyle = getComputedStyle(document.body);
+      for (const property of ['backgroundColor', 'backgroundImage', 'backgroundSize',
+        'backgroundPosition', 'backgroundRepeat']) {
+        view.style[property] = bodyStyle[property];
+      }
+      view.style.width = app.clientWidth + 'px';
+      view.style.height = app.clientHeight + 'px';
+      view.replaceChildren(copy);
 
-      // Render as a plain div with body's exact layout dimensions
-      const wrapper = document.createElement('div');
-      wrapper.style.width = `${document.documentElement.scrollWidth}px`;
-      wrapper.style.height = `${document.documentElement.scrollHeight}px`;
-      wrapper.style.margin = '0';
-      wrapper.style.padding = getComputedStyle(document.body).padding;
-      wrapper.style.position = 'relative';
-      wrapper.append(...bodyClone.childNodes);
+      const scrollable = '.chat-history, .accessibility-container, input, textarea';
+      const copies = copy.querySelectorAll(scrollable);
+      scrollPairs = Array.from(app.querySelectorAll(scrollable), (source, i) => [source, copies[i]]);
+      syncScroll();
+    }
 
-      cloneContainer.replaceChildren(wrapper);
-    };
+    function queueRefresh() {
+      if (!frame) frame = requestAnimationFrame(refresh);
+    }
 
-    updateClone();
+    function move(event) {
+      const { clientX: x, clientY: y } = event;
+      const radius = lens.offsetWidth / 2;
+      const center = lens.clientWidth / 2;
+      lens.style.transform = `translate(${x - radius}px, ${y - radius}px)`;
+      view.style.transform = `translate(${center - x * zoom}px, ${center - y * zoom}px) scale(${zoom})`;
+      lens.style.visibility = 'visible';
+    }
 
-    const handleSync = () => {
-      requestAnimationFrame(updateClone);
-    };
+    function hide() { lens.style.visibility = 'hidden'; }
 
-    const handleMouseMove = (e) => {
-      // Use inner clientWidth/clientHeight so the 3px border never offsets the center
-      const innerRadiusX = lens.clientWidth / 2;
-      const innerRadiusY = lens.clientHeight / 2;
-      const outerRadius = size / 2;
-
-      lens.style.left = `${e.clientX - outerRadius}px`;
-      lens.style.top = `${e.clientY - outerRadius}px`;
-
-      // Document coordinates of the cursor
-      const pageX = e.clientX + window.scrollX;
-      const pageY = e.clientY + window.scrollY;
-
-      const offsetX = innerRadiusX - pageX * zoom;
-      const offsetY = innerRadiusY - pageY * zoom;
-
-      cloneContainer.style.transform = `translate(${offsetX}px, ${offsetY}px) scale(${zoom})`;
-    };
-
-    window.addEventListener('mousemove', handleMouseMove, { passive: true });
-    window.addEventListener('resize', handleSync);
-    document.addEventListener('change', handleSync);
-    document.addEventListener('input', handleSync);
+    // React can replace a reply, tick, or badge without any mouse movement.
+    const observer = new MutationObserver(queueRefresh);
+    observer.observe(app, { subtree: true, attributes: true, characterData: true, childList: true });
+    observer.observe(document.body, { attributes: true });
+    observer.observe(document.documentElement, { attributes: true });
+    app.addEventListener('input', queueRefresh);
+    app.addEventListener('change', queueRefresh);
+    app.addEventListener('scroll', syncScroll, true);
+    window.addEventListener('resize', queueRefresh);
+    window.addEventListener('mousemove', move);
+    window.addEventListener('blur', hide);
+    document.documentElement.addEventListener('mouseleave', hide);
+    refresh();
 
     return () => {
-      window.removeEventListener('mousemove', handleMouseMove);
-      window.removeEventListener('resize', handleSync);
-      document.removeEventListener('change', handleSync);
-      document.removeEventListener('input', handleSync);
-      cloneContainer.replaceChildren();
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+      app.removeEventListener('input', queueRefresh);
+      app.removeEventListener('change', queueRefresh);
+      app.removeEventListener('scroll', syncScroll, true);
+      window.removeEventListener('resize', queueRefresh);
+      window.removeEventListener('mousemove', move);
+      window.removeEventListener('blur', hide);
+      document.documentElement.removeEventListener('mouseleave', hide);
     };
-  }, [isActive, zoom, size]);
-
-  if (!isActive) return null;
+  }, []);
 
   return createPortal(
-    <div
-      ref={lensRef}
-      className="magnifier-lens"
-      aria-hidden="true"
-      style={{
-        position: 'fixed',
-        boxSizing: 'border-box',
-        width: `${size}px`,
-        height: `${size}px`,
-        borderRadius: '50%',
-        overflow: 'hidden',
-        pointerEvents: 'none',
-        border: '3px solid currentColor',
-        boxShadow: '0 8px 24px rgba(0, 0, 0, 0.35)',
-        zIndex: 9999,
-        backgroundColor: 'var(--bg-color, #ffffff)',
-        left: '-9999px',
-        top: '-9999px',
-      }}
-    >
-      <div
-        ref={cloneContainerRef}
-        style={{
-          position: 'absolute',
-          top: 0,
-          left: 0,
-          transformOrigin: '0 0',
-          pointerEvents: 'none',
-        }}
-      />
+    <div className="magnifier-lens" ref={lensRef} aria-hidden="true" inert>
+      <div className="magnifier-view" ref={viewRef} />
     </div>,
     document.body
   );
 }
-
-export default Magnifier;
