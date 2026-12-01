@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import FontDropdown from './accessibility-helpers/FontDropdown';
 import SwitchSlider from './accessibility-helpers/SwitchSlider';
-import Narrator from './accessibility-helpers/Narrator';
 import Magnifier from './accessibility-helpers/Magnifier';
 
 
@@ -46,18 +45,9 @@ function Accessibility() {
     localStorage.setItem('magnifier', String(isMagnifier));
   }, [isMagnifier]);
 
-  const [isNarrator, setIsNarrator] = useState(() => {
-    return localStorage.getItem('narrator') === 'true';
-  });
-
-  useEffect(() => {
-    localStorage.setItem('narrator', String(isNarrator));
-  }, [isNarrator]);
-
   //displays accessibility options
   return (
     <>
-      <Narrator isActive={isNarrator} />
       {isMagnifier && <Magnifier />}
       <button
         ref={toggleRef}
@@ -98,11 +88,6 @@ function Accessibility() {
           label="Magnifier"
           checked={isMagnifier}
           onChange={setIsMagnifier}
-        />
-        <SwitchSlider
-          label="Narrator"
-          checked={isNarrator}
-          onChange={setIsNarrator}
         />
       </section>
     </>
