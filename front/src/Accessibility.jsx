@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import FontDropdown from './accessibility-helpers/FontDropdown';
 import SwitchSlider from './accessibility-helpers/SwitchSlider';
-import TextSizeSlider from './accessibility-helpers/TextSizeSlider';
 import Narrator from './accessibility-helpers/Narrator';
 import Magnifier from './accessibility-helpers/Magnifier';
 
@@ -89,7 +88,6 @@ function Accessibility() {
         hidden={!isOpen}
       >
         <h2 id="accessibility-heading">Accessibility</h2>
-        <TextSizeSlider />
         <FontDropdown />
         <SwitchSlider
           label="Dark Mode"
