@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import FontDropdown from './accessibility-helpers/FontDropdown';
 import SwitchSlider from './accessibility-helpers/SwitchSlider';
 import Magnifier from './accessibility-helpers/Magnifier';
@@ -24,17 +24,16 @@ function Accessibility() {
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [isOpen]);
 
-  //handles dark mode switch setting isDark to true or false based on switch state
-  //local storage stores the state of darkmode button for if screen is refreshed
   const [isDark, setIsDark] = useState(() => {
-    const saved = localStorage.getItem('theme');
-    if (saved) return saved === 'dark';
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'dark' || savedTheme === 'light') {
+      return savedTheme === 'dark';
+    }
     return window.matchMedia('(prefers-color-scheme: dark)').matches;
   });
 
-  //if dark mode slider is on then sets the theme in the CSS to dark mode
-  //local storage then saves the state of theme for screen refreshing
-  useEffect(() => {
+  // Apply the theme before the browser paints the React UI.
+  useLayoutEffect(() => {
     const theme = isDark ? 'dark' : 'light';
     document.documentElement.dataset.theme = theme;
     localStorage.setItem('theme', theme);
