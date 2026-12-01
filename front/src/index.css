@@ -1,10 +1,15 @@
 :root {
   color-scheme: light dark;
-  --ink: light-dark(#172536, #f7f3eb);
-  --muted: light-dark(#5d6f82, #a0aec0);
-  --navy: light-dark(#06264b, #c3d1e0);
-  --line: light-dark(#d9e1ea, #3a4a5c);
-  --chat-bg: light-dark(#f4f7fb, #1e2c3d);
+  --ink: light-dark(#172536, #f5f5f5);
+  --muted: light-dark(#5d6f82, #b3b3b3);
+  --accent: light-dark(#06264b, #9cc8ff);
+  --line: light-dark(#d9e1ea, #3a3a3a);
+  --page-bg: light-dark(#f7f3eb, #000000);
+  --chat-bg: light-dark(#f4f7fb, #000000);
+  --control-bg: light-dark(#ffffff, #171717);
+  --action-bg: light-dark(#06264b, #28466b);
+  --panel-bg: light-dark(rgb(255 255 255 / 92%), #0d0d0d);
+  --panel-line: light-dark(rgb(255 255 255 / 70%), #2b2b2b);
 }
 
 :root[data-theme='light'] {
@@ -13,6 +18,7 @@
 
 :root[data-theme='dark'] {
   color-scheme: dark;
+  --panel-backdrop: none;
 }
 
 html {
@@ -25,21 +31,26 @@ body {
   /* How much the 1920 x 1080 design is scaled to fill the window, same as background-size: cover */
   --wallpaper-scale: max(calc(100vw / 1920), calc(100vh / 1080));
 
-  background-color: light-dark(#f7f3eb, #172536);
+  --portrait: url('./assets/steve_jobs_calm.svg');
+  --wallpaper-overlay: light-dark(transparent, #000000);
+  background-color: var(--page-bg);
 
-  /* Two layers, the first is on top: Steve Jobs (calm face), then the pastel background */
+  /* Cover the pastel wallpaper in dark mode, below the portrait. */
   background-image:
-    url('./assets/steve_jobs_calm.svg'),
+    var(--portrait),
+    linear-gradient(var(--wallpaper-overlay), var(--wallpaper-overlay)),
     url('./assets/pastel_background.svg');
 
   /* The portrait stays in the top right corner. To move it, change the two numbers (right, top). */
   background-position:
     right calc(60 * var(--wallpaper-scale)) top calc(50 * var(--wallpaper-scale)),
+    center,
     top right;
 
   /* Portrait size is 480 x 660, the background fills the window */
   background-size:
     calc(480 * var(--wallpaper-scale)) calc(660 * var(--wallpaper-scale)),
+    cover,
     cover;
 
   background-repeat: no-repeat;
@@ -51,33 +62,19 @@ body {
 /* The face of Steve Jobs follows his mood. App.jsx sets data-mood on the body,
    levels come from moodLevel.js. Only the first layer changes. */
 body[data-mood='furious'] {
-  background-image:
-    url('./assets/steve_jobs_furious.svg'),
-    url('./assets/pastel_background.svg');
+  --portrait: url('./assets/steve_jobs_furious.svg');
 }
 
 body[data-mood='annoyed'] {
-  background-image:
-    url('./assets/steve_jobs_annoyed.svg'),
-    url('./assets/pastel_background.svg');
-}
-
-body[data-mood='calm'] {
-  background-image:
-    url('./assets/steve_jobs_calm.svg'),
-    url('./assets/pastel_background.svg');
+  --portrait: url('./assets/steve_jobs_annoyed.svg');
 }
 
 body[data-mood='happy'] {
-  background-image:
-    url('./assets/steve_jobs_happy.svg'),
-    url('./assets/pastel_background.svg');
+  --portrait: url('./assets/steve_jobs_happy.svg');
 }
 
 body[data-mood='delighted'] {
-  background-image:
-    url('./assets/steve_jobs_delighted.svg'),
-    url('./assets/pastel_background.svg');
+  --portrait: url('./assets/steve_jobs_delighted.svg');
 }
 
 #root {
@@ -103,14 +100,14 @@ select{
   max-width: 700px;
   max-height: 100%;
   padding: 28px;
-  border: 1px solid light-dark(rgb(255 255 255 / 70%), rgb(255 255 255 / 15%));
+  border: 1px solid var(--panel-line);
   border-radius: 22px;
-  background-color: light-dark(rgb(255 255 255 / 92%), rgb(23 37 54 / 85%));
+  background-color: var(--panel-bg);
   box-shadow:
     0 24px 60px rgb(23 37 54 / 18%),
     0 2px 8px rgb(23 37 54 / 6%);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: var(--panel-backdrop, blur(6px));
+  backdrop-filter: var(--panel-backdrop, blur(6px));
 }
 
 /* Header */
@@ -150,7 +147,7 @@ select{
   border-radius: 14px;
   background-color: var(--chat-bg);
   box-shadow: inset 0 2px 6px rgb(23 37 54 / 4%);
-  scrollbar-color: light-dark(#c3cedb, #3a4a5c) transparent;
+  scrollbar-color: light-dark(#c3cedb, #737373) transparent;
   scrollbar-width: thin;
 }
 
@@ -160,7 +157,7 @@ select{
 
 .chat-history::-webkit-scrollbar-thumb {
   border-radius: 999px;
-  background-color: light-dark(#c3cedb, #3a4a5c);
+  background-color: light-dark(#c3cedb, #737373);
 }
 
 .chat-empty {
@@ -200,7 +197,7 @@ select{
   padding: 10px 14px;
   border: 1px solid var(--line);
   border-radius: 16px;
-  background-color: light-dark(#ffffff, #1e2c3d);
+  background-color: var(--control-bg);
   color: var(--ink);
   font-size: 0.95rem;
   line-height: 1.45;
@@ -209,10 +206,10 @@ select{
 
 /* Your own messages: navy accent from the Send button, tail on the right */
 .bubble-user {
-  border-color: var(--navy);
+  border-color: var(--action-bg);
   border-bottom-right-radius: 4px;
-  background-color: var(--navy);
-  color: light-dark(#ffffff, #172536);
+  background-color: var(--action-bg);
+  color: #ffffff;
 }
 
 .bubble-bot {
@@ -242,20 +239,20 @@ select{
   padding: 13px 16px;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background-color: light-dark(#ffffff, #1e2c3d);
+  background-color: var(--control-bg);
   color: inherit;
   font: inherit;
   transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 
 .chat-form input::placeholder {
-  color: light-dark(#93a1b1, #a0aec0);
+  color: light-dark(#93a1b1, #b3b3b3);
 }
 
 .chat-form input:focus {
   outline: none;
-  border-color: var(--navy);
-  box-shadow: 0 0 0 3px light-dark(rgb(6 38 75 / 12%), rgb(195 209 224 / 22%));
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px light-dark(rgb(6 38 75 / 12%), rgb(156 200 255 / 22%));
 }
 
 .chat-form button {
@@ -265,8 +262,8 @@ select{
   padding: 13px 20px;
   border: 1px solid transparent;
   border-radius: 12px;
-  background: linear-gradient(160deg, light-dark(#0a3160, #dce6f2), var(--navy));
-  color: light-dark(#ffffff, #172536);
+  background: linear-gradient(160deg, light-dark(#0a3160, #355d8d), var(--action-bg));
+  color: #ffffff;
   font: inherit;
   font-weight: 600;
   cursor: pointer;
@@ -284,7 +281,7 @@ select{
 /* Keyboard focus */
 .chat-form input:focus-visible,
 .chat-form button:focus-visible {
-  outline: 3px solid var(--navy);
+  outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
 
@@ -396,17 +393,17 @@ select{
 }
 
 .bubble-user .bubble-meta {
-  color: light-dark(#c5d2e2, #3a4a5c);
+  color: light-dark(#c5d2e2, #d0def0);
 }
 
 .message-ticks {
   display: inline-flex;
   flex-shrink: 0;
-  color: light-dark(#b0bac6, #6b7280);
+  color: light-dark(#b0bac6, #bccbdd);
 }
 
 .message-ticks-read {
-  color: light-dark(#67c7ff, #1d4ed8);
+  color: light-dark(#67c7ff, #83d1ff);
 }
 
 .message-ticks svg {
@@ -431,7 +428,7 @@ select{
   z-index: 20;
   box-sizing: border-box;
   padding: 8px 14px;
-  border: 1px solid rgb(23 37 54 / 12%);
+  border: 1px solid light-dark(rgb(23 37 54 / 12%), rgb(255 255 255 / 18%));
   border-radius: 999px;
   font-size: 0.8rem;
   font-weight: 600;
@@ -443,38 +440,38 @@ select{
 
 /* Mood 50–59. */
 .mood-neutral {
-  background-color: light-dark(#dcfce7, #1e2c3d);
-  color: light-dark(#166534, #d1fae5);
+  background-color: light-dark(#dcfce7, #1e3a37);
+  color: light-dark(#166534, #bcebd8);
 }
 
 /* Mood 60–79. */
 .mood-positive {
-  background-color: light-dark(#86efac, #166534);
-  color: light-dark(#14532d, #d1fae5);
+  background-color: light-dark(#86efac, #204936);
+  color: light-dark(#14532d, #c0f2cd);
 }
 
 /* Mood 80–100. */
 .mood-very-positive {
-  background-color: light-dark(#15803d, #1e2c3d);
-  color: light-dark(#ffffff, #172536);
+  background-color: light-dark(#15803d, #276044);
+  color: light-dark(#ffffff, #e5ffed);
 }
 
 /* Mood 26–49. */
 .mood-negative {
-  background-color: light-dark(#fee2e2, #1e2c3d);
-  color: light-dark(#7f1d1d, #d1fae5);
+  background-color: light-dark(#fee2e2, #4d2b34);
+  color: light-dark(#7f1d1d, #ffd0d6);
 }
 
 /* Mood 0–25. */
 .mood-very-negative {
-  background-color: light-dark(#b91c1c, #1e2c3d);
-  color: light-dark(#ffffff, #172536);
+  background-color: light-dark(#b91c1c, #722b39);
+  color: light-dark(#ffffff, #fff0f2);
 }
 
 /* Backend unavailable. */
 .mood-offline {
-  background-color: light-dark(#e5e7eb, #1e2c3d);
-  color: light-dark(#374151, #a0aec0);
+  background-color: light-dark(#e5e7eb, #1c1c1c);
+  color: light-dark(#374151, #d0d0d0);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -503,14 +500,13 @@ select{
 /* The wrapper now positions the badge. */
 .mood-status {
   position: static;
-  color-scheme: light;
 }
 
 .mood-reset {
   padding: 8px 12px;
   border: 1px solid var(--line);
   border-radius: 999px;
-  background-color: light-dark(#ffffff,#121212);
+  background-color: var(--control-bg);
   color: var(--ink);
   font: inherit;
   font-size: 0.8rem;
@@ -521,7 +517,7 @@ select{
 }
 
 .mood-reset:hover:not(:disabled) {
-  background-color: light-dark(#1e293b);
+  background-color: light-dark(#eef2f7, #292929);
 }
 
 .mood-reset:disabled {
@@ -530,14 +526,14 @@ select{
 }
 
 .mood-reset:focus-visible {
-  outline: 3px solid var(--navy);
+  outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
 
 .mood-reset-error {
   grid-column: 1 / -1;
   margin: 0;
-  color: #991b1b;
+  color: light-dark(#991b1b, #ffb7c1);
   font-size: 0.75rem;
 }
 
@@ -547,14 +543,14 @@ select{
   flex-direction: column;
   max-height: 100%;
   padding: 28px;
-  border: 1px solid light-dark(rgb(255 255 255 / 70%), rgb(255 255 255 / 15%));
+  border: 1px solid var(--panel-line);
   border-radius: 22px;
-  background-color: light-dark(rgb(255 255 255 / 92%), rgb(23 37 54 / 85%));
+  background-color: var(--panel-bg);
   box-shadow:
     0 24px 60px rgb(23 37 54 / 18%),
     0 2px 8px rgb(23 37 54 / 6%);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: var(--panel-backdrop, blur(6px));
+  backdrop-filter: var(--panel-backdrop, blur(6px));
 }
 
 .accessibility-container div {
@@ -571,6 +567,10 @@ select{
   margin: 0;
   font-size: 1.25rem;
   letter-spacing: -0.01em;
+}
+
+.magnifier-lens {
+  background-color: var(--page-bg);
 }
 
 .font-size-slider {
@@ -675,7 +675,7 @@ select{
   min-width: var(--track-width);
   height: var(--track-height);
   min-height: var(--track-height);
-  background-color: light-dark(#cbd5e1,#3e4e65);
+  background-color: light-dark(#cbd5e1, #424242);
   border-radius: 999px;
   transition: background-color 0.25s ease;
 }
@@ -688,7 +688,7 @@ select{
   left: var(--padding);
   width: var(--thumb-size);
   height: var(--thumb-size);
-  background-color: light-dark(#ffffff,#555555);
+  background-color: light-dark(#ffffff, #dbe7f7);
   border-radius: 50%;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
   transition: transform 0.25s ease;
@@ -696,7 +696,11 @@ select{
 
 /* Checked state */
 .switch-input:checked + .switch-track {
-  background-color: light-dark(#2563eb,#60a5fa);
+  background-color: light-dark(#2563eb, #60a5fa);
+}
+
+.switch-input:checked + .switch-track .switch-thumb {
+  background-color: light-dark(#ffffff, #142338);
 }
 
 /* Exact travel distance */
@@ -708,6 +712,6 @@ select{
 
 /* Keyboard focus ring */
 .switch-input:focus-visible + .switch-track {
-  outline: 2px solid #2563eb;
+  outline: 2px solid light-dark(#2563eb, #9cc8ff);
   outline-offset: 2px;
 }

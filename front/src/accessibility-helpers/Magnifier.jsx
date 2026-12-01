@@ -111,7 +111,6 @@ function Magnifier({ isActive, zoom = 1.75, size = 180 }) {
         border: '3px solid currentColor',
         boxShadow: '0 8px 24px rgba(0, 0, 0, 0.35)',
         zIndex: 9999,
-        backgroundColor: 'var(--bg-color, #ffffff)',
         left: '-9999px',
         top: '-9999px',
       }}

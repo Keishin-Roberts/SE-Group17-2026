@@ -7,6 +7,12 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/x-icon" href="/app-icon.ico" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      const savedTheme = localStorage.getItem('theme')
+      if (savedTheme === 'dark' || savedTheme === 'light') {
+        document.documentElement.dataset.theme = savedTheme
+      }
+    </script>
     <title>Steve Jobs Chat </title>
   </head>
 
