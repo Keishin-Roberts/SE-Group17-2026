@@ -79,10 +79,15 @@ function pickRandom(list) {
  * A plural "s" is allowed too, so "iphones" matches "iphone".
  */
 function containsKeyword(message, keyword) {
+  // special case for making steve wait, response not possible for the user to send
+  if (keyword === '@' || keyword === '#') {
+    return message === keyword
+  }
   // \b means the start or end of a word
   const pattern = new RegExp('\\b' + keyword + 's?\\b')
   return pattern.test(message)
 }
+
 
 /**
  * Gives an idea for the area named in the message (the longest area keyword wins),

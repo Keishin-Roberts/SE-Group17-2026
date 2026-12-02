@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import MessageList from './MessageList.jsx'
 import ChatForm from './ChatForm.jsx'
 
@@ -7,19 +7,51 @@ function ChatBox(props) {
     const [draft, setDraft] = useState('')
     const [messages, setMessages] = useState([])
     const historyRef = useRef(null)
+    const timeoutCountRef = useRef(0)
     // keep newest messages visible when the conversation updates
     useLayoutEffect(() => {
         const history = historyRef.current
         history.scrollTop = history.scrollHeight
     }, [messages])
-    async function handleSubmit(event) {
-    event.preventDefault()
 
-    const text = draft.trim()
+    // Send '@' on first 60s timeout and '#' on second 60s timeout
+    useEffect(() => {
+        if (messages.length === 0) return
+
+        const lastMessage = messages[messages.length - 1]
+        if (lastMessage.author !== 'bot' || lastMessage.text === 'Steve is thinking...') {
+            return
+        }
+
+        if (timeoutCountRef.current >= 2) return
+
+        const timer = setTimeout(() => {
+            timeoutCountRef.current += 1
+            const timeoutSymbol = timeoutCountRef.current === 1 ? '@' : '#'
+            handleSubmit(null, 'timer', timeoutSymbol)
+        }, 60000)
+
+        return () => clearTimeout(timer)
+    }, [messages])
+
+    async function handleSubmit(event, sender = 'user', timerPayload = '@') {
+    if (event) event.preventDefault()
+
+    const isTimer = sender === 'timer'
+    const invalidChars = ['@', '#', '$', '%', '^', '&', '*']
+
+    const text = isTimer ? timerPayload : draft.trim()
     if (text === '') return
 
+    if (!isTimer && invalidChars.some(char => text.includes(char))) 
+        return alert('Your message contains invalid characters. Please remove them and try again.')
+
+    if (!isTimer) {
+        timeoutCountRef.current = 0
+    }
+
     // Store the send time once, when this message is created.
-    const newMessage = {
+    const newMessage = isTimer ? null : {
         id: crypto.randomUUID(),
         author: 'user',
         text: text,
@@ -35,10 +67,10 @@ function ChatBox(props) {
 
     setMessages(previous => [
         ...previous,
-        newMessage,
+        ...(newMessage ? [newMessage] : []),
         thinkingMessage
     ])
-    setDraft('')
+    if (!isTimer) setDraft('')
 
     // Keep the existing minimum two-second wait for Steve's reply.
     const replyDelay = new Promise(resolve => {
@@ -70,11 +102,13 @@ function ChatBox(props) {
         // Update the badge immediately using the server's mood.
         props.onMoodChange(data.mood)
         // Update only the user message belonging to this request.
-        setMessages(previous => previous.map(message =>
-            message.id === newMessage.id
-                ? { ...message, isRead: true }
-                : message
-        ))
+        if (newMessage) {
+            setMessages(previous => previous.map(message =>
+                message.id === newMessage.id
+                    ? { ...message, isRead: true }
+                    : message
+            ))
+        }
 
         // Show blue ticks before displaying the reply, even on slow requests.
         await new Promise(resolve => setTimeout(resolve, 200))
