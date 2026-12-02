@@ -2565,5 +2565,21 @@
       "What is the one thing it does better than anything else? Only one. Go."
     ],
     "mood": 2
+  },
+  "no-response": {
+    "keywords": ["@"],
+    "replies": [
+      "Focus. Why are we sitting here in silence?",
+      "I don't have time for this. Let's get back to work."
+    ],
+    "mood": -10
+  },
+  "double-no-response": {
+    "keywords": ["#"],
+    "replies": [
+      "Look, I have a thousand things to do today and sitting around waiting for you isn't one of them. Come back when you actually know what you want.",
+      "Time is the only resource we can't get back, and you're wasting mine. We're done here."
+    ],
+    "mood": -100
   }
 }
