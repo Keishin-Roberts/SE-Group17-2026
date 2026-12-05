@@ -9,7 +9,8 @@ const router = express.Router()
  * Response: { mood: 50 }
  */
 router.get('/', (req, res) => {
-  res.json({ mood: getMood() })
+  const sessionId = req.query.sessionId || 'default'
+  res.json({ mood: getMood(sessionId) })
 })
 
 /**
@@ -18,7 +19,8 @@ router.get('/', (req, res) => {
  * Response: { mood: 50 }
  */
 router.post('/reset', (req, res) => {
-  res.json({ mood: resetMood() })
+  const sessionId = req.body?.sessionId || 'default'
+  res.json({ mood: resetMood(sessionId) })
 })
 
 module.exports = router

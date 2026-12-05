@@ -3,6 +3,7 @@ import ChatBox from './ChatBox.jsx'
 import MoodStatus from './MoodStatus.jsx'
 import { getMoodLevel } from './moodLevel.js'
 import Accessibility from './Accessibility.jsx'
+import ChatSession from './ChatSession.jsx'
 
 // Web addresses of all the faces of Steve Jobs, used to load them early.
 const faceUrls = import.meta.glob('./assets/steve_jobs_*.svg', {
@@ -23,6 +24,7 @@ function App() {
     const [resetError, setResetError] = useState('')
     // Prevent an older background check overwriting a newer chat update.
     const moodVersion = useRef(0)
+    const { sessionId } = ChatSession()
 
     // Load every face once, so the picture does not flash when the mood changes.
     useEffect(() => {
@@ -44,7 +46,8 @@ function App() {
         setMood(value)
         setIsOnline(true)
     }
-      async function handleMoodReset() {
+
+    async function handleMoodReset() {
         if (isResetting) return
 
         setIsResetting(true)
@@ -56,6 +59,8 @@ function App() {
         try {
             const response = await fetch('/api/mood/reset', {
                 method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ sessionId }),
                 signal: controller.signal
             })
 
@@ -78,6 +83,7 @@ function App() {
             setIsResetting(false)
         }
     }
+
     useEffect(() => {
         let active = true
         let controller = null
@@ -93,7 +99,7 @@ function App() {
             const timeout = setTimeout(() => request.abort(), 3000)
 
             try {
-                const response = await fetch('/api/mood', {
+                const response = await fetch(`/api/mood?sessionId=${encodeURIComponent(sessionId)}`, {
                     signal: request.signal,
                     cache: 'no-store'
                 })
@@ -134,7 +140,7 @@ function App() {
                 controller.abort()
             }
         }
-    }, [])
+    }, [sessionId])
 
     return (
         <>
