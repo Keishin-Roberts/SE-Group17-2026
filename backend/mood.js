@@ -1,50 +1,61 @@
-// Stores Jobs' mood, the last topic and the decks of ideas while the server is running.
+// Stores Jobs' mood, the last topic and the decks of ideas per session while the server is running.
 // 0 = furious, 50 = neutral, 100 = delighted.
 
 const DEFAULT_MOOD = 50
 const MIN_MOOD = 0
 const MAX_MOOD = 100
 
-let mood = DEFAULT_MOOD
-
-// Keyword Jobs answered last, used to notice the same question twice in a row
-let lastTopic = null
-
-// Idea Jobs gave last, so a new deck never starts with the idea that ended the old one
-let lastIdea = null
-
-// One shuffled deck of ideas per area, e.g. { "idea music": [idea, idea, ...] }
-// Ideas are drawn one by one, so none comes twice until the whole deck is used up
-let decks = {}
+// Stores separate state per sessionId: { mood, lastTopic, lastIdea, decks }
+const sessions = new Map()
 
 /**
- * Returns the current mood.
+ * Returns the state object for a given sessionId, creating one if it does not exist yet.
  */
-function getMood() {
-  return mood
+function getSession(sessionId = 'default') {
+  if (!sessions.has(sessionId)) {
+    sessions.set(sessionId, {
+      mood: DEFAULT_MOOD,
+      // Keyword Jobs answered last, used to notice the same question twice in a row
+      lastTopic: null,
+      // Idea Jobs gave last, so a new deck never starts with the idea that ended the old one
+      lastIdea: null,
+      // One shuffled deck of ideas per area, e.g. { "idea music": [idea, idea, ...] }
+      // Ideas are drawn one by one, so none comes twice until the whole deck is used up
+      decks: {}
+    })
+  }
+  return sessions.get(sessionId)
 }
 
 /**
- * Adds a positive or negative amount to the mood
+ * Returns the current mood for the session.
+ */
+function getMood(sessionId = 'default') {
+  return getSession(sessionId).mood
+}
+
+/**
+ * Adds a positive or negative amount to the session's mood
  * and keeps the result between MIN_MOOD and MAX_MOOD.
  */
-function changeMood(amount) {
-  mood = Math.min(MAX_MOOD, Math.max(MIN_MOOD, mood + amount))
-  return mood
+function changeMood(amount, sessionId = 'default') {
+  const session = getSession(sessionId)
+  session.mood = Math.min(MAX_MOOD, Math.max(MIN_MOOD, session.mood + amount))
+  return session.mood
 }
 
 /**
- * Returns the keyword Jobs answered last, or null.
+ * Returns the keyword Jobs answered last for this session, or null.
  */
-function getLastTopic() {
-  return lastTopic
+function getLastTopic(sessionId = 'default') {
+  return getSession(sessionId).lastTopic
 }
 
 /**
- * Remembers the keyword Jobs just answered (null for an off-topic message).
+ * Remembers the keyword Jobs just answered (null for an off-topic message) for this session.
  */
-function setLastTopic(topic) {
-  lastTopic = topic
+function setLastTopic(topic, sessionId = 'default') {
+  getSession(sessionId).lastTopic = topic
 }
 
 /**
@@ -62,37 +73,41 @@ function shuffle(list) {
 }
 
 /**
- * Draws the next idea from the deck with this key, e.g. "idea music" or "all".
+ * Draws the next idea from the session's deck with this key, e.g. "idea music" or "all".
  * When the deck is empty it is filled again with the candidates in a new random order.
  * Every idea comes once before any idea comes again.
  */
-function drawIdea(key, candidates) {
-  if (!decks[key] || decks[key].length === 0) {
-    decks[key] = shuffle(candidates)
+function drawIdea(key, candidates, sessionId = 'default') {
+  const session = getSession(sessionId)
+
+  if (!session.decks[key] || session.decks[key].length === 0) {
+    session.decks[key] = shuffle(candidates)
 
     // The next idea is taken from the end, so move the last given idea away from there
-    const lastIndex = decks[key].length - 1
-    if (lastIndex > 0 && decks[key][lastIndex].text === lastIdea) {
-      const swap = decks[key][0]
-      decks[key][0] = decks[key][lastIndex]
-      decks[key][lastIndex] = swap
+    const lastIndex = session.decks[key].length - 1
+    if (lastIndex > 0 && session.decks[key][lastIndex].text === session.lastIdea) {
+      const swap = session.decks[key][0]
+      session.decks[key][0] = session.decks[key][lastIndex]
+      session.decks[key][lastIndex] = swap
     }
   }
 
-  const idea = decks[key].pop()
-  lastIdea = idea.text
+  const idea = session.decks[key].pop()
+  session.lastIdea = idea.text
   return idea
 }
 
 /**
- * Starts a fresh chat: mood back to the default, no last topic and fresh decks of ideas.
+ * Starts a fresh chat for this session: mood back to the default, no last topic and fresh decks of ideas.
  */
-function resetMood() {
-  mood = DEFAULT_MOOD
-  lastTopic = null
-  lastIdea = null
-  decks = {}
-  return mood
+function resetMood(sessionId = 'default') {
+  sessions.set(sessionId, {
+    mood: DEFAULT_MOOD,
+    lastTopic: null,
+    lastIdea: null,
+    decks: {}
+  })
+  return DEFAULT_MOOD
 }
 
 module.exports = { getMood, changeMood, getLastTopic, setLastTopic, drawIdea, resetMood }

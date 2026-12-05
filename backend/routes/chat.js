@@ -94,7 +94,7 @@ function containsKeyword(message, keyword) {
  * or from all areas if none is named. Ideas come from a shuffled deck, so the same
  * idea is not given again until all the others have been given. Returns { text, mood }.
  */
-function pickIdea(message) {
+function pickIdea(message, sessionId) {
   let area = null
   let matchedKeyword = ''
   for (const keyword in areaOfKeyword) {
@@ -105,11 +105,11 @@ function pickIdea(message) {
   }
 
   if (area === null) {
-    return drawIdea('all', allIdeas)
+    return drawIdea('all', allIdeas, sessionId)
   }
 
   const areaIdeas = ideas[area].replies.map(text => ({ text: text, mood: ideas[area].mood }))
-  return drawIdea(area, areaIdeas)
+  return drawIdea(area, areaIdeas, sessionId)
 }
 
 /**
@@ -122,12 +122,13 @@ function makeComplaint(keyword, typedText) {
 
 /**
  * POST /api/chat
- * Body: { message: "Tell me about the iPhone" }
+ * Body: { message: "Tell me about the iPhone", sessionId: "..." }
  * Response: { reply: "The iPhone changed everything... (Mood: 60/100)", mood: 60 }
  */
 router.post('/', (req, res) => {
   // Lower case so "iPhone" and "iphone" both match
   const userMessage = (req.body.message || '').toLowerCase()
+  const sessionId = req.body.sessionId || 'default'
 
   // 1. Look for a keyword written correctly. If several match, the longest one wins
   //    because it is the most specific: "apple lisa" beats "apple", "your father" beats "father"
@@ -157,7 +158,7 @@ router.post('/', (req, res) => {
 
   if (isIdeaRequest) {
     // Ideas never count as a repeat, every answer is a different idea
-    const idea = pickIdea(userMessage)
+    const idea = pickIdea(userMessage, sessionId)
     reply = idea.text
     moodChange = idea.mood
     topic = null
@@ -165,7 +166,7 @@ router.post('/', (req, res) => {
     // Nothing matched at all
     reply = defaultResponse.reply
     moodChange = defaultResponse.mood
-  } else if (topic === getLastTopic()) {
+  } else if (topic === getLastTopic(sessionId)) {
     // Same topic as last time, so no answer and no bonus, only a penalty
     reply = pickRandom(repeatComplaints)
     moodChange = -REPEAT_PENALTY
@@ -179,10 +180,10 @@ router.post('/', (req, res) => {
     moodChange = conversation[topic].mood
   }
 
-  setLastTopic(topic)
+  setLastTopic(topic, sessionId)
 
   // Every answer makes Jobs a bit happier or angrier
-  const mood = changeMood(moodChange)
+  const mood = changeMood(moodChange, sessionId)
 
   // Adds the current mood to the end of the reply text so it shows in the chat,
   // e.g. "The iPhone changed everything... (Mood: 60/100)".

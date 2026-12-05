@@ -1,37 +1,27 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import MessageList from './MessageList.jsx'
 import ChatForm from './ChatForm.jsx'
+import InactivityTimer from './InactivityTimer.jsx'
+import ChatSession from './ChatSession.jsx'
 
 
 function ChatBox(props) {
     const [draft, setDraft] = useState('')
     const [messages, setMessages] = useState([])
     const historyRef = useRef(null)
-    const timeoutCountRef = useRef(0)
+
+    const { sessionId } = ChatSession()
+
+    const { resetTimeoutCount, incrementTimeoutCount } = InactivityTimer({
+        messages,
+        draft,
+        onTimeout: (symbol) => handleSubmit(null, 'timer', symbol)
+    })
+
     // keep newest messages visible when the conversation updates
     useLayoutEffect(() => {
         const history = historyRef.current
         history.scrollTop = history.scrollHeight
-    }, [messages])
-
-    // Send '@' on first 60s timeout and '#' on second 60s timeout
-    useEffect(() => {
-        if (messages.length === 0) return
-
-        const lastMessage = messages[messages.length - 1]
-        if (lastMessage.author !== 'bot' || lastMessage.text === 'Steve is thinking...') {
-            return
-        }
-
-        if (timeoutCountRef.current >= 2) return
-
-        const timer = setTimeout(() => {
-            timeoutCountRef.current += 1
-            const timeoutSymbol = timeoutCountRef.current === 1 ? '@' : '#'
-            handleSubmit(null, 'timer', timeoutSymbol)
-        }, 60000)
-
-        return () => clearTimeout(timer)
     }, [messages])
 
     async function handleSubmit(event, sender = 'user', timerPayload = '@') {
@@ -45,10 +35,6 @@ function ChatBox(props) {
 
     if (!isTimer && invalidChars.some(char => text.includes(char))) 
         return alert('Your message contains invalid characters. Please remove them and try again.')
-
-    if (!isTimer) {
-        timeoutCountRef.current = 0
-    }
 
     // Store the send time once, when this message is created.
     const newMessage = isTimer ? null : {
@@ -85,7 +71,7 @@ function ChatBox(props) {
             fetch('/api/chat', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ message: text })
+                body: JSON.stringify({ message: text, sessionId })
             }),
             new Promise(resolve => setTimeout(resolve, 200))
         ])
@@ -99,6 +85,14 @@ function ChatBox(props) {
         if (typeof data.reply !== 'string') {
             throw new Error('Invalid chat response')
         }
+
+        // Update timeout tracking only after the request succeeds.
+        if (isTimer) {
+            incrementTimeoutCount()
+        } else {
+            resetTimeoutCount()
+        }
+
         // Update the badge immediately using the server's mood.
         props.onMoodChange(data.mood)
         // Update only the user message belonging to this request.
