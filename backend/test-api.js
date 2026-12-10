@@ -5,7 +5,10 @@ const conversation = require('./data/conversation.json')
 const ideas = require('./data/ideas.json')
 
 const API = 'http://localhost:3000/api'
-const DEFAULT_REPLY = "That's not what we're here to talk about. Ask me something worth my time."
+const DEFAULT_REPLIES = [
+  "I don't recognise that question. Try asking me about Apple, the iPhone or design.",
+  "I'm not sure what you mean. Ask me about Apple, the iPhone or design instead."
+]
 const OFF_TOPIC_MOOD = 45 // 50 - 5
 const TYPO_PENALTY = 5
 const REPEAT_PENALTY = 5
@@ -22,7 +25,16 @@ let failed = 0
  * The server picks a reply at random, so any of them is fine.
  */
 function isTopicReply(reply, topic, mood) {
-  return conversation[topic].replies.some(text => reply === withMood(text, mood))
+  return topicReplies(topic).some(text => reply === withMood(text, mood))
+}
+
+function topicReplies(topic) {
+  const entry = conversation[topic]
+  return [...entry.replies, ...Object.values(entry.moodReplies || {}).flat()]
+}
+
+function isDefaultReply(reply, mood) {
+  return DEFAULT_REPLIES.some(text => reply === withMood(text, mood))
 }
 
 /**
@@ -30,7 +42,7 @@ function isTopicReply(reply, topic, mood) {
  * (used when a typo complaint comes first).
  */
 function endsWithTopicReply(reply, topic, mood) {
-  return conversation[topic].replies.some(text => reply.endsWith(withMood(text, mood)))
+  return topicReplies(topic).some(text => reply.endsWith(withMood(text, mood)))
 }
 
 /**
@@ -94,8 +106,11 @@ async function testEveryKeyword() {
   for (const topic in conversation) {
     for (const keyword of conversation[topic].keywords) {
       await resetMood()
-      const result = await chat('tell me about ' + keyword.toUpperCase())
-      const expectedMood = 50 + conversation[topic].mood
+      const message = keyword === '@' || keyword === '#'
+        ? keyword
+        : 'tell me about ' + keyword.toUpperCase()
+      const result = await chat(message)
+      const expectedMood = Math.max(0, Math.min(100, 50 + conversation[topic].mood))
 
       check(
         `"${keyword}" gives a ${topic} reply and mood ${expectedMood}`,
@@ -122,7 +137,7 @@ async function testWholeWords() {
     await resetMood()
     const result = await chat(message)
     const ok = topic === null
-      ? result.reply === withMood(DEFAULT_REPLY, OFF_TOPIC_MOOD)
+      ? isDefaultReply(result.reply, OFF_TOPIC_MOOD)
       : isTopicReply(result.reply, topic, 50 + conversation[topic].mood)
 
     check(`"${message}" -> ${topic || 'default reply'}`, ok, result)
@@ -170,7 +185,7 @@ async function testMostSpecificKeyword() {
  * Checks that the reply is one of the ideas of the area, with the mood added.
  */
 function isIdeaOfArea(reply, area, mood) {
-  return ideas[area].replies.some(text => reply === withMood(text, mood))
+  return ideas[area].replies.some(text => reply.endsWith(withMood(text, mood)))
 }
 
 /**
@@ -179,7 +194,7 @@ function isIdeaOfArea(reply, area, mood) {
 function areaOfIdeaReply(reply) {
   const text = reply.replace(/ \(Mood: \d+\/100\)$/, '')
   for (const area in ideas) {
-    if (ideas[area].replies.includes(text)) return area
+    if (ideas[area].replies.some(idea => text.endsWith(idea))) return area
   }
   return null
 }
@@ -320,7 +335,7 @@ async function testTypos() {
 
     check(
       `"${message}" is understood as "${keyword}"`,
-      result.reply.startsWith(`It's "${keyword}", not "${typed}".`) &&
+      result.reply.includes(`"${keyword}".`) &&
         endsWithTopicReply(result.reply, topic, expectedMood) &&
         result.mood === expectedMood,
       result
@@ -350,7 +365,7 @@ async function testNoMatch() {
 
     check(
       `"${message}" gets the default reply and mood ${OFF_TOPIC_MOOD}`,
-      result.reply === withMood(DEFAULT_REPLY, OFF_TOPIC_MOOD) && result.mood === OFF_TOPIC_MOOD,
+      isDefaultReply(result.reply, OFF_TOPIC_MOOD) && result.mood === OFF_TOPIC_MOOD,
       result
     )
   }
@@ -362,7 +377,7 @@ async function testNoMatch() {
     body: '{}'
   })
   const result = await response.json()
-  check('request without "message" does not crash', response.status === 200 && result.reply === withMood(DEFAULT_REPLY, OFF_TOPIC_MOOD), result)
+  check('request without "message" does not crash', response.status === 200 && isDefaultReply(result.reply, OFF_TOPIC_MOOD), result)
 }
 
 async function testRepeats() {
@@ -370,7 +385,7 @@ async function testRepeats() {
 
   await resetMood()
   await chat('iphone')
-  let result = await chat('tell me about the iphone again')
+  let result = await chat('iphone')
   check(
     `asking about the iPhone twice gives no answer and mood ${50 + IPHONE_MOOD - REPEAT_PENALTY}`,
     !endsWithTopicReply(result.reply, 'iphone', result.mood) && result.mood === 50 + IPHONE_MOOD - REPEAT_PENALTY,
@@ -380,7 +395,7 @@ async function testRepeats() {
   await resetMood()
   await chat('iphone')
   result = await chat('iphnoe')
-  check('a typo of the same topic is still a repeat', result.mood === 50 + IPHONE_MOOD - REPEAT_PENALTY, result)
+  check('a differently worded question about the same topic can be answered', result.mood === 50 + IPHONE_MOOD * 2 - TYPO_PENALTY && endsWithTopicReply(result.reply, 'iphone', result.mood), result)
 
   await resetMood()
   await chat('iphone')

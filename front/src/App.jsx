@@ -22,9 +22,11 @@ function App() {
     const [isOnline, setIsOnline] = useState(false)
     const [isResetting, setIsResetting] = useState(false)
     const [resetError, setResetError] = useState('')
+    const [sessionEnded, setSessionEnded] = useState(false)
     // Prevent an older background check overwriting a newer chat update.
     const moodVersion = useRef(0)
-    const { sessionId } = ChatSession()
+    const { sessionId, startNewSession } = ChatSession()
+    const currentSession = useRef(sessionId)
 
     // Load every face once, so the picture does not flash when the mood changes.
     useEffect(() => {
@@ -39,16 +41,30 @@ function App() {
         document.body.dataset.mood = isOnline ? getMoodLevel(mood).name : 'calm'
     }, [mood, isOnline])
 
-    function handleMoodChange(value) {
-        if (!isValidMood(value)) return
+    function handleMoodChange(value, sourceSession = sessionId) {
+        if (sourceSession !== currentSession.current || !isValidMood(value)) return
 
         moodVersion.current += 1
         setMood(value)
         setIsOnline(true)
     }
 
+    function handleSessionEnded(sourceSession) {
+        if (sourceSession === currentSession.current) setSessionEnded(true)
+    }
+
+    function handleStartNewSession() {
+        const newId = startNewSession()
+        currentSession.current = newId
+        moodVersion.current += 1
+        setMood(50)
+        setSessionEnded(false)
+        setResetError('')
+        setIsResetting(false)
+    }
+
     async function handleMoodReset() {
-        if (isResetting) return
+        if (isResetting || sessionEnded) return
 
         setIsResetting(true)
         setResetError('')
@@ -64,6 +80,10 @@ function App() {
                 signal: controller.signal
             })
 
+            if (response.status === 409) {
+                handleSessionEnded(sessionId)
+                throw new Error('Session ended')
+            }
             if (!response.ok) {
                 throw new Error('Mood reset failed')
             }
@@ -75,12 +95,14 @@ function App() {
             }
 
             // Update the badge using the confirmed server value.
-            handleMoodChange(data.mood)
+            handleMoodChange(data.mood, sessionId)
         } catch {
-            setResetError('Could not reset mood. Please try again.')
+            if (sessionId === currentSession.current) {
+                setResetError('Could not reset mood. Please try again.')
+            }
         } finally {
             clearTimeout(timeout)
-            setIsResetting(false)
+            if (sessionId === currentSession.current) setIsResetting(false)
         }
     }
 
@@ -110,16 +132,19 @@ function App() {
 
                 const data = await response.json()
 
-                if (!isValidMood(data.mood)) {
+                if (!isValidMood(data.mood) || typeof data.ended !== 'boolean') {
                     throw new Error('Invalid mood response')
                 }
 
-                if (active && versionAtStart === moodVersion.current) {
-                    setMood(data.mood)
-                    setIsOnline(true)
+                if (active && sessionId === currentSession.current) {
+                    if (data.ended) setSessionEnded(true)
+                    if (versionAtStart === moodVersion.current) {
+                        setMood(data.mood)
+                        setIsOnline(true)
+                    }
                 }
             } catch {
-                if (active && versionAtStart === moodVersion.current) {
+                if (active && sessionId === currentSession.current && versionAtStart === moodVersion.current) {
                     setIsOnline(false)
                 }
             } finally {
@@ -149,10 +174,17 @@ function App() {
                 mood={mood}
                 isOnline={isOnline}
                 onReset={handleMoodReset}
-                isResetting={isResetting}
+                isResetting={isResetting || sessionEnded}
                 resetError={resetError}
             />
-            <ChatBox onMoodChange={handleMoodChange} />
+            <ChatBox
+                key={sessionId}
+                sessionId={sessionId}
+                ended={sessionEnded}
+                onSessionEnded={handleSessionEnded}
+                onStartNewSession={handleStartNewSession}
+                onMoodChange={handleMoodChange}
+            />
         </>
     )
 }

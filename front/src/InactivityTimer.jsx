@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 
-function InactivityTimer({ messages, draft, onTimeout, timeoutMs = 60000 }) {
+function InactivityTimer({ messages, draft, onTimeout, ended = false, timeoutMs = 60000 }) {
     const timeoutCountRef = useRef(0)
 
     // Resets the missed-response counter whenever the user sends a real message
@@ -16,7 +16,7 @@ function InactivityTimer({ messages, draft, onTimeout, timeoutMs = 60000 }) {
     // Send '@' on first 60s timeout and '#' on second 60s timeout
     // Resets whenever messages update or the user types in the input box
     useEffect(() => {
-        if (messages.length === 0) return
+        if (ended || messages.length === 0) return
 
         const lastMessage = messages[messages.length - 1]
         if (lastMessage.author !== 'bot' || lastMessage.text === 'Steve is thinking...') {
@@ -32,7 +32,7 @@ function InactivityTimer({ messages, draft, onTimeout, timeoutMs = 60000 }) {
         }, timeoutMs)
 
         return () => clearTimeout(timer)
-    }, [messages, draft, onTimeout, timeoutMs])
+    }, [messages, draft, onTimeout, ended, timeoutMs])
 
     return {
         resetTimeoutCount,

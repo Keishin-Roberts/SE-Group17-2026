@@ -2,19 +2,25 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import MessageList from './MessageList.jsx'
 import ChatForm from './ChatForm.jsx'
 import InactivityTimer from './InactivityTimer.jsx'
-import ChatSession from './ChatSession.jsx'
 
 
 function ChatBox(props) {
     const [draft, setDraft] = useState('')
-    const [messages, setMessages] = useState([])
+    // Start the new conversation with one message from Steve.
+    const [messages, setMessages] = useState(() => [{
+        id: crypto.randomUUID(),
+        author: 'bot',
+        text: "I'm Steve. Ask me about Apple, my life or my work.",
+        sentAt: new Date().toISOString()
+    }])
     const historyRef = useRef(null)
 
-    const { sessionId } = ChatSession()
+    const { sessionId } = props
 
     const { resetTimeoutCount, incrementTimeoutCount } = InactivityTimer({
         messages,
         draft,
+        ended: props.ended,
         onTimeout: (symbol) => handleSubmit(null, 'timer', symbol)
     })
 
@@ -26,6 +32,7 @@ function ChatBox(props) {
 
     async function handleSubmit(event, sender = 'user', timerPayload = '@') {
     if (event) event.preventDefault()
+    if (props.ended) return
 
     const isTimer = sender === 'timer'
     const invalidChars = ['@', '#', '$', '%', '^', '&', '*']
@@ -76,6 +83,10 @@ function ChatBox(props) {
             new Promise(resolve => setTimeout(resolve, 200))
         ])
 
+        if (response.status === 409) {
+            props.onSessionEnded(sessionId)
+            throw new Error('Session ended')
+        }
         if (!response.ok) {
             throw new Error('Chat request failed')
         }
@@ -94,7 +105,7 @@ function ChatBox(props) {
         }
 
         // Update the badge immediately using the server's mood.
-        props.onMoodChange(data.mood)
+        props.onMoodChange(data.mood, sessionId)
         // Update only the user message belonging to this request.
         if (newMessage) {
             setMessages(previous => previous.map(message =>
@@ -108,8 +119,10 @@ function ChatBox(props) {
         await new Promise(resolve => setTimeout(resolve, 200))
 
         replyText = data.reply
-    } catch {
-        replyText = 'Could not get a reply. Please try again.'
+    } catch (error) {
+        replyText = error.message === 'Session ended'
+            ? 'This session has ended.'
+            : 'Could not get a reply. Please try again.'
     }
 
     await replyDelay
@@ -132,7 +145,7 @@ function ChatBox(props) {
             <header className="chat-header">
                 <div>
                     <h1>Chat with Steve Jobs</h1>
-                    <p className="chat-subtitle">Explore his life, work and ideas.</p>
+                    <p className="chat-subtitle">A fictional conversation inspired by his life, work and ideas.</p>
                 </div>
             </header>
             <div
@@ -147,7 +160,16 @@ function ChatBox(props) {
             draft={draft}
             setDraft={setDraft}
             handleSubmit={handleSubmit}
+            disabled={props.ended}
             />
+            {props.ended && (
+                <div className="session-ended" role="status">
+                    <p>Steve has ended this session.</p>
+                    <button type="button" onClick={props.onStartNewSession}>
+                        Start a new session
+                    </button>
+                </div>
+            )}
         </main>
     )
 }
