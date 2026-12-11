@@ -689,7 +689,7 @@ select{
   }
 }
 
-@media (max-width: 600px), (max-width: 960px) and (max-height: 500px) and (pointer: coarse) {
+@media (max-width: 600px), (orientation: landscape) and (max-width: 1024px) and (max-height: 600px) {
   body {
     --portrait-width: min(94vw, 49dvh);
     background-position:
@@ -835,8 +835,7 @@ select{
   }
 }
 
-@media (max-width: 600px) and (max-height: 520px),
-  (max-width: 960px) and (max-height: 500px) and (pointer: coarse) {
+@media (max-width: 600px) and (max-height: 520px) {
   .app-layout:has(.accessibility-container:not([hidden])) {
     --chat-gap: 8px;
     --bottom-space: 12px;
@@ -844,6 +843,70 @@ select{
 
   .app-layout:has(.accessibility-container:not([hidden])) .chat-history {
     min-height: 2.5rem;
+  }
+}
+
+@media (orientation: landscape) and (max-width: 1024px) and (max-height: 600px) {
+  html {
+    background-color: var(--page-bg);
+  }
+
+  body {
+    --sidebar-width: clamp(min(232px, 43vw), 34vw, 320px);
+    --portrait-width: min(calc(var(--sidebar-width) + 24px), 66dvh);
+    min-height: 100dvh;
+    background-position:
+      left calc(12px + (var(--sidebar-width) - var(--portrait-width)) / 2) top 6px,
+      center,
+      top right;
+  }
+
+  .app-layout,
+  .app-layout:has(.accessibility-container:not([hidden])) {
+    grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    min-height: 0;
+    gap: 8px 12px;
+    padding: 12px;
+  }
+
+  .app-layout:has(.accessibility-container:not([hidden]))::before {
+    display: none;
+  }
+
+  .accessibility-container:not([hidden]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 56px;
+  }
+
+  .accessibility-container .switch-wrapper {
+    gap: 4px;
+    font-size: 0.8125rem;
+    overflow-wrap: anywhere;
+  }
+
+  .accessibility-container .switch-track {
+    --track-width: 32px;
+  }
+
+  .mood-controls {
+    grid-area: 2 / 1;
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .mood-reset-error {
+    flex-basis: 100%;
+  }
+
+  .container {
+    grid-area: 1 / 2 / 3;
+    min-height: 0;
+    padding: 12px;
+  }
+
+  .chat-history {
+    min-height: 0;
   }
 }
 
