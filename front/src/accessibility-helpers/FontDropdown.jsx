@@ -24,7 +24,7 @@ export default function FontDropdown() {
   }, [selectedFont]);
 
   return (
-    <div>
+    <div className="font-settings">
       <label className="dropdown-title" htmlFor="font-dropdown">Font Style: </label>
       <div>
         <select
