@@ -11,9 +11,10 @@ function ChatForm(props) {
                 type="text"
                 placeholder="Type your question..."
                 value={props.draft}
+                disabled={props.disabled}
                 onChange={event => props.setDraft(event.target.value)}
             />
-            <button type="submit">
+            <button type="submit" disabled={props.disabled}>
                 Send
                 <svg
                     className="send-icon"

@@ -1,5 +1,5 @@
 const express = require('express')
-const { getMood, resetMood } = require('../mood')
+const { getMood, isSessionEnded, resetMood } = require('../mood')
 
 const router = express.Router()
 
@@ -10,7 +10,7 @@ const router = express.Router()
  */
 router.get('/', (req, res) => {
   const sessionId = req.query.sessionId || 'default'
-  res.json({ mood: getMood(sessionId) })
+  res.json({ mood: getMood(sessionId), ended: isSessionEnded(sessionId) })
 })
 
 /**
@@ -20,6 +20,9 @@ router.get('/', (req, res) => {
  */
 router.post('/reset', (req, res) => {
   const sessionId = req.body?.sessionId || 'default'
+  if (isSessionEnded(sessionId)) {
+    return res.status(409).json({ error: 'Session ended', ended: true })
+  }
   res.json({ mood: resetMood(sessionId) })
 })
 

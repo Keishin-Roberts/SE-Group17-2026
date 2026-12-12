@@ -15,8 +15,10 @@ function getSession(sessionId = 'default') {
   if (!sessions.has(sessionId)) {
     sessions.set(sessionId, {
       mood: DEFAULT_MOOD,
+      ended: false,
       // Keyword Jobs answered last, used to notice the same question twice in a row
       lastTopic: null,
+      lastMessage: null,
       // Idea Jobs gave last, so a new deck never starts with the idea that ended the old one
       lastIdea: null,
       // One shuffled deck of ideas per area, e.g. { "idea music": [idea, idea, ...] }
@@ -32,6 +34,15 @@ function getSession(sessionId = 'default') {
  */
 function getMood(sessionId = 'default') {
   return getSession(sessionId).mood
+}
+
+// Once ended, a session cannot accept more messages or be reopened by mood reset.
+function isSessionEnded(sessionId = 'default') {
+  return getSession(sessionId).ended
+}
+
+function endSession(sessionId = 'default') {
+  getSession(sessionId).ended = true
 }
 
 /**
@@ -56,6 +67,14 @@ function getLastTopic(sessionId = 'default') {
  */
 function setLastTopic(topic, sessionId = 'default') {
   getSession(sessionId).lastTopic = topic
+}
+
+function getLastMessage(sessionId = 'default') {
+  return getSession(sessionId).lastMessage
+}
+
+function setLastMessage(message, sessionId = 'default') {
+  getSession(sessionId).lastMessage = message
 }
 
 /**
@@ -103,11 +122,13 @@ function drawIdea(key, candidates, sessionId = 'default') {
 function resetMood(sessionId = 'default') {
   sessions.set(sessionId, {
     mood: DEFAULT_MOOD,
+    ended: false,
     lastTopic: null,
+    lastMessage: null,
     lastIdea: null,
     decks: {}
   })
   return DEFAULT_MOOD
 }
 
-module.exports = { getMood, changeMood, getLastTopic, setLastTopic, drawIdea, resetMood }
+module.exports = { getMood, isSessionEnded, endSession, changeMood, getLastTopic, setLastTopic, getLastMessage, setLastMessage, drawIdea, resetMood }

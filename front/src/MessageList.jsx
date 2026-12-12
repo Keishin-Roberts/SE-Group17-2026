@@ -13,11 +13,17 @@ function MessageList(props) {
         <>
             {props.message.length === 0 && (
                 <p className="chat-empty">
-                    No message yet - ask Steve anything to start the conversation.
+                    {props.isOnline
+                        ? 'Connecting to the conversation...'
+                        : 'Steve Jobs is offline. Waiting for the server to connect.'}
                 </p>
             )}
 
-            {props.message.map(message => (
+            {props.message.map(message => message.author === 'system' ? (
+                <p className="system-message" key={message.id}>
+                    {message.text}
+                </p>
+            ) : (
                 <div
                     className={`message-row message-row-${message.author}`}
                     key={message.id}

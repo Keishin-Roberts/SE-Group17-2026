@@ -1,6 +1,8 @@
 const express = require('express')
-const { changeMood, getLastTopic, setLastTopic, drawIdea } = require('../mood')
+const { getMood, isSessionEnded, changeMood, getLastTopic, setLastTopic, getLastMessage, setLastMessage, drawIdea } = require('../mood')
+const { getReplyTone } = require('../chat-policy')
 const { findClosestKeyword } = require('../spelling')
+const { matchIntent, wantsIdea } = require('../intent-matcher')
 
 const router = express.Router()
 
@@ -34,14 +36,28 @@ for (const area in ideas) {
   }
 }
 
-// Words that mean the user wants an idea, e.g. "give me an idea for a music app"
-const IDEA_REQUEST = /\b(ideas?|inspire me|brainstorm|suggest(ion)?s?|what should i (build|make|create|design|start))\b/
-
 // The topic for users who share their own idea, it must not start idea mode
 const IDEA_FEEDBACK_TOPIC = 'idea feedback'
 
 // Used when the message has no known keyword
-const defaultResponse = { reply: "That's not what we're here to talk about. Ask me something worth my time.", mood: -5 }
+const defaultResponse = {
+  replies: ["I don't recognise that question. Try asking me about Apple, the iPhone or design."],
+  moodReplies: {
+    positive: [
+      "I'm not sure I follow. Try asking me about Apple, the iPhone or design.",
+      "Let's try another angle. Ask me about Apple, the iPhone or design."
+    ],
+    neutral: [
+      "I don't recognise that question. Try asking me about Apple, the iPhone or design.",
+      "I'm not sure what you mean. Ask me about Apple, the iPhone or design instead."
+    ],
+    negative: [
+      "I can't identify that question. Be specific: ask about Apple, the iPhone or design.",
+      "Let's be clear. Try asking about Apple, the iPhone or design."
+    ]
+  },
+  mood: -5
+}
 
 // Extra mood lost when the user misspells a keyword
 const TYPO_PENALTY = 5
@@ -49,21 +65,23 @@ const TYPO_PENALTY = 5
 // Mood lost when the user asks about the same topic twice in a row
 const REPEAT_PENALTY = 5
 
-// Jobs cares about details, one of these goes before the answer when there is a typo
-const typoComplaints = [
-  'Learn to spell.',
-  'Sloppy. I can\'t stand sloppy.',
-  'Did you even read that before you sent it?',
-  'Details matter. Clearly not to you.'
-]
-
-// One of these is the whole answer when the user repeats the last topic
-const repeatComplaints = [
-  'I already answered that. Were you even listening?',
-  'We just covered this. Keep up.',
-  'Asking twice won\'t get you a better answer.',
-  'Same question again? I don\'t repeat myself.'
-]
+// Short prompts for corrected typos and repeated topics, grouped by current mood.
+const typoPrompts = {
+  positive: ['I think you meant', 'Perhaps you meant'],
+  neutral: ['I think you meant', 'Did you mean'],
+  negative: ['Be precise; I think you meant', 'Let\'s be clear; did you mean']
+}
+const repeatPrompts = {
+  positive: ['We just discussed that. What else would you like to know?', 'We covered that topic. Try asking about another part of my work.'],
+  neutral: ['We just discussed that topic. Try a different question.', 'We covered that already. Ask me about another topic.'],
+  negative: ['We just covered that. Ask me something different.', 'We discussed that topic already. Be specific about something else.']
+}
+// Keep the idea itself in its existing shuffled deck; vary Steve's introduction.
+const ideaPrompts = {
+  positive: ['Here is an idea worth exploring:', 'This could be interesting:'],
+  neutral: ['Here is an idea:', 'Consider this idea:'],
+  negative: ['Focus on this idea:', 'Start with this idea:']
+}
 
 /**
  * Returns a random item from a list.
@@ -71,6 +89,16 @@ const repeatComplaints = [
 function pickRandom(list) {
   const randomIndex = Math.floor(Math.random() * list.length)
   return list[randomIndex]
+}
+
+// Use the mood before this message changes it; keep older topics as fallbacks.
+function pickTopicReply(topic, mood) {
+  const tone = getReplyTone(mood)
+  const moodReplies = topic.moodReplies?.[tone]
+  const replies = Array.isArray(moodReplies) && moodReplies.length > 0
+    ? moodReplies
+    : topic.replies
+  return pickRandom(replies)
 }
 
 /**
@@ -113,22 +141,27 @@ function pickIdea(message, sessionId) {
 }
 
 /**
- * Picks a random complaint and says which word was misspelled.
- * Example: 'It\'s "iphone", not "iphnoe". Learn to spell.'
+ * Suggests the recognised keyword before answering a misspelled question.
  */
-function makeComplaint(keyword, typedText) {
-  return `It's "${keyword}", not "${typedText}". ${pickRandom(typoComplaints)}`
+function makeComplaint(keyword, mood) {
+  return `${pickRandom(typoPrompts[getReplyTone(mood)])} "${keyword}".`
 }
 
 /**
  * POST /api/chat
  * Body: { message: "Tell me about the iPhone", sessionId: "..." }
- * Response: { reply: "The iPhone changed everything... (Mood: 60/100)", mood: 60 }
+ * Response: { reply: "The iPhone changed everything...", mood: 60 }
  */
 router.post('/', (req, res) => {
   // Lower case so "iPhone" and "iphone" both match
   const userMessage = (req.body.message || '').toLowerCase()
+  // A final question mark or full stop does not make it a new question.
+  const repeatText = userMessage.trim().replace(/\s+/g, ' ').replace(/[?.!]+$/, '').trim()
   const sessionId = req.body.sessionId || 'default'
+
+  if (isSessionEnded(sessionId)) {
+    return res.status(409).json({ error: 'Session ended', ended: true })
+  }
 
   // 1. Look for a keyword written correctly. If several match, the longest one wins
   //    because it is the most specific: "apple lisa" beats "apple", "your father" beats "father"
@@ -141,15 +174,25 @@ router.post('/', (req, res) => {
     }
   }
 
-  // 2. The user asks for an idea, e.g. "idea for a music app" or just "give me an idea"
-  const isIdeaRequest = IDEA_REQUEST.test(userMessage) && topic !== IDEA_FEEDBACK_TOPIC
+  // Use contextual intent only when it does not override a more specific topic.
+  const intent = matchIntent(userMessage, topic)
+  if (intent) topic = intent
 
-  // 3. No exact match, so check for a keyword with a small typo
+  // Idea testing is different from asking Steve to generate an idea.
+  const isIdeaRequest = wantsIdea(userMessage) && topic !== IDEA_FEEDBACK_TOPIC && intent !== 'prototype'
+
+  // Check typos when nothing matched, or when a broad single-word match might
+  // be hiding a more specific misspelled keyword (for example, apple iphnoe).
   let typo = null
-  if (topic === null && !isIdeaRequest) {
-    typo = findClosestKeyword(userMessage, Object.keys(topicOfKeyword))
-    if (typo) {
-      topic = topicOfKeyword[typo.keyword]
+  if (!isIdeaRequest && (topic === null || (matchedKeyword && !matchedKeyword.includes(' ')))) {
+    const candidate = findClosestKeyword(userMessage, Object.keys(topicOfKeyword))
+    const isMoreSpecific = candidate && candidate.distance === 1 &&
+      !candidate.keyword.includes(' ') && candidate.keyword.length >= 5 &&
+      candidate.keyword.length > matchedKeyword.length && topicOfKeyword[candidate.keyword] !== topic &&
+      candidate.keyword !== candidate.typedText + 's' && candidate.typedText !== candidate.keyword + 's'
+    if (candidate && (topic === null || (!intent && isMoreSpecific))) {
+      typo = candidate
+      topic = topicOfKeyword[candidate.keyword]
     }
   }
 
@@ -159,43 +202,35 @@ router.post('/', (req, res) => {
   if (isIdeaRequest) {
     // Ideas never count as a repeat, every answer is a different idea
     const idea = pickIdea(userMessage, sessionId)
-    reply = idea.text
+    reply = `${pickRandom(ideaPrompts[getReplyTone(getMood(sessionId))])} ${idea.text}`
     moodChange = idea.mood
     topic = null
   } else if (topic === null) {
     // Nothing matched at all
-    reply = defaultResponse.reply
+    reply = pickTopicReply(defaultResponse, getMood(sessionId))
     moodChange = defaultResponse.mood
-  } else if (topic === getLastTopic(sessionId)) {
-    // Same topic as last time, so no answer and no bonus, only a penalty
-    reply = pickRandom(repeatComplaints)
+  } else if (topic === getLastTopic(sessionId) && repeatText === getLastMessage(sessionId)) {
+    // Only an identical consecutive question gets the repeat penalty.
+    reply = pickRandom(repeatPrompts[getReplyTone(getMood(sessionId))])
     moodChange = -REPEAT_PENALTY
   } else if (typo) {
-    // Jobs still answers, but complains first and gets annoyed
-    reply = makeComplaint(typo.keyword, typo.typedText) + ' ' + pickRandom(conversation[topic].replies)
+    // Suggest the recognised word before answering and applying the typo penalty.
+    reply = makeComplaint(typo.keyword, getMood(sessionId)) + ' ' + pickTopicReply(conversation[topic], getMood(sessionId))
     moodChange = conversation[topic].mood - TYPO_PENALTY
   } else {
     // Normal answer, one of the topic's replies picked at random
-    reply = pickRandom(conversation[topic].replies)
+    reply = pickTopicReply(conversation[topic], getMood(sessionId))
     moodChange = conversation[topic].mood
   }
 
   setLastTopic(topic, sessionId)
+  setLastMessage(topic === null ? null : repeatText, sessionId)
 
   // Every answer makes Jobs a bit happier or angrier
   const mood = changeMood(moodChange, sessionId)
 
-  // Adds the current mood to the end of the reply text so it shows in the chat,
-  // e.g. "The iPhone changed everything... (Mood: 60/100)".
-  // The number is also sent on its own in "mood".
-  //
-  // To go back to the reply without the mood in the text:
-  //   1. Delete the replyWithMood line below.
-  //   2. Change the res.json line to: res.json({ reply: reply, mood: mood })
-  //   3. In test-api.js make withMood() return just `text`.
-  const replyWithMood = reply + ' (Mood: ' + mood + '/100)'
-
-  res.json({ reply: replyWithMood, mood: mood })
+  // The frontend uses mood separately for the status display and appearance.
+  res.json({ reply: reply, mood: mood })
 })
 
 module.exports = router
