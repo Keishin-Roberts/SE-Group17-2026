@@ -150,12 +150,13 @@ function makeComplaint(keyword, mood) {
 /**
  * POST /api/chat
  * Body: { message: "Tell me about the iPhone", sessionId: "..." }
- * Response: { reply: "The iPhone changed everything... (Mood: 60/100)", mood: 60 }
+ * Response: { reply: "The iPhone changed everything...", mood: 60 }
  */
 router.post('/', (req, res) => {
   // Lower case so "iPhone" and "iphone" both match
   const userMessage = (req.body.message || '').toLowerCase()
-  const repeatText = userMessage.trim().replace(/\s+/g, ' ')
+  // A final question mark or full stop does not make it a new question.
+  const repeatText = userMessage.trim().replace(/\s+/g, ' ').replace(/[?.!]+$/, '').trim()
   const sessionId = req.body.sessionId || 'default'
 
   if (isSessionEnded(sessionId)) {
@@ -228,17 +229,8 @@ router.post('/', (req, res) => {
   // Every answer makes Jobs a bit happier or angrier
   const mood = changeMood(moodChange, sessionId)
 
-  // Adds the current mood to the end of the reply text so it shows in the chat,
-  // e.g. "The iPhone changed everything... (Mood: 60/100)".
-  // The number is also sent on its own in "mood".
-  //
-  // To go back to the reply without the mood in the text:
-  //   1. Delete the replyWithMood line below.
-  //   2. Change the res.json line to: res.json({ reply: reply, mood: mood })
-  //   3. In test-api.js make withMood() return just `text`.
-  const replyWithMood = reply + ' (Mood: ' + mood + '/100)'
-
-  res.json({ reply: replyWithMood, mood: mood })
+  // The frontend uses mood separately for the status display and appearance.
+  res.json({ reply: reply, mood: mood })
 })
 
 module.exports = router

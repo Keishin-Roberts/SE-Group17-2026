@@ -21,11 +21,11 @@ let passed = 0
 let failed = 0
 
 /**
- * Checks that the reply is one of the topic's replies with the mood added.
+ * Checks that the reply is one of the topic's replies.
  * The server picks a reply at random, so any of them is fine.
  */
 function isTopicReply(reply, topic, mood) {
-  return topicReplies(topic).some(text => reply === withMood(text, mood))
+  return topicReplies(topic).some(text => reply === text)
 }
 
 function topicReplies(topic) {
@@ -34,7 +34,7 @@ function topicReplies(topic) {
 }
 
 function isDefaultReply(reply, mood) {
-  return DEFAULT_REPLIES.some(text => reply === withMood(text, mood))
+  return DEFAULT_REPLIES.some(text => reply === text)
 }
 
 /**
@@ -42,15 +42,7 @@ function isDefaultReply(reply, mood) {
  * (used when a typo complaint comes first).
  */
 function endsWithTopicReply(reply, topic, mood) {
-  return topicReplies(topic).some(text => reply.endsWith(withMood(text, mood)))
-}
-
-/**
- * The server adds the mood to the end of every reply.
- * withMood('Hello', 52) -> 'Hello (Mood: 52/100)'
- */
-function withMood(text, mood) {
-  return text + ' (Mood: ' + mood + '/100)'
+  return topicReplies(topic).some(text => reply.endsWith(text))
 }
 
 /**
@@ -182,17 +174,17 @@ async function testMostSpecificKeyword() {
 }
 
 /**
- * Checks that the reply is one of the ideas of the area, with the mood added.
+ * Checks that the reply ends with one of the ideas in the area.
  */
 function isIdeaOfArea(reply, area, mood) {
-  return ideas[area].replies.some(text => reply.endsWith(withMood(text, mood)))
+  return ideas[area].replies.some(text => reply.endsWith(text))
 }
 
 /**
- * Returns the area of an idea reply (the mood part is removed first), or null.
+ * Returns the area of an idea reply, or null.
  */
 function areaOfIdeaReply(reply) {
-  const text = reply.replace(/ \(Mood: \d+\/100\)$/, '')
+  const text = reply
   for (const area in ideas) {
     if (ideas[area].replies.some(idea => text.endsWith(idea))) return area
   }

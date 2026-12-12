@@ -6,6 +6,40 @@ const chatRoute = require('./routes/chat')
 const { changeMood, endSession } = require('./mood')
 const conversation = require('./data/conversation.json')
 const ideas = require('./data/ideas.json')
+const { matchIntent } = require('./intent-matcher')
+const { getReplyTone } = require('./chat-policy')
+
+test('scored intent needs enough clues and does not override unrelated topics', () => {
+  assert.equal(matchIntent('people remember your work', null), 'recognition')
+  assert.equal(matchIntent('people remember', null), null)
+  assert.equal(matchIntent('people remember your work', 'tim cook'), null)
+  assert.equal(matchIntent('apple iphone company began first appeared', null), null)
+  assert.equal(matchIntent('how did your friendship with woz begin', 'wozniak'), 'meeting wozniak')
+  assert.equal(matchIntent('your friendship with woz', 'wozniak'), null)
+  assert.equal(matchIntent('can people try my product early', 'customers'), 'prototype')
+  assert.equal(matchIntent('people like my product', null), null)
+  assert.equal(matchIntent('my product works so well', null), null)
+  assert.equal(matchIntent('how did you get back to apple', 'apple'), 'coming back')
+  assert.equal(matchIntent('how did you get back to apple after you left', 'apple'), 'coming back')
+  assert.equal(matchIntent('what did apple do back then', 'apple'), null)
+  assert.equal(matchIntent('why was the first iphone expensive for customers', 'iphone'), null)
+  assert.equal(matchIntent('why did you leave reed college', 'reed college'), 'dropping out')
+  assert.equal(matchIntent('tell me about reed college', 'reed college'), null)
+  assert.equal(matchIntent('why did you name the company apple', 'apple'), 'apple name')
+  assert.equal(matchIntent('what is the name of the apple iphone', 'iphone'), null)
+  assert.equal(matchIntent('where did you grow up', null), 'childhood')
+  assert.equal(matchIntent('how do plants grow up', null), null)
+  assert.equal(matchIntent('why did you purchase pixar', 'pixar'), 'buying pixar')
+  assert.equal(matchIntent('why did disney buy pixar', 'disney'), null)
+  assert.equal(matchIntent('why did you start next after leaving apple', 'apple'), 'next')
+  assert.equal(matchIntent('what happened next with apple', 'apple'), null)
+  assert.equal(matchIntent('why did you start next after leaving apple', 'pixar'), null)
+  assert.equal(matchIntent('what is your favourite meal', null), 'sushi')
+  assert.equal(matchIntent('what food do you like best', 'diet'), 'sushi')
+  assert.equal(matchIntent('what is your favourite iphone', 'iphone'), null)
+  assert.equal(matchIntent('how old was steve jobs when he died', 'birth'), 'death facts')
+  assert.equal(matchIntent('how old was your father when he died', 'birth'), null)
+})
 
 test('ordinary conversation topics contain usable responses for every mood', () => {
   const timerTopics = new Set(['no-response', 'double-no-response'])
@@ -45,6 +79,33 @@ test('idea areas contain usable entries and have no duplicate area keywords', ()
   assert.ok(ideaOwners.size >= 1000, `Expected at least 1,000 distinct ideas; found ${ideaOwners.size}`)
 })
 
+test('historical replies include key facts at every mood', () => {
+  const facts = [
+    ['founding apple', [/1976/, /woz/i, /(?:ronald|ron) wayne/i]],
+    ['birth', [/24 february 1955/i, /san francisco/i]],
+    ['biological parents', [/joanne schieble/i, /jandali/i]],
+    ['macintosh', [/1984/]],
+    ['next', [/founded/i, /apple/i]],
+    ['resignation', [/august 2011/i]],
+    ['fired', [/1985/, /conflict|struggle/i]],
+    ['death facts', [/5 october 2011/i, /56/]],
+    ['world wide web', [/internet/i, /web/i, /network/i]],
+    ['children', [/four children/i]],
+    ['favorite product', [/mac/i, /iphone/i]],
+    ['calligraphy', [/art of forming letters/i, /mac/i]],
+    ['ipod', [/2001/]],
+    ['iphone launch', [/9 january 2007/i, /29 june 2007/i]],
+    ['app store', [/2008/]]
+  ]
+  for (const [topic, expected] of facts) {
+    for (const [mood, replies] of Object.entries(conversation[topic].moodReplies)) {
+      for (const reply of replies) {
+        for (const fact of expected) assert.match(reply, fact, `${topic} (${mood}): ${reply}`)
+      }
+    }
+  }
+})
+
 test('chat selects mood replies and preserves existing fallbacks and handling', async () => {
   const app = express()
   app.use(express.json())
@@ -62,7 +123,10 @@ test('chat selects mood replies and preserves existing fallbacks and handling', 
       body: JSON.stringify({ message, sessionId })
     })
     assert.equal(response.status, 200)
-    return response.json()
+    const data = await response.json()
+    assert.doesNotMatch(data.reply, /\(Mood: \d+\/100\)/)
+    assert.equal(typeof data.mood, 'number')
+    return data
   }
 
   function sessionAtMood(mood) {
@@ -72,18 +136,95 @@ test('chat selects mood replies and preserves existing fallbacks and handling', 
   }
 
   try {
+    // Follow a plausible conversation using one session and its changing mood.
+    const conversationSession = sessionAtMood(50)
+    let conversationMood = 50
+    const journey = [
+      ['hello', 'greeting'],
+      ['who are you', 'identity'],
+      ['what makes you popular', 'recognition'],
+      ['who founded apple', 'founding apple'],
+      ['why did you start next after leaving apple', 'next'],
+      ['where did you grow up', 'childhood'],
+      ['what is your favourite meal', 'sushi'],
+      ['what does gui mean', 'xerox parc']
+    ]
+    for (const [message, topic] of journey) {
+      const answer = await send(message, conversationSession)
+      const tone = getReplyTone(conversationMood)
+      assert.ok(conversation[topic].moodReplies[tone].includes(answer.reply), `${message}: ${answer.reply}`)
+      conversationMood = Math.max(0, Math.min(100, conversationMood + conversation[topic].mood))
+      assert.equal(answer.mood, conversationMood, `${message}: session mood`)
+    }
+
+    // Rephrasing can continue the conversation; punctuation alone cannot.
+    const repeatJourney = sessionAtMood(50)
+    await send('why are you famous', repeatJourney)
+    const punctuationRepeat = await send('  Why are you famous?  ', repeatJourney)
+    assert.equal(punctuationRepeat.mood, 50 + conversation.recognition.mood - 5)
+    assert.match(punctuationRepeat.reply, /we (?:just|covered|discussed)/i)
+    const differentQuestion = await send('what makes you popular', repeatJourney)
+    assert.ok(conversation.recognition.moodReplies.negative.includes(differentQuestion.reply))
+    assert.equal(differentQuestion.mood, 50 + conversation.recognition.mood - 5 + conversation.recognition.mood)
+
+    // Unrelated questions should get guidance and not block a later question.
+    const recoverySession = sessionAtMood(50)
+    for (const message of ['what is the weather today', 'where can i buy bread']) {
+      const unknown = await send(message, recoverySession)
+      assert.match(unknown.reply, /Apple, the iPhone or design/)
+    }
+    const afterRecovery = await send('what is the difference between the internet and the web', recoverySession)
+    assert.ok(conversation['world wide web'].moodReplies.negative.includes(afterRecovery.reply))
+
+    // A range of everyday questions should reach the intended topic at every mood.
+    const commonQuestions = [
+      ['who are you', 'identity'],
+      ['why are you famous', 'recognition'],
+      ['when were you born', 'birth'],
+      ['were you adopted', 'adoption'],
+      ['who was your father', 'paul jobs'],
+      ['where did you grow up', 'childhood'],
+      ['who was your wife', 'laurene'],
+      ['how many children did you have', 'children'],
+      ['what was your favourite meal', 'sushi'],
+      ['who was steve wozniak', 'wozniak'],
+      ['how did you meet wozniak', 'meeting wozniak'],
+      ['who founded apple', 'founding apple'],
+      ['why did you name the company apple', 'apple name'],
+      ['why did you leave apple', 'fired'],
+      ['why did you start next after leaving apple', 'next'],
+      ['how did you return to apple', 'coming back'],
+      ['when was the ipod released', 'ipod'],
+      ['when was the iphone introduced', 'iphone launch'],
+      ['give me an idea of when the iphone was released', 'iphone launch'],
+      ['when did the app store launch', 'app store'],
+      ['what is the difference between the internet and the web', 'world wide web'],
+      ['what is calligraphy', 'calligraphy'],
+      ['why were you rude', 'temper'],
+      ['what is your leadership style', 'management'],
+      ['what makes good design', 'design'],
+      ['how old was steve jobs when he died', 'death facts']
+    ]
+    for (const [question, topic] of commonQuestions) {
+      for (const mood of [25, 50, 75]) {
+        const answer = await send(question, sessionAtMood(mood))
+        assert.ok(conversation[topic].moodReplies[getReplyTone(mood)].includes(answer.reply),
+          `${question}, mood ${mood}: ${answer.reply}`)
+      }
+    }
+
     // Check the route, not only the data: each literal keyword should reach its owner.
     for (const [topic, entry] of Object.entries(conversation)) {
       if (topic === 'no-response' || topic === 'double-no-response') continue
       for (const keyword of entry.keywords) {
         const data = await send(keyword, sessionAtMood(50))
-        const reply = data.reply.replace(/ \(Mood: \d+\/100\)$/, '')
+        const reply = data.reply
         assert.ok(entry.moodReplies.neutral.includes(reply), `Keyword ${JSON.stringify(keyword)} should select ${topic}; got ${JSON.stringify(reply)}`)
       }
       // Check every topic's response group and mood update at both boundaries.
       for (const [mood, tone] of [[49, 'negative'], [50, 'neutral'], [60, 'positive']]) {
         const data = await send(entry.keywords[0], sessionAtMood(mood))
-        const reply = data.reply.replace(/ \(Mood: \d+\/100\)$/, '')
+        const reply = data.reply
         assert.ok(entry.moodReplies[tone].includes(reply), `${topic}, mood ${mood}: ${reply}`)
         assert.equal(data.mood, Math.max(0, Math.min(100, mood + entry.mood)), `${topic}: updated mood`)
       }
@@ -121,7 +262,42 @@ test('chat selects mood replies and preserves existing fallbacks and handling', 
     ]
     for (const [question, topic] of naturalQuestions) {
       const data = await send(question, sessionAtMood(50))
-      const reply = data.reply.replace(/ \(Mood: \d+\/100\)$/, '')
+      const reply = data.reply
+      assert.ok(conversation[topic].moodReplies.neutral.includes(reply), `${question}: ${reply}`)
+    }
+
+    // Longer paraphrases need several related clues, not just a single word.
+    const scoredQuestions = [
+      ['Many people still remember your work. Why is that?', 'recognition'],
+      ['Why do people around the world remember your work?', 'recognition'],
+      ['Can you explain how the Apple company began?', 'founding apple'],
+      ['Tell me about the origins of the Apple business', 'founding apple'],
+      ['When did the original iPhone first appear to the public?', 'iphone launch'],
+      ['Tell me when the first iPhone was available to customers', 'iphone launch'],
+      ['How did your friendship with Woz begin?', 'meeting wozniak'],
+      ['Can people try my product early?', 'prototype'],
+      ['How did you get back to Apple?', 'coming back'],
+      ['Why did you go back to Apple after you left?', 'coming back'],
+      ['How did you get back to Apple after leaving the company?', 'coming back'],
+      ['Why did you leave Reed College?', 'dropping out'],
+      ['Why did you quit university before graduating?', 'dropping out'],
+      ['Why did you name the company Apple?', 'apple name'],
+      ['How did the business get called Apple?', 'apple name'],
+      ['Where did you grow up?', 'childhood'],
+      ['How were you raised when you were young?', 'childhood'],
+      ['Why did you purchase Pixar?', 'buying pixar'],
+      ['When did you acquire Pixar?', 'buying pixar'],
+      ['Why did you start NeXT after leaving Apple?', 'next'],
+      ['Why did you create the company called NeXT after Apple?', 'next'],
+      ['How can we make a product accessible to blind people?', 'accessible product design'],
+      ['Why should an app work with a screen reader?', 'accessible product design'],
+      ['What do you think about accessibility in the iPhone?', 'accessible product design'],
+      ['How old was Steve Jobs when he died?', 'death facts'],
+      ['When did you pass away?', 'death facts']
+    ]
+    for (const [question, topic] of scoredQuestions) {
+      const data = await send(question, sessionAtMood(50))
+      const reply = data.reply
       assert.ok(conversation[topic].moodReplies.neutral.includes(reply), `${question}: ${reply}`)
     }
 
@@ -134,7 +310,7 @@ test('chat selects mood replies and preserves existing fallbacks and handling', 
       'how did steve jobs influence technology', 'how did you change the world of computing'
     ]) {
       const data = await send(question, sessionAtMood(50))
-      const reply = data.reply.replace(/ \(Mood: \d+\/100\)$/, '')
+      const reply = data.reply
       assert.ok(conversation.recognition.moodReplies.neutral.includes(reply), `${question}: ${reply}`)
     }
     const productQuestion = await send('why is the iphone famous', sessionAtMood(50))
@@ -149,6 +325,33 @@ test('chat selects mood replies and preserves existing fallbacks and handling', 
     assert.ok(conversation.wozniak.moodReplies.neutral.some(reply => wozOverview.reply.includes(reply)))
     const iphoneOverview = await send('show me the iphone', sessionAtMood(50))
     assert.ok(conversation.iphone.moodReplies.neutral.some(reply => iphoneOverview.reply.includes(reply)))
+    const iphoneCost = await send('why was the first iphone expensive', sessionAtMood(50))
+    assert.ok(conversation.iphone.moodReplies.neutral.some(reply => iphoneCost.reply.includes(reply)))
+    for (const mood of [25, 50, 75]) {
+      for (const question of ['what is your favourite food', 'what is your favorite meal', 'which dish do you like best']) {
+        const food = await send(question, sessionAtMood(mood))
+        assert.match(food.reply, /sushi/i)
+        assert.equal(food.mood, mood + conversation.sushi.mood)
+      }
+      const childhood = await send('where did you grow up', sessionAtMood(mood))
+      assert.match(childhood.reply, /mountain view/i)
+      assert.match(childhood.reply, /los altos/i)
+      for (const question of ['what is a graphical user interface', 'what does gui mean']) {
+        const gui = await send(question, sessionAtMood(mood))
+        assert.match(gui.reply, /graphical user interface/i)
+        assert.match(gui.reply, /windows and icons/i)
+        assert.match(gui.reply, /xerox parc/i)
+      }
+      for (const [question, year] of [
+        ['who founded apple', '1976'],
+        ['when was the ipod released', '2001'],
+        ['when was the iphone introduced', '2007'],
+        ['when did the app store launch', '2008']
+      ]) {
+        const answer = await send(question, sessionAtMood(mood))
+        assert.ok(answer.reply.includes(year), `${question}: ${answer.reply}`)
+      }
+    }
     const birthdayQuestion = await send('when were you born', sessionAtMood(50))
     assert.ok(conversation.birth.moodReplies.neutral.some(reply => birthdayQuestion.reply.includes(reply)))
     const identityQuestion = await send('who is steve jobs', sessionAtMood(50))
@@ -166,7 +369,7 @@ test('chat selects mood replies and preserves existing fallbacks and handling', 
     for (const [areaName, area] of Object.entries(ideas)) {
       for (const keyword of area.keywords) {
         const result = await send(`give me an idea for ${keyword}`, sessionAtMood(50))
-        assert.ok(area.replies.some(idea => result.reply.endsWith(`${idea} (Mood: ${result.mood}/100)`)),
+        assert.ok(area.replies.some(idea => result.reply.endsWith(idea)),
           `Idea keyword ${JSON.stringify(keyword)} should select ${areaName}: ${result.reply}`)
         assert.equal(result.mood, Math.max(0, Math.min(100, 50 + area.mood)), `${areaName}: mood`)
       }
@@ -182,7 +385,7 @@ test('chat selects mood replies and preserves existing fallbacks and handling', 
     // 49 and 59 cross a boundary after the reply, so this also checks the order.
     for (const [mood, tone] of [[0, 'negative'], [49, 'negative'], [50, 'neutral'], [59, 'neutral'], [60, 'positive'], [100, 'positive']]) {
       const data = await send('apple', sessionAtMood(mood))
-      const reply = data.reply.replace(/ \(Mood: \d+\/100\)$/, '')
+      const reply = data.reply
       assert.ok(conversation.apple.moodReplies[tone].includes(reply), `Mood ${mood}: ${reply}`)
       assert.equal(data.mood, Math.min(100, mood + conversation.apple.mood))
     }
@@ -259,14 +462,14 @@ test('chat selects mood replies and preserves existing fallbacks and handling', 
     for (const [message, topic] of topicsToCheck) {
       for (const [mood, tone] of [[25, 'negative'], [50, 'neutral'], [75, 'positive']]) {
         const data = await send(message, sessionAtMood(mood))
-        const reply = data.reply.replace(/ \(Mood: \d+\/100\)$/, '')
+        const reply = data.reply
         assert.ok(conversation[topic].moodReplies[tone].includes(reply), `${topic}, mood ${mood}: ${reply}`)
       }
     }
 
     // A topic not yet rewritten still uses its original replies.
     const fallback = await send('@', sessionAtMood(50))
-    assert.ok(conversation['no-response'].replies.includes(fallback.reply.replace(/ \(Mood: \d+\/100\)$/, '')))
+    assert.ok(conversation['no-response'].replies.includes(fallback.reply))
 
     // Unrecognised input gives guidance and the conversation can continue.
     const unknownSession = sessionAtMood(50)
@@ -290,7 +493,7 @@ test('chat selects mood replies and preserves existing fallbacks and handling', 
       [75, ['Here is an idea worth exploring:', 'This could be interesting:']]
     ]) {
       const data = await send('give me an idea for an app', sessionAtMood(mood))
-      const reply = data.reply.replace(/ \(Mood: \d+\/100\)$/, '')
+      const reply = data.reply
       assert.ok(prompts.some(prompt => reply.startsWith(prompt + ' ')))
       assert.ok(ideas['idea app'].replies.some(idea => reply.endsWith(idea)))
       assert.equal(data.mood, mood + ideas['idea app'].mood)
@@ -299,7 +502,7 @@ test('chat selects mood replies and preserves existing fallbacks and handling', 
     const firstIdea = await send('give me an idea for an app', ideaSession)
     const secondIdea = await send('give me an idea for an app', ideaSession)
     const selectedIdea = result => ideas['idea app'].replies.find(idea =>
-      result.reply.endsWith(`${idea} (Mood: ${result.mood}/100)`)
+      result.reply.endsWith(idea)
     )
     assert.ok(selectedIdea(firstIdea) && selectedIdea(secondIdea))
     assert.notEqual(selectedIdea(firstIdea), selectedIdea(secondIdea))
@@ -308,7 +511,7 @@ test('chat selects mood replies and preserves existing fallbacks and handling', 
     for (let index = 0; index < ideas['idea music'].replies.length; index++) {
       const result = await send('give me an idea for music', musicSession)
       const selected = ideas['idea music'].replies.find(idea =>
-        result.reply.endsWith(`${idea} (Mood: ${result.mood}/100)`)
+        result.reply.endsWith(idea)
       )
       assert.ok(selected, 'music request should return a music idea')
       assert.ok(!musicIdeas.has(selected), 'music deck should not repeat before it is exhausted')
@@ -317,7 +520,7 @@ test('chat selects mood replies and preserves existing fallbacks and handling', 
     const lastMusicIdea = [...musicIdeas].at(-1)
     const nextCycle = await send('give me an idea for music', musicSession)
     const nextMusicIdea = ideas['idea music'].replies.find(idea =>
-      nextCycle.reply.endsWith(`${idea} (Mood: ${nextCycle.mood}/100)`)
+      nextCycle.reply.endsWith(idea)
     )
     assert.ok(nextMusicIdea)
     assert.notEqual(nextMusicIdea, lastMusicIdea, 'a refilled deck should not repeat its previous idea')

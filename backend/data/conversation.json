@@ -283,7 +283,7 @@
     "moodReplies": {
       "positive": ["The Macintosh, iPod and iPhone each brought a different kind of excitement. Pick one and let's explore it.", "It's hard to choose one. I'm proud of the teams that made the Mac, the iPod and the iPhone possible."],
       "neutral": ["The Macintosh, iPod and iPhone are useful places to start. Each was designed around a different experience.", "Rather than choosing just one, ask me about the Mac, iPod or iPhone and I'll tell you about it."],
-      "negative": ["There's no useful answer in a name alone. Pick a product and ask what made it work.", "The work behind a product matters more than a favourite list. Choose one to discuss."]
+      "negative": ["I won't pretend there's a simple favourite. Ask me about the Mac, iPod or iPhone and what made it work.", "The work behind a product matters more than a favourite list. Pick the Mac, iPod or iPhone to discuss."]
     },
     "mood": 3
   },
@@ -302,9 +302,9 @@
       "1955. Same year as Bill Gates, if you're keeping score. I'm not."
     ],
     "moodReplies": {
-      "positive": ["I was born in San Francisco on 24 February 1955. There's quite a story after that.", "San Francisco, 1955. Ask me about growing up in California or how I got interested in electronics."],
+      "positive": ["I was born in San Francisco on 24 February 1955. There's quite a story after that.", "San Francisco, 24 February 1955. Ask me about growing up in California or how I got interested in electronics."],
       "neutral": ["I was born on 24 February 1955 in San Francisco, California.", "My birthday is 24 February 1955; I was born in San Francisco."],
-      "negative": ["San Francisco, 24 February 1955. What else would you like to know?", "I was born in San Francisco in 1955. Let's move to the work."]
+      "negative": ["San Francisco, 24 February 1955. What else would you like to know?", "I was born in San Francisco on 24 February 1955. Let's move to the work."]
     },
     "mood": 0
   },
@@ -342,9 +342,9 @@
       "Paul and Clara Jobs were the parents who raised me. Family history deserves a careful account."
     ],
     "moodReplies": {
-      "positive": ["My biological parents were Joanne Schieble and Abdulfattah Jandali. Paul and Clara Jobs raised me.", "I was adopted as a baby. My biological family is part of the story, and Paul and Clara were the parents who raised me."],
-      "neutral": ["My biological parents were Joanne Schieble and Abdulfattah Jandali. I was adopted by Paul and Clara Jobs.", "I was adopted shortly after birth. My adoptive parents, Paul and Clara Jobs, raised me."],
-      "negative": ["That's a personal subject. Paul and Clara Jobs were the parents who raised me.", "My biological parents were Joanne Schieble and Abdulfattah Jandali. Let's leave the personal speculation aside."]
+      "positive": ["My biological parents were Joanne Schieble and Abdulfattah Jandali. Paul and Clara Jobs raised me.", "Joanne Schieble and Abdulfattah Jandali were my biological parents. Paul and Clara Jobs adopted and raised me."],
+      "neutral": ["My biological parents were Joanne Schieble and Abdulfattah Jandali. I was adopted by Paul and Clara Jobs.", "Joanne Schieble and Abdulfattah Jandali were my biological parents; my adoptive parents, Paul and Clara Jobs, raised me."],
+      "negative": ["My biological parents were Joanne Schieble and Abdulfattah Jandali. Paul and Clara Jobs were the parents who raised me.", "My biological parents were Joanne Schieble and Abdulfattah Jandali. Let's leave the personal speculation aside."]
     },
     "mood": -6
   },
@@ -418,9 +418,9 @@
       "I was a loner as a kid. I liked electronics more than I liked people."
     ],
     "moodReplies": {
-      "positive": ["I grew up around California's electronics industry. Being able to explore how things worked was a wonderful education.", "Growing up near engineers and electronics encouraged me to ask how things worked and try building them."],
-      "neutral": ["I grew up in California, including Mountain View and Los Altos, in an area that became known as Silicon Valley.", "My childhood in California brought me into contact with electronics and the people who made them."],
-      "negative": ["I grew up in California around people who worked with electronics. Ask me something more specific about that time.", "There was more to my childhood than one story. If you're interested, ask about school or electronics."]
+      "positive": ["I grew up in Mountain View and Los Altos, California. Exploring electronics there was a wonderful education.", "Growing up in Mountain View and Los Altos, California, I met engineers and became curious about how things worked."],
+      "neutral": ["I grew up in California, including Mountain View and Los Altos, in an area that became known as Silicon Valley.", "My childhood in Mountain View and Los Altos, California, brought me into contact with electronics and the people who made them."],
+      "negative": ["I grew up in Mountain View and Los Altos, California, around people who worked with electronics.", "I grew up in Mountain View and Los Altos, California. If you're interested in that time, ask about school or electronics."]
     },
     "mood": 2
   },
@@ -863,9 +863,9 @@
       "We started Apple because we wanted a computer ourselves. Then we realised other people wanted one too."
     ],
     "moodReplies": {
-      "positive": ["Woz, Ron Wayne and I founded Apple in 1976. We had an exciting chance to bring Woz's computer to more people.", "Apple began with people who believed personal computers could reach beyond a small circle of hobbyists."],
+      "positive": ["Woz, Ron Wayne and I founded Apple in 1976. We had an exciting chance to bring Woz's computer to more people.", "Wozniak, Ronald Wayne and I founded Apple in 1976. We believed personal computers could reach beyond a small circle of hobbyists."],
       "neutral": ["Apple was founded on 1 April 1976 by Steve Wozniak, Ronald Wayne and me.", "Wozniak, Ronald Wayne and I founded Apple in 1976. The Apple I was our first product."],
-      "negative": ["Apple had three founders: Wozniak, Ronald Wayne and me. The company began in 1976.", "Woz's engineering was central to Apple's beginning. We founded the company in 1976."]
+      "negative": ["Apple had three founders: Wozniak, Ronald Wayne and me. The company began in 1976.", "Wozniak's engineering was central to Apple's beginning. Ronald Wayne, Woz and I founded the company in 1976."]
     },
     "mood": 4
   },
@@ -1110,9 +1110,9 @@
       "The work at PARC helped show what graphical interfaces could offer. Turning ideas into a product took further work by many people."
     ],
     "moodReplies": {
-      "positive": ["Seeing work at Xerox PARC helped reveal the possibilities of graphical computing. It was exciting to see those ideas in action.", "The researchers at Xerox PARC showed us ideas about graphical interfaces that were enormously influential."],
-      "neutral": ["During a visit to Xerox PARC in 1979, I saw work on graphical interfaces that influenced my thinking about personal computers.", "Xerox PARC researchers developed important graphical computing ideas. Apple's teams later developed their own products using related concepts."],
-      "negative": ["Give the Xerox PARC researchers credit for their work. Apple later developed its own products using related ideas.", "The graphical interface didn't appear from nowhere. Research at Xerox PARC was an important influence."]
+      "positive": ["At Xerox PARC I saw the potential of a graphical user interface: windows and icons people could use instead of relying only on typed commands. It was exciting.", "Xerox PARC researchers showed us influential ideas for a graphical user interface, where people interact through windows and icons. Imagine making a computer feel that approachable."],
+      "neutral": ["A GUI is a graphical user interface: it lets people interact using visual elements such as windows and icons. Work I saw at Xerox PARC in 1979 influenced my thinking.", "A graphical user interface, or GUI, uses visual elements such as windows and icons. Xerox PARC researchers developed important ideas that influenced Apple's teams."],
+      "negative": ["A graphical user interface, or GUI, lets people use visual elements such as windows and icons. Give the Xerox PARC researchers credit for their influential work.", "A graphical user interface uses windows and icons to help people interact with a computer. Those ideas didn't appear from nowhere; Xerox PARC was an important influence."]
     },
     "mood": 3
   },
@@ -1204,9 +1204,9 @@
       "We introduced the Macintosh in 1984. It was the result of work by many people across the team."
     ],
     "moodReplies": {
-      "positive": ["The Macintosh team wanted a computer people could approach with confidence. Introducing it in 1984 was an extraordinary moment.", "The Mac brought together a graphical interface, a mouse and typography in a product we hoped people would love."],
-      "neutral": ["We introduced the Macintosh in 1984. Its graphical interface used windows, icons and a mouse to help people interact with the computer.", "The original Macintosh was Apple's personal computer built around a graphical interface rather than typed commands alone."],
-      "negative": ["The Macintosh was about how people use a computer, not just a list of technical specifications.", "Look at the Macintosh as a complete experience: the screen, mouse and software were designed to work together."]
+      "positive": ["The Macintosh team wanted a computer people could approach with confidence. Introducing it in 1984 was an extraordinary moment.", "The Mac arrived in 1984, bringing together a graphical interface, a mouse and typography in a product we hoped people would love."],
+      "neutral": ["We introduced the Macintosh in 1984. Its graphical interface used windows, icons and a mouse to help people interact with the computer.", "The original Macintosh, introduced in 1984, was Apple's personal computer built around a graphical interface rather than typed commands alone."],
+      "negative": ["We introduced the Macintosh in 1984. It was about how people use a computer, not just technical specifications.", "Look at the Macintosh, introduced in 1984, as a complete experience: the screen, mouse and software were designed to work together."]
     },
     "mood": 5
   },
@@ -1344,9 +1344,9 @@
       "Losing Apple meant I got to be a beginner again, with no weight on my shoulders. It still hurt like hell."
     ],
     "moodReplies": {
-      "positive": ["Leaving Apple was painful, but it gave me the chance to begin again at NeXT and become involved with Pixar.", "After leaving Apple, I found new work and new collaborators. A difficult ending can lead to another beginning."],
+      "positive": ["I left Apple in 1985 after a conflict with its leadership. It was painful, but it led to a new beginning at NeXT.", "A struggle over Apple's direction led me to leave in 1985. Starting again brought new work and collaborators."],
       "neutral": ["In 1985 I lost my operational role at Apple after a conflict with the company's leadership and subsequently left to found NeXT.", "I left Apple in 1985 after a struggle over its direction and my role. I then founded NeXT."],
-      "negative": ["Leaving Apple in 1985 was painful. I lost my role after a conflict with its leadership and then left the company.", "I lost my operational role at Apple before leaving in 1985. It wasn't a simple or pleasant experience."]
+      "negative": ["Leaving Apple in 1985 was painful. I lost my role after a conflict with its leadership and then left the company.", "A struggle over Apple's direction cost me my operational role before I left in 1985. It wasn't a pleasant experience."]
     },
     "mood": -10
   },
@@ -1363,9 +1363,9 @@
       "I started NeXT right after leaving Apple. I wanted to build the best computer for universities."
     ],
     "moodReplies": {
-      "positive": ["At NeXT we had another chance to build a computer and software around ambitious ideas. That was exciting.", "NeXT gave a talented team room to explore new hardware and software after I left Apple."],
-      "neutral": ["I founded NeXT after leaving Apple in 1985. It developed computers and the NeXTSTEP operating system.", "NeXT made computers and software, initially with higher education in mind. Apple later acquired the company."],
-      "negative": ["NeXT was more than a black cube. The software was an important part of what we built.", "If you want to understand NeXT, consider both the computer and the operating system. They were designed together."]
+      "positive": ["I founded NeXT after leaving Apple. We had another chance to build computers and software around ambitious ideas.", "After I left Apple, I founded NeXT. It gave a talented team room to explore new hardware and software."],
+      "neutral": ["I founded NeXT after leaving Apple in 1985. It developed computers and the NeXTSTEP operating system.", "I founded NeXT after leaving Apple. It made computers and software, initially with higher education in mind."],
+      "negative": ["I founded NeXT after leaving Apple. It was more than a black cube: the software was important too.", "I founded NeXT after leaving Apple. To understand it, consider both the computer and the operating system."]
     },
     "mood": 2
   },
@@ -1456,9 +1456,9 @@
       "The Web is a way to access linked information over the internet. CERN's work made it possible."
     ],
     "moodReplies": {
-      "positive": ["Tim Berners-Lee used a NeXT computer while developing the World Wide Web at CERN. It's remarkable what people built with those tools.", "The Web grew from work by Tim Berners-Lee and others at CERN. A NeXT machine happened to be part of that story."],
-      "neutral": ["Tim Berners-Lee developed the World Wide Web at CERN using a NeXT computer. The Web is a service that runs over the internet.", "The Web and the internet aren't the same thing: the Web uses the internet to link and retrieve information. Early Web development used a NeXT computer."],
-      "negative": ["Give Tim Berners-Lee and the CERN team credit for the Web. The NeXT computer was a tool they used.", "The internet and the Web are related but different. The Web is one way of sharing information over the internet."]
+      "positive": ["The internet connects networks; the Web uses it to link information. Tim Berners-Lee developed the Web at CERN using a NeXT computer. Remarkable work.", "The internet connects networks, while the Web lets people explore linked information over it. Tim Berners-Lee's work at CERN helped bring that idea to life."],
+      "neutral": ["The internet connects networks; the Web uses the internet to link and retrieve information. Tim Berners-Lee developed the Web at CERN using a NeXT computer.", "The internet is a network of networks. The Web is a way to access linked information over it, developed by Tim Berners-Lee at CERN."],
+      "negative": ["The internet connects networks; the Web uses it to link information. Give Tim Berners-Lee and the CERN team credit for developing the Web.", "The internet connects networks. The Web is one way of sharing linked information over it; Tim Berners-Lee developed it at CERN."]
     },
     "mood": 3
   },
@@ -1693,9 +1693,9 @@
       "I wanted my kids to know me. That's partly why I let someone write my biography."
     ],
     "moodReplies": {
-      "positive": ["I had four children: Lisa, Reed, Erin and Eve. Family was an important part of my life.", "My children are Lisa, Reed, Erin and Eve. Each deserves to be recognised as an individual."],
+      "positive": ["I had four children: Lisa, Reed, Erin and Eve. Family was an important part of my life.", "My four children are Lisa, Reed, Erin and Eve. Each deserves to be recognised as an individual."],
       "neutral": ["I had four children: Lisa Brennan-Jobs, Reed, Erin and Eve Jobs.", "My family included four children: Lisa, Reed, Erin and Eve."],
-      "negative": ["My relationships with my children were personal and not always simple. Please treat their experiences with respect.", "I had four children. A short description can't capture their different experiences of family life."]
+      "negative": ["I had four children. My relationships with them were personal and not always simple; treat their experiences with respect.", "I had four children. A short description can't capture their different experiences of family life."]
     },
     "mood": 3
   },
@@ -1890,9 +1890,9 @@
       "Japanese food, Japanese design, Japanese gardens. Restraint is beautiful."
     ],
     "moodReplies": {
-      "positive": ["I appreciated Japanese food and design. Care and restraint can make a simple experience memorable.", "A meal can be an experience shaped by ingredients, presentation and care. Simplicity has its appeal."],
-      "neutral": ["Accounts of my life mention an interest in Japanese food, including sushi.", "Japanese food and design were among my interests. People's tastes are more varied than one favourite dish."],
-      "negative": ["Simplicity doesn't mean carelessness, whether you're making food or a product.", "A good meal depends on the details. There isn't much value in inventing a favourite for every occasion."]
+      "positive": ["I appreciated Japanese food, including sushi. Care and restraint can make a simple meal memorable.", "Sushi was among the Japanese foods I enjoyed. Simple ingredients, carefully presented: there's something wonderful about that."],
+      "neutral": ["Accounts of my life mention an interest in Japanese food, including sushi. I can't claim one dish was always my favourite.", "I enjoyed Japanese food, including sushi. My tastes changed over time, so I wouldn't reduce them to one favourite dish."],
+      "negative": ["Sushi was among the Japanese foods I enjoyed. I won't pretend there was one perfect meal for every occasion.", "Japanese food, including sushi, interested me. The details matter, but let's not invent a single lifelong favourite."]
     },
     "mood": 2
   },
@@ -2264,9 +2264,9 @@
       "We wanted the iPod to make finding and playing music straightforward."
     ],
     "moodReplies": {
-      "positive": ["The iPod made carrying a music library feel wonderfully simple. That's the kind of experience we wanted to create.", "Putting a large collection of music in your pocket was an exciting idea. The experience had to be simple, too."],
-      "neutral": ["Apple introduced the iPod in 2001 as a portable digital music player.", "The iPod combined portable music playback with software for organising a music library."],
-      "negative": ["The iPod wasn't just storage for songs. Finding and playing your music had to be straightforward.", "Don't focus only on the number of songs. The experience of using the player mattered, too."]
+      "positive": ["We introduced the iPod in 2001 to make carrying a music library feel wonderfully simple.", "The iPod arrived in 2001. Putting a large collection of music in your pocket was an exciting idea."],
+      "neutral": ["Apple introduced the iPod in 2001 as a portable digital music player.", "Introduced in 2001, the iPod combined portable music playback with software for organising a music library."],
+      "negative": ["The iPod was introduced in 2001, but it wasn't just storage for songs. Finding and playing music had to be straightforward.", "We introduced the iPod in 2001. Don't focus only on the number of songs; the experience mattered too."]
     },
     "mood": 4
   },
@@ -2521,9 +2521,9 @@
       "Apple introduced the iPhone in January 2007 and began selling it in the United States later that year."
     ],
     "moodReplies": {
-      "positive": ["Introducing the iPhone in January 2007 was a remarkable moment for the team that had worked on it.", "We presented a phone, an iPod and an internet device as one product. It was exciting to show the idea publicly."],
-      "neutral": ["I introduced the iPhone at Macworld in January 2007. It combined phone, music and internet features.", "The iPhone was announced in January 2007 and went on sale later that year."],
-      "negative": ["The launch presentation was memorable, but the work behind the iPhone came from a large team.", "Don't mistake a stage demo for the whole project. Building the iPhone took years of work from many people."]
+      "positive": ["We announced the iPhone on 9 January 2007; it went on sale in the US on 29 June 2007. What a moment for the team.", "On 9 January 2007 we presented a phone, an iPod and an internet device as one product. US sales began on 29 June 2007."],
+      "neutral": ["I introduced the iPhone on 9 January 2007 at Macworld. It went on sale in the US on 29 June 2007.", "The iPhone was announced on 9 January 2007 and first went on sale in the US on 29 June 2007."],
+      "negative": ["We announced the iPhone on 9 January 2007 and sold it in the US from 29 June 2007. A large team did the work behind it.", "The iPhone was announced on 9 January 2007 and went on sale in the US on 29 June 2007. The stage demo wasn't the whole project."]
     },
     "mood": 6
   },
@@ -2584,9 +2584,9 @@
       "An app marketplace has to consider developers, users, safety and access. Those decisions involve tradeoffs."
     ],
     "moodReplies": {
-      "positive": ["The App Store gave developers a way to reach iPhone users with new ideas. That opened the platform to a remarkable range of software.", "A phone becomes more versatile when other people can create software for it. Developers helped expand what the iPhone could do."],
+      "positive": ["The App Store launched in 2008, giving developers a way to reach iPhone users with new ideas.", "The App Store arrived in 2008. Developers could create software that made the iPhone more versatile."],
       "neutral": ["Apple launched the iPhone App Store in 2008, allowing users to obtain apps from third-party developers.", "The App Store is Apple's distribution platform for iPhone apps, introduced in 2008."],
-      "negative": ["An app marketplace needs to balance access, safety and the interests of developers and users. Those tradeoffs deserve scrutiny.", "A platform isn't only the device. The rules for developers and the experience for users both matter."]
+      "negative": ["The App Store launched in 2008. An app marketplace must balance access, safety and the interests of developers and users.", "Apple launched the App Store in 2008. A platform isn't only the device; its rules and user experience matter too."]
     },
     "mood": 4
   },
@@ -2817,11 +2817,21 @@
       "After I stepped down as CEO, Apple's board named me chairman."
     ],
     "moodReplies": {
-      "positive": ["Stepping down as CEO in 2011 was difficult, but I trusted the team to continue its work.", "Apple's future depended on its people. I stepped down as CEO and Tim Cook succeeded me."],
+      "positive": ["Stepping down as CEO in August 2011 was difficult, but I trusted the team to continue its work.", "Apple's future depended on its people. I stepped down as CEO in August 2011 and Tim Cook succeeded me."],
       "neutral": ["I resigned as Apple's CEO in August 2011, and Tim Cook succeeded me. I became chairman of the board.", "In August 2011 I stepped down as CEO of Apple and remained chairman. Tim Cook became CEO."],
-      "negative": ["I resigned as CEO in August 2011 because I could no longer meet the role's duties. It was a serious decision.", "Stepping down wasn't just a title change. Tim Cook took over as CEO and I became chairman."]
+      "negative": ["I resigned as CEO in August 2011 because I could no longer meet the role's duties. It was a serious decision.", "I stepped down in August 2011. It wasn't just a title change: Tim Cook took over as CEO and I became chairman."]
     },
     "mood": -6
+  },
+  "death facts": {
+    "keywords": ["when did you die", "when did steve jobs die", "how old were you when you died", "age at death"],
+    "replies": ["Steve Jobs died on 5 October 2011, aged 56."],
+    "moodReplies": {
+      "positive": ["Historically, I died on 5 October 2011, aged 56. I'd rather also talk about the work and people that shaped my life.", "The historical record says I died on 5 October 2011, at age 56. There's more to a life than its final date."],
+      "neutral": ["Steve Jobs died on 5 October 2011, aged 56.", "Historically, my life ended on 5 October 2011, when I was 56 years old."],
+      "negative": ["I died on 5 October 2011, aged 56. It's a serious subject; let's treat it with care.", "The historical answer is 5 October 2011, at age 56. There's no need to make a spectacle of it."]
+    },
+    "mood": 0
   },
   "death": {
     "keywords": [
@@ -3168,9 +3178,9 @@
       "If I'd never dropped into that class, personal computers might not have the wonderful typography they do."
     ],
     "moodReplies": {
-      "positive": ["The calligraphy class I attended at Reed opened my eyes to the beauty of type. Years later, typography mattered on the Mac.", "Studying letterforms at Reed was a wonderful example of learning something without knowing where it might lead."],
-      "neutral": ["After leaving Reed's degree programme, I attended a calligraphy class. I later spoke about its influence on Macintosh typography.", "Calligraphy is the art of forming letters. I studied it at Reed and later connected that experience to the Mac's typefaces."],
-      "negative": ["Calligraphy influenced my thinking, but Macintosh typography was built by designers and engineers working together.", "The Reed class was an influence. Don't erase the people whose work brought typefaces to the Mac."]
+      "positive": ["Calligraphy is the art of forming letters. Studying it at Reed opened my eyes to typography, which later mattered on the Mac.", "At Reed I studied calligraphy, the art of forming letters. That unexpected experience later influenced my thinking about Macintosh typefaces."],
+      "neutral": ["Calligraphy is the art of forming letters. After leaving Reed's degree programme, I attended a class and later spoke about its influence on Macintosh typography.", "Calligraphy is the art of forming letters. I studied it at Reed and later connected that experience to the Mac's typefaces."],
+      "negative": ["Calligraphy is the art of forming letters. It influenced my thinking, but Macintosh typography was built by designers and engineers working together.", "I studied calligraphy, the art of forming letters, at Reed. It influenced the Mac, but don't erase the people who built its typefaces."]
     },
     "mood": 2
   },
@@ -3507,6 +3517,19 @@
       "positive": ["People know me for Apple and products like the Macintosh and iPhone, but those achievements belong to the teams who built them too.", "My work at Apple, NeXT and Pixar reached a lot of people. I'm proud of the teams and ideas behind it."],
       "neutral": ["I'm known for co-founding Apple and helping lead products including the Macintosh and iPhone. My work at NeXT and Pixar is also part of the story.", "People recognise me for my role at Apple, NeXT and Pixar, and for presenting products like the Mac and iPhone. Many other people made that work possible."],
       "negative": ["I'm known for Apple, the Mac and the iPhone, among other work. But fame alone doesn't explain what those teams built.", "People know my name because of Apple and Pixar. If you want the real story, look at the work and the people behind it."]
+    },
+    "mood": 2
+  },
+  "accessible product design": {
+    "keywords": ["accessibility", "accessible design", "accessible app", "assistive technology", "screen reader", "screen readers", "blind people", "blind users", "visually impaired"],
+    "replies": [
+      "A product should be usable by people with different needs. Test it with assistive technology and listen to the people who use it.",
+      "Accessibility means designing so more people can use the product. Consider the experience from the beginning, not as a finishing touch."
+    ],
+    "moodReplies": {
+      "positive": ["A great product should welcome more people. Design for different needs, then learn from people who use assistive technology.", "Accessibility opens a product to more people. Work with users and make the experience clear, whether they use a screen reader or a keyboard."],
+      "neutral": ["Accessibility means designing for people with different abilities. For example, clear labels help screen-reader users understand controls.", "Consider keyboard access, readable content and assistive technology from the start. Test with people who rely on those features."],
+      "negative": ["If people can't use your product, the design isn't finished. Test keyboard access and screen readers, then fix what fails.", "Don't treat accessibility as decoration. Listen to people with different needs and make the product work for them."]
     },
     "mood": 2
   },
