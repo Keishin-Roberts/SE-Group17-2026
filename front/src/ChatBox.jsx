@@ -16,6 +16,7 @@ function ChatBox(props) {
     const { resetTimeoutCount } = useInactivityTimer({
         messages,
         draft,
+        disabled: props.withdrawn,
         onTimeout: () => handleSubmit(null, 'timer')
     })
 
@@ -25,10 +26,24 @@ function ChatBox(props) {
         history.scrollTop = history.scrollHeight
     }, [messages])
 
+    // Starts a fresh conversation after Steve has left: his mood, topic and ideas
+    // are reset on the server, then the messages and the typed text are cleared.
+    async function handleRestart() {
+        const restarted = await props.onRestart()
+        if (!restarted) return
+
+        setMessages([])
+        setDraft('')
+        resetTimeoutCount()
+    }
+
     async function handleSubmit(event, sender = 'user') {
     if (event) event.preventDefault()
 
     const isTimer = sender === 'timer'
+
+    // Steve has left the chat, nothing can be sent until his mood is reset
+    if (props.withdrawn) return
     const invalidChars = ['@', '#', '$', '%', '^', '&', '*']
 
     const text = isTimer ? INACTIVITY_MESSAGE : draft.trim()
@@ -91,7 +106,8 @@ function ChatBox(props) {
         }
 
         // Update the badge immediately using the server's mood.
-        props.onMoodChange(data.mood)
+        // "withdrawn" is true when Steve has just left the chat.
+        props.onMoodChange(data.mood, data.withdrawn)
         // Update only the user message belonging to this request.
         if (newMessage) {
             setMessages(previous => previous.map(message =>
@@ -140,11 +156,26 @@ function ChatBox(props) {
             >
                 <MessageList message={messages} />
             </div>
-            <ChatForm
-            draft={draft}
-            setDraft={setDraft}
-            handleSubmit={handleSubmit}
-            />
+            {props.withdrawn ? (
+                <div className="chat-form chat-restart">
+                    <p className="chat-restart-text" role="status">
+                        Steve has left the conversation.
+                    </p>
+                    <button
+                        type="button"
+                        onClick={handleRestart}
+                        disabled={props.isRestarting}
+                    >
+                        {props.isRestarting ? 'Restarting...' : 'Restart conversation'}
+                    </button>
+                </div>
+            ) : (
+                <ChatForm
+                draft={draft}
+                setDraft={setDraft}
+                handleSubmit={handleSubmit}
+                />
+            )}
         </main>
     )
 }

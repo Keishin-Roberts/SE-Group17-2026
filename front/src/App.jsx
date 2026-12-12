@@ -22,6 +22,8 @@ function App() {
     const [isOnline, setIsOnline] = useState(false)
     const [isResetting, setIsResetting] = useState(false)
     const [resetError, setResetError] = useState('')
+    // True once Steve has left the chat because his mood got too low
+    const [withdrawn, setWithdrawn] = useState(false)
     // Prevent an older background check overwriting a newer chat update.
     const moodVersion = useRef(0)
     const { sessionId } = ChatSession()
@@ -39,16 +41,19 @@ function App() {
         document.body.dataset.mood = isOnline ? getMoodLevel(mood).name : 'calm'
     }, [mood, isOnline])
 
-    function handleMoodChange(value) {
+    function handleMoodChange(value, hasWithdrawn = false) {
         if (!isValidMood(value)) return
 
         moodVersion.current += 1
         setMood(value)
+        setWithdrawn(hasWithdrawn === true)
         setIsOnline(true)
     }
 
+    // Resets Steve's mood (and brings him back) on the server.
+    // Returns true when it worked, so the chat can also clear its messages.
     async function handleMoodReset() {
-        if (isResetting) return
+        if (isResetting) return false
 
         setIsResetting(true)
         setResetError('')
@@ -74,10 +79,12 @@ function App() {
                 throw new Error('Unexpected reset response')
             }
 
-            // Update the badge using the confirmed server value.
-            handleMoodChange(data.mood)
+            // Update the badge using the confirmed server value, Steve is back in the chat.
+            handleMoodChange(data.mood, false)
+            return true
         } catch {
             setResetError('Could not reset mood. Please try again.')
+            return false
         } finally {
             clearTimeout(timeout)
             setIsResetting(false)
@@ -116,6 +123,7 @@ function App() {
 
                 if (active && versionAtStart === moodVersion.current) {
                     setMood(data.mood)
+                    setWithdrawn(data.withdrawn === true)
                     setIsOnline(true)
                 }
             } catch {
@@ -152,7 +160,12 @@ function App() {
                 isResetting={isResetting}
                 resetError={resetError}
             />
-            <ChatBox onMoodChange={handleMoodChange} />
+            <ChatBox
+                onMoodChange={handleMoodChange}
+                withdrawn={withdrawn}
+                onRestart={handleMoodReset}
+                isRestarting={isResetting}
+            />
         </>
     )
 }

@@ -1,5 +1,9 @@
 const express = require('express')
-const { getMood, changeMood, getLastTopic, setLastTopic, drawIdea } = require('../mood')
+const {
+  getMood, changeMood, getLastTopic, setLastTopic, drawIdea,
+  isWithdrawn, withdraw, hasInactivityWarning, setInactivityWarning
+} = require('../mood')
+const { shouldWithdraw } = require('../chat-policy')
 const { findClosestKeyword } = require('../spelling')
 
 const router = express.Router()
@@ -15,9 +19,13 @@ for (const topic in conversation) {
   }
 }
 
-// Inactivity: { "keyword": "@", "mood": number, "levels": [{ "name", "minMood", "replies" }] }
+// Inactivity: { "keyword": "@", "mood": number, "levels": [{ "name", "minMood", "stayReplies", "leaveReplies" }] }
 // Levels are ordered from the highest minMood to the lowest
 const inactivity = require('../data/inactivity.json')
+
+// Withdrawal: { "minMood": number, "replies": [parting lines], "closedReply": text }
+// When the mood drops to minMood or below, Jobs leaves the chat until the mood is reset
+const withdrawal = require('../data/withdrawal.json')
 
 // Ideas: { "idea topic": { "keywords": [...], "replies": [ideas], "mood": number } }
 const ideas = require('../data/ideas.json')
@@ -113,13 +121,47 @@ function pickIdea(message, sessionId) {
 }
 
 /**
- * Picks an inactivity reply that matches Jobs' current mood,
- * e.g. a gentle nudge when he is happy and a walk-out when he is furious.
+ * Returns the inactivity level (delighted, happy, calm, annoyed or furious) for a mood.
  */
-function pickInactivityReply(sessionId) {
-  const mood = getMood(sessionId)
-  const level = inactivity.levels.find(level => mood >= level.minMood) || inactivity.levels[inactivity.levels.length - 1]
-  return pickRandom(level.replies)
+function getInactivityLevel(mood) {
+  return inactivity.levels.find(level => mood >= level.minMood) || inactivity.levels[inactivity.levels.length - 1]
+}
+
+/**
+ * Answers a user who has gone quiet. Before replying, Jobs decides whether to leave:
+ * the first nudge is always a warning, after that the lower his mood the more likely
+ * he leaves (see chat-policy.js). The reply matches his mood and his decision.
+ */
+function handleInactivity(res, sessionId) {
+  // The decision and the tone use the mood before this nudge changes it
+  const moodBefore = getMood(sessionId)
+  const level = getInactivityLevel(moodBefore)
+  const leaves = shouldWithdraw(moodBefore, hasInactivityWarning(sessionId))
+
+  const mood = changeMood(inactivity.mood, sessionId)
+
+  if (leaves) {
+    withdraw(sessionId)
+    const reply = pickRandom(level.leaveReplies)
+    return res.json({ reply: reply + ' (Mood: ' + mood + '/100)', mood: mood, withdrawn: true })
+  }
+
+  setInactivityWarning(true, sessionId)
+  // Still leaves if this nudge took the mood too low
+  sendReply(res, pickRandom(level.stayReplies), mood, sessionId)
+}
+
+/**
+ * Sends the reply with the mood added to the text. If the mood is now too low,
+ * Jobs gives a parting line instead of the reply and leaves the chat,
+ * and "withdrawn" tells the front end.
+ */
+function sendReply(res, reply, mood, sessionId) {
+  if (mood <= withdrawal.minMood) {
+    withdraw(sessionId)
+    reply = pickRandom(withdrawal.replies)
+  }
+  res.json({ reply: reply + ' (Mood: ' + mood + '/100)', mood: mood, withdrawn: isWithdrawn(sessionId) })
 }
 
 /**
@@ -133,20 +175,26 @@ function makeComplaint(keyword, typedText) {
 /**
  * POST /api/chat
  * Body: { message: "Tell me about the iPhone", sessionId: "..." }
- * Response: { reply: "The iPhone changed everything... (Mood: 60/100)", mood: 60 }
+ * Response: { reply: "The iPhone changed everything... (Mood: 60/100)", mood: 60, withdrawn: false }
  */
 router.post('/', (req, res) => {
   // Lower case so "iPhone" and "iphone" both match
   const userMessage = (req.body.message || '').toLowerCase()
   const sessionId = req.body.sessionId || 'default'
 
-  // The front end sends '@' when the user has gone quiet, the user can never type it.
-  // The reply depends on the current mood and does not change the last topic.
-  if (userMessage === inactivity.keyword) {
-    const mood = changeMood(inactivity.mood, sessionId)
-    const reply = pickInactivityReply(sessionId)
-    return res.json({ reply: reply + ' (Mood: ' + mood + '/100)', mood: mood })
+  // Jobs has left the chat, so he does not answer and his mood does not change
+  if (isWithdrawn(sessionId)) {
+    return res.json({ reply: withdrawal.closedReply, mood: getMood(sessionId), withdrawn: true })
   }
+
+  // The front end sends '@' when the user has gone quiet, the user can never type it.
+  // Jobs either leaves or nudges, and the last topic does not change.
+  if (userMessage === inactivity.keyword) {
+    return handleInactivity(res, sessionId)
+  }
+
+  // A real message, so the next silence starts with a warning again
+  setInactivityWarning(false, sessionId)
 
   // 1. Look for a keyword written correctly. If several match, the longest one wins
   //    because it is the most specific: "apple lisa" beats "apple", "your father" beats "father"
@@ -208,12 +256,9 @@ router.post('/', (req, res) => {
   // The number is also sent on its own in "mood".
   //
   // To go back to the reply without the mood in the text:
-  //   1. Delete the replyWithMood line below.
-  //   2. Change the res.json line to: res.json({ reply: reply, mood: mood })
-  //   3. In test-api.js make withMood() return just `text`.
-  const replyWithMood = reply + ' (Mood: ' + mood + '/100)'
-
-  res.json({ reply: replyWithMood, mood: mood })
+  //   1. In sendReply, change the res.json line to send `reply` without the mood part.
+  //   2. In test-api.js make withMood() return just `text`.
+  sendReply(res, reply, mood, sessionId)
 })
 
 module.exports = router

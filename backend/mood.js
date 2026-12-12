@@ -5,7 +5,7 @@ const DEFAULT_MOOD = 50
 const MIN_MOOD = 0
 const MAX_MOOD = 100
 
-// Stores separate state per sessionId: { mood, lastTopic, lastIdea, decks }
+// Stores separate state per sessionId: { mood, lastTopic, lastIdea, decks, withdrawn, inactivityWarned }
 const sessions = new Map()
 
 /**
@@ -21,7 +21,11 @@ function getSession(sessionId = 'default') {
       lastIdea: null,
       // One shuffled deck of ideas per area, e.g. { "idea music": [idea, idea, ...] }
       // Ideas are drawn one by one, so none comes twice until the whole deck is used up
-      decks: {}
+      decks: {},
+      // True once Jobs has left the chat
+      withdrawn: false,
+      // True once Jobs has nudged a quiet user and stayed, cleared when the user writes again
+      inactivityWarned: false
     })
   }
   return sessions.get(sessionId)
@@ -56,6 +60,34 @@ function getLastTopic(sessionId = 'default') {
  */
 function setLastTopic(topic, sessionId = 'default') {
   getSession(sessionId).lastTopic = topic
+}
+
+/**
+ * Returns true if Jobs has left the chat for this session.
+ */
+function isWithdrawn(sessionId = 'default') {
+  return getSession(sessionId).withdrawn
+}
+
+/**
+ * Marks that Jobs has left the chat for this session. Only resetMood brings him back.
+ */
+function withdraw(sessionId = 'default') {
+  getSession(sessionId).withdrawn = true
+}
+
+/**
+ * Returns true if Jobs has already nudged the user since their last message.
+ */
+function hasInactivityWarning(sessionId = 'default') {
+  return getSession(sessionId).inactivityWarned
+}
+
+/**
+ * Remembers (true) or forgets (false) that Jobs has nudged the user since their last message.
+ */
+function setInactivityWarning(warned, sessionId = 'default') {
+  getSession(sessionId).inactivityWarned = warned
 }
 
 /**
@@ -105,9 +137,14 @@ function resetMood(sessionId = 'default') {
     mood: DEFAULT_MOOD,
     lastTopic: null,
     lastIdea: null,
-    decks: {}
+    decks: {},
+    withdrawn: false,
+    inactivityWarned: false
   })
   return DEFAULT_MOOD
 }
 
-module.exports = { getMood, changeMood, getLastTopic, setLastTopic, drawIdea, resetMood }
+module.exports = {
+  getMood, changeMood, getLastTopic, setLastTopic, drawIdea, resetMood,
+  isWithdrawn, withdraw, hasInactivityWarning, setInactivityWarning
+}

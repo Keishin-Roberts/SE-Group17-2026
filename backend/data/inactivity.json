@@ -5,41 +5,61 @@
     {
       "name": "delighted",
       "minMood": 80,
-      "replies": [
+      "stayReplies": [
         "Still there? Don't lose the momentum now, we're onto something.",
         "Come on, this is the fun part. What's next?"
+      ],
+      "leaveReplies": [
+        "I've got a design review I can't miss. This was good, let's pick it up another time.",
+        "I have to run, but keep thinking about this. Great ideas don't sleep."
       ]
     },
     {
       "name": "happy",
       "minMood": 60,
-      "replies": [
+      "stayReplies": [
         "You've gone quiet. Good ideas don't wait around, you know.",
         "Hello? Let's keep this moving."
+      ],
+      "leaveReplies": [
+        "Looks like you're busy. I've got a team waiting on me anyway. Another time.",
+        "I'll leave you to think it over. I've got products to ship."
       ]
     },
     {
       "name": "calm",
       "minMood": 50,
-      "replies": [
+      "stayReplies": [
         "Focus. Why are we sitting here in silence?",
         "I don't have time for this. Let's get back to work."
+      ],
+      "leaveReplies": [
+        "If you've got nothing to say, I've got better places to be. Goodbye.",
+        "I'm not paid to wait. We'll talk when you're ready."
       ]
     },
     {
       "name": "annoyed",
       "minMood": 26,
-      "replies": [
+      "stayReplies": [
         "I'm not going to sit here waiting forever. Say something worth hearing.",
         "Every second you waste is a second I'm not building something great."
+      ],
+      "leaveReplies": [
+        "That's it. I've waited long enough. I'm leaving.",
+        "I gave you my time and you gave me silence. We're done."
       ]
     },
     {
       "name": "furious",
       "minMood": 0,
-      "replies": [
+      "stayReplies": [
         "Look, I have a thousand things to do today and sitting around waiting for you isn't one of them. Come back when you actually know what you want.",
-        "Time is the only resource we can't get back, and you're wasting mine. We're done here."
+        "Time is the only resource we can't get back, and you're wasting mine. Last chance."
+      ],
+      "leaveReplies": [
+        "Unbelievable. I'm out of here. Don't waste anyone else's time like this.",
+        "Time is the only resource we can't get back, and you've wasted mine. We're done here."
       ]
     }
   ]

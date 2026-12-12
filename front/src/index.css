@@ -284,6 +284,27 @@ select{
   transform: translateY(1px);
 }
 
+/* Steve has left the chat, the form is replaced by a restart button */
+.chat-restart {
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.chat-restart-text {
+  flex: 1;
+  min-width: 10rem;
+  margin: 0;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.chat-form button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  filter: none;
+  transform: none;
+}
+
 /* Keyboard focus */
 .chat-form input:focus-visible,
 .chat-form button:focus-visible {
