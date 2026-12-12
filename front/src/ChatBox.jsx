@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import MessageList from './MessageList.jsx'
 import ChatForm from './ChatForm.jsx'
-import InactivityTimer from './InactivityTimer.jsx'
+import useInactivityTimer, { INACTIVITY_MESSAGE } from './InactivityTimer.jsx'
 
 
 function ChatBox(props) {
@@ -14,11 +14,12 @@ function ChatBox(props) {
 
     const { sessionId } = props
 
-    const { resetTimeoutCount, incrementTimeoutCount } = InactivityTimer({
+    // After a minute of silence Steve warns the user or leaves, the backend decides by his mood
+    const { resetTimeoutCount } = useInactivityTimer({
         messages,
         draft,
         ended: props.ended || !props.isOnline,
-        onTimeout: (symbol) => handleSubmit(null, 'timer', symbol)
+        onTimeout: () => handleSubmit(null, 'timer')
     })
 
     // Announce presence changes once, not on every status poll.
@@ -55,18 +56,21 @@ function ChatBox(props) {
         history.scrollTop = history.scrollHeight
     }, [messages])
 
-    async function handleSubmit(event, sender = 'user', timerPayload = '@') {
+    async function handleSubmit(event, sender = 'user') {
     if (event) event.preventDefault()
     if (props.ended || !props.isOnline) return
 
     const isTimer = sender === 'timer'
     const invalidChars = ['@', '#', '$', '%', '^', '&', '*']
 
-    const text = isTimer ? timerPayload : draft.trim()
+    const text = isTimer ? INACTIVITY_MESSAGE : draft.trim()
     if (text === '') return
 
     if (!isTimer && invalidChars.some(char => text.includes(char))) 
         return alert('Your message contains invalid characters. Please remove them and try again.')
+
+    // A real message means the user is back, so Steve may nudge them again later
+    if (!isTimer) resetTimeoutCount()
 
     // Store the send time once, when this message is created.
     const newMessage = isTimer ? null : {
@@ -123,13 +127,6 @@ function ChatBox(props) {
             throw new Error('Invalid chat response')
         }
 
-        // Update timeout tracking only after the request succeeds.
-        if (isTimer) {
-            incrementTimeoutCount()
-        } else {
-            resetTimeoutCount()
-        }
-
         // Update the badge immediately using the server's mood.
         props.onMoodChange(data.mood, sessionId)
         // Update only the user message belonging to this request.
@@ -145,7 +142,7 @@ function ChatBox(props) {
         await new Promise(resolve => setTimeout(resolve, 200))
 
         replyText = data.reply
-        // The withdrawal integration can mark a successful final reply as ended.
+        // Steve's final reply when he leaves, the input closes after it is shown.
         sessionEndsWithReply = data.ended === true
     } catch (error) {
         replyText = error.message === 'Session ended'

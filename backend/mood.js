@@ -5,7 +5,7 @@ const DEFAULT_MOOD = 50
 const MIN_MOOD = 0
 const MAX_MOOD = 100
 
-// Stores separate state per sessionId: { mood, lastTopic, lastIdea, decks }
+// Stores separate state per sessionId: { mood, ended, lastTopic, lastMessage, lastIdea, decks, inactivityWarned }
 const sessions = new Map()
 
 /**
@@ -23,7 +23,9 @@ function getSession(sessionId = 'default') {
       lastIdea: null,
       // One shuffled deck of ideas per area, e.g. { "idea music": [idea, idea, ...] }
       // Ideas are drawn one by one, so none comes twice until the whole deck is used up
-      decks: {}
+      decks: {},
+      // True once Jobs has nudged a quiet user and stayed, cleared when the user writes again
+      inactivityWarned: false
     })
   }
   return sessions.get(sessionId)
@@ -67,6 +69,20 @@ function getLastTopic(sessionId = 'default') {
  */
 function setLastTopic(topic, sessionId = 'default') {
   getSession(sessionId).lastTopic = topic
+}
+
+/**
+ * Returns true if Jobs has already warned the user about going quiet since their last message.
+ */
+function hasInactivityWarning(sessionId = 'default') {
+  return getSession(sessionId).inactivityWarned
+}
+
+/**
+ * Remembers (true) or forgets (false) that Jobs has warned the user since their last message.
+ */
+function setInactivityWarning(warned, sessionId = 'default') {
+  getSession(sessionId).inactivityWarned = warned
 }
 
 function getLastMessage(sessionId = 'default') {
@@ -126,9 +142,13 @@ function resetMood(sessionId = 'default') {
     lastTopic: null,
     lastMessage: null,
     lastIdea: null,
-    decks: {}
+    decks: {},
+    inactivityWarned: false
   })
   return DEFAULT_MOOD
 }
 
-module.exports = { getMood, isSessionEnded, endSession, changeMood, getLastTopic, setLastTopic, getLastMessage, setLastMessage, drawIdea, resetMood }
+module.exports = {
+  getMood, isSessionEnded, endSession, changeMood, getLastTopic, setLastTopic,
+  getLastMessage, setLastMessage, drawIdea, resetMood, hasInactivityWarning, setInactivityWarning
+}

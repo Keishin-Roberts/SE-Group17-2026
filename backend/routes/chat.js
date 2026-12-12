@@ -1,6 +1,9 @@
 const express = require('express')
-const { getMood, isSessionEnded, changeMood, getLastTopic, setLastTopic, getLastMessage, setLastMessage, drawIdea } = require('../mood')
-const { getReplyTone } = require('../chat-policy')
+const {
+  getMood, isSessionEnded, endSession, changeMood, getLastTopic, setLastTopic,
+  getLastMessage, setLastMessage, drawIdea, hasInactivityWarning, setInactivityWarning
+} = require('../mood')
+const { getReplyTone, shouldWithdraw } = require('../chat-policy')
 const { findClosestKeyword } = require('../spelling')
 const { matchIntent, wantsIdea } = require('../intent-matcher')
 
@@ -16,6 +19,11 @@ for (const topic in conversation) {
     topicOfKeyword[keyword] = topic
   }
 }
+
+// Inactivity: { "keyword": "@", "mood": number, "leaveAtMood": number,
+//   "levels": [{ "name", "minMood", "stayReplies", "leaveReplies" }] }
+// Levels are ordered from the highest minMood to the lowest
+const inactivity = require('../data/inactivity.json')
 
 // Ideas: { "idea topic": { "keywords": [...], "replies": [ideas], "mood": number } }
 const ideas = require('../data/ideas.json')
@@ -141,6 +149,41 @@ function pickIdea(message, sessionId) {
 }
 
 /**
+ * Returns the inactivity level (delighted, happy, calm, annoyed or furious) for a mood.
+ */
+function getInactivityLevel(mood) {
+  return inactivity.levels.find(level => mood >= level.minMood) || inactivity.levels[inactivity.levels.length - 1]
+}
+
+/**
+ * Answers a user who has gone quiet. Before replying, Jobs decides whether to leave:
+ * the first nudge is always a warning. After that the lower his mood the more likely
+ * he leaves (see chat-policy.js), and he always leaves once the nudge takes his mood
+ * to leaveAtMood or below. The reply matches his mood and his decision.
+ * Only silence can make him leave: ordinary messages are answered at any mood.
+ */
+function handleInactivity(res, sessionId) {
+  // The decision and the tone use the mood before this nudge changes it
+  const moodBefore = getMood(sessionId)
+  const level = getInactivityLevel(moodBefore)
+  const isFirstWarning = !hasInactivityWarning(sessionId)
+
+  const mood = changeMood(inactivity.mood, sessionId)
+
+  const leaves = !isFirstWarning &&
+    (shouldWithdraw(moodBefore, true) || mood <= inactivity.leaveAtMood)
+
+  if (leaves) {
+    // The session ends with this final reply, later messages get a 409
+    endSession(sessionId)
+    return res.json({ reply: pickRandom(level.leaveReplies), mood: mood, ended: true })
+  }
+
+  setInactivityWarning(true, sessionId)
+  res.json({ reply: pickRandom(level.stayReplies), mood: mood })
+}
+
+/**
  * Suggests the recognised keyword before answering a misspelled question.
  */
 function makeComplaint(keyword, mood) {
@@ -151,6 +194,7 @@ function makeComplaint(keyword, mood) {
  * POST /api/chat
  * Body: { message: "Tell me about the iPhone", sessionId: "..." }
  * Response: { reply: "The iPhone changed everything...", mood: 60 }
+ * When Jobs leaves: { reply: "parting line", mood: 8, ended: true }
  */
 router.post('/', (req, res) => {
   // Lower case so "iPhone" and "iphone" both match
@@ -162,6 +206,15 @@ router.post('/', (req, res) => {
   if (isSessionEnded(sessionId)) {
     return res.status(409).json({ error: 'Session ended', ended: true })
   }
+
+  // The front end sends '@' when the user has gone quiet, the user can never type it.
+  // Jobs either leaves or warns, and the last topic does not change.
+  if (userMessage === inactivity.keyword) {
+    return handleInactivity(res, sessionId)
+  }
+
+  // A real message, so the next silence starts with a warning again
+  setInactivityWarning(false, sessionId)
 
   // 1. Look for a keyword written correctly. If several match, the longest one wins
   //    because it is the most specific: "apple lisa" beats "apple", "your father" beats "father"
