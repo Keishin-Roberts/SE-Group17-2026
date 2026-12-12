@@ -35,11 +35,11 @@ function App() {
         })
     }, [])
 
-    // Show the face that matches the mood. index.css picks the picture from data-mood.
-    // When the server is offline, Steve looks calm.
+    // An ended session or an offline server both show Steve as absent.
     useEffect(() => {
-        document.body.dataset.mood = isOnline ? getMoodLevel(mood).name : 'calm'
-    }, [mood, isOnline])
+        document.body.dataset.mood = getMoodLevel(mood).name
+        document.body.dataset.presence = isOnline && !sessionEnded ? 'present' : 'absent'
+    }, [mood, isOnline, sessionEnded])
 
     function handleMoodChange(value, sourceSession = sessionId) {
         if (sourceSession !== currentSession.current || !isValidMood(value)) return
@@ -54,6 +54,8 @@ function App() {
     }
 
     function handleStartNewSession() {
+        if (!isOnline || !sessionEnded) return
+
         const newId = startNewSession()
         currentSession.current = newId
         moodVersion.current += 1
@@ -181,6 +183,7 @@ function App() {
                 key={sessionId}
                 sessionId={sessionId}
                 ended={sessionEnded}
+                isOnline={isOnline}
                 onSessionEnded={handleSessionEnded}
                 onStartNewSession={handleStartNewSession}
                 onMoodChange={handleMoodChange}

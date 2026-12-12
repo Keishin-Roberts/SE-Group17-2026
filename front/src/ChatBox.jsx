@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import MessageList from './MessageList.jsx'
 import ChatForm from './ChatForm.jsx'
 import InactivityTimer from './InactivityTimer.jsx'
@@ -6,23 +6,48 @@ import InactivityTimer from './InactivityTimer.jsx'
 
 function ChatBox(props) {
     const [draft, setDraft] = useState('')
-    // Start the new conversation with one message from Steve.
-    const [messages, setMessages] = useState(() => [{
-        id: crypto.randomUUID(),
-        author: 'bot',
-        text: "I'm Steve. Ask me about Apple, my life or my work.",
-        sentAt: new Date().toISOString()
-    }])
+    // Wait for a confirmed connection before Steve joins the conversation.
+    const [messages, setMessages] = useState([])
     const historyRef = useRef(null)
+    const wasAvailable = useRef(false)
+    const hasGreeted = useRef(false)
 
     const { sessionId } = props
 
     const { resetTimeoutCount, incrementTimeoutCount } = InactivityTimer({
         messages,
         draft,
-        ended: props.ended,
+        ended: props.ended || !props.isOnline,
         onTimeout: (symbol) => handleSubmit(null, 'timer', symbol)
     })
+
+    // Announce presence changes once, not on every status poll.
+    useEffect(() => {
+        const isAvailable = props.isOnline && !props.ended
+        if (!wasAvailable.current && isAvailable) {
+            const notice = {
+                id: crypto.randomUUID(),
+                author: 'system',
+                text: 'Steve Jobs joined'
+            }
+            const greeting = hasGreeted.current ? [] : [{
+                id: crypto.randomUUID(),
+                author: 'bot',
+                text: "I'm Steve. Ask me about Apple, my life or my work.",
+                sentAt: new Date().toISOString()
+            }]
+            hasGreeted.current = true
+            setMessages(previous => [...previous, notice, ...greeting])
+        } else if (wasAvailable.current && !isAvailable) {
+            const notice = {
+                id: crypto.randomUUID(),
+                author: 'system',
+                text: 'Steve Jobs left'
+            }
+            setMessages(previous => [...previous, notice])
+        }
+        wasAvailable.current = isAvailable
+    }, [props.isOnline, props.ended])
 
     // keep newest messages visible when the conversation updates
     useLayoutEffect(() => {
@@ -32,7 +57,7 @@ function ChatBox(props) {
 
     async function handleSubmit(event, sender = 'user', timerPayload = '@') {
     if (event) event.preventDefault()
-    if (props.ended) return
+    if (props.ended || !props.isOnline) return
 
     const isTimer = sender === 'timer'
     const invalidChars = ['@', '#', '$', '%', '^', '&', '*']
@@ -71,6 +96,7 @@ function ChatBox(props) {
     })
 
     let replyText
+    let sessionEndsWithReply = false
 
     try {
         // Start the request immediately, but keep grey ticks briefly visible.
@@ -119,6 +145,8 @@ function ChatBox(props) {
         await new Promise(resolve => setTimeout(resolve, 200))
 
         replyText = data.reply
+        // The withdrawal integration can mark a successful final reply as ended.
+        sessionEndsWithReply = data.ended === true
     } catch (error) {
         replyText = error.message === 'Session ended'
             ? 'This session has ended.'
@@ -138,6 +166,7 @@ function ChatBox(props) {
     setMessages(previous => previous.map(message =>
         message.id === thinkingMessage.id ? replyMessage : message
     ))
+    if (sessionEndsWithReply) props.onSessionEnded(sessionId)
 }
     
     return (
@@ -154,18 +183,19 @@ function ChatBox(props) {
                 role="log"
                 aria-label="Conversation"
             >
-                <MessageList message={messages} />
+                <MessageList message={messages} isOnline={props.isOnline} />
             </div>
             <ChatForm
             draft={draft}
             setDraft={setDraft}
             handleSubmit={handleSubmit}
-            disabled={props.ended}
+            disabled={props.ended || !props.isOnline}
             />
             {props.ended && (
                 <div className="session-ended" role="status">
-                    <p>Steve has ended this session.</p>
-                    <button type="button" onClick={props.onStartNewSession}>
+                    <p>Steve Jobs has left. Start a new session to continue.</p>
+                    {!props.isOnline && <p>Waiting for the server to reconnect.</p>}
+                    <button type="button" onClick={props.onStartNewSession} disabled={!props.isOnline}>
                         Start a new session
                     </button>
                 </div>

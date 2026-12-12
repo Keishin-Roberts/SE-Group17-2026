@@ -18,8 +18,9 @@ function InactivityTimer({ messages, draft, onTimeout, ended = false, timeoutMs 
     useEffect(() => {
         if (ended || messages.length === 0) return
 
-        const lastMessage = messages[messages.length - 1]
-        if (lastMessage.author !== 'bot' || lastMessage.text === 'Steve is thinking...') {
+        // Presence notices do not count as a reply in the conversation.
+        const lastMessage = [...messages].reverse().find(message => message.author !== 'system')
+        if (!lastMessage || lastMessage.author !== 'bot' || lastMessage.text === 'Steve is thinking...') {
             return
         }
 
