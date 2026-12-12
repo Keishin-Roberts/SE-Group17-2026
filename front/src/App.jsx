@@ -22,11 +22,11 @@ function App() {
     const [isOnline, setIsOnline] = useState(false)
     const [isResetting, setIsResetting] = useState(false)
     const [resetError, setResetError] = useState('')
-    // True once Steve has left the chat because his mood got too low
-    const [withdrawn, setWithdrawn] = useState(false)
+    const [sessionEnded, setSessionEnded] = useState(false)
     // Prevent an older background check overwriting a newer chat update.
     const moodVersion = useRef(0)
-    const { sessionId } = ChatSession()
+    const { sessionId, startNewSession } = ChatSession()
+    const currentSession = useRef(sessionId)
 
     // Load every face once, so the picture does not flash when the mood changes.
     useEffect(() => {
@@ -35,25 +35,38 @@ function App() {
         })
     }, [])
 
-    // Show the face that matches the mood. index.css picks the picture from data-mood.
-    // When the server is offline, Steve looks calm.
+    // An ended session or an offline server both show Steve as absent.
     useEffect(() => {
-        document.body.dataset.mood = isOnline ? getMoodLevel(mood).name : 'calm'
-    }, [mood, isOnline])
+        document.body.dataset.mood = getMoodLevel(mood).name
+        document.body.dataset.presence = isOnline && !sessionEnded ? 'present' : 'absent'
+    }, [mood, isOnline, sessionEnded])
 
-    function handleMoodChange(value, hasWithdrawn = false) {
-        if (!isValidMood(value)) return
+    function handleMoodChange(value, sourceSession = sessionId) {
+        if (sourceSession !== currentSession.current || !isValidMood(value)) return
 
         moodVersion.current += 1
         setMood(value)
-        setWithdrawn(hasWithdrawn === true)
         setIsOnline(true)
     }
 
-    // Resets Steve's mood (and brings him back) on the server.
-    // Returns true when it worked, so the chat can also clear its messages.
+    function handleSessionEnded(sourceSession) {
+        if (sourceSession === currentSession.current) setSessionEnded(true)
+    }
+
+    function handleStartNewSession() {
+        if (!isOnline || !sessionEnded) return
+
+        const newId = startNewSession()
+        currentSession.current = newId
+        moodVersion.current += 1
+        setMood(50)
+        setSessionEnded(false)
+        setResetError('')
+        setIsResetting(false)
+    }
+
     async function handleMoodReset() {
-        if (isResetting) return false
+        if (isResetting || sessionEnded) return
 
         setIsResetting(true)
         setResetError('')
@@ -69,6 +82,10 @@ function App() {
                 signal: controller.signal
             })
 
+            if (response.status === 409) {
+                handleSessionEnded(sessionId)
+                throw new Error('Session ended')
+            }
             if (!response.ok) {
                 throw new Error('Mood reset failed')
             }
@@ -79,15 +96,15 @@ function App() {
                 throw new Error('Unexpected reset response')
             }
 
-            // Update the badge using the confirmed server value, Steve is back in the chat.
-            handleMoodChange(data.mood, false)
-            return true
+            // Update the badge using the confirmed server value.
+            handleMoodChange(data.mood, sessionId)
         } catch {
-            setResetError('Could not reset mood. Please try again.')
-            return false
+            if (sessionId === currentSession.current) {
+                setResetError('Could not reset mood. Please try again.')
+            }
         } finally {
             clearTimeout(timeout)
-            setIsResetting(false)
+            if (sessionId === currentSession.current) setIsResetting(false)
         }
     }
 
@@ -117,17 +134,19 @@ function App() {
 
                 const data = await response.json()
 
-                if (!isValidMood(data.mood)) {
+                if (!isValidMood(data.mood) || typeof data.ended !== 'boolean') {
                     throw new Error('Invalid mood response')
                 }
 
-                if (active && versionAtStart === moodVersion.current) {
-                    setMood(data.mood)
-                    setWithdrawn(data.withdrawn === true)
-                    setIsOnline(true)
+                if (active && sessionId === currentSession.current) {
+                    if (data.ended) setSessionEnded(true)
+                    if (versionAtStart === moodVersion.current) {
+                        setMood(data.mood)
+                        setIsOnline(true)
+                    }
                 }
             } catch {
-                if (active && versionAtStart === moodVersion.current) {
+                if (active && sessionId === currentSession.current && versionAtStart === moodVersion.current) {
                     setIsOnline(false)
                 }
             } finally {
@@ -157,14 +176,17 @@ function App() {
                 mood={mood}
                 isOnline={isOnline}
                 onReset={handleMoodReset}
-                isResetting={isResetting}
+                isResetting={isResetting || sessionEnded}
                 resetError={resetError}
             />
             <ChatBox
+                key={sessionId}
+                sessionId={sessionId}
+                ended={sessionEnded}
+                isOnline={isOnline}
+                onSessionEnded={handleSessionEnded}
+                onStartNewSession={handleStartNewSession}
                 onMoodChange={handleMoodChange}
-                withdrawn={withdrawn}
-                onRestart={handleMoodReset}
-                isRestarting={isResetting}
             />
         </>
     )

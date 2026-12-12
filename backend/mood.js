@@ -5,7 +5,7 @@ const DEFAULT_MOOD = 50
 const MIN_MOOD = 0
 const MAX_MOOD = 100
 
-// Stores separate state per sessionId: { mood, lastTopic, lastIdea, decks, withdrawn, inactivityWarned }
+// Stores separate state per sessionId: { mood, ended, lastTopic, lastMessage, lastIdea, decks, inactivityWarned }
 const sessions = new Map()
 
 /**
@@ -15,15 +15,15 @@ function getSession(sessionId = 'default') {
   if (!sessions.has(sessionId)) {
     sessions.set(sessionId, {
       mood: DEFAULT_MOOD,
+      ended: false,
       // Keyword Jobs answered last, used to notice the same question twice in a row
       lastTopic: null,
+      lastMessage: null,
       // Idea Jobs gave last, so a new deck never starts with the idea that ended the old one
       lastIdea: null,
       // One shuffled deck of ideas per area, e.g. { "idea music": [idea, idea, ...] }
       // Ideas are drawn one by one, so none comes twice until the whole deck is used up
       decks: {},
-      // True once Jobs has left the chat
-      withdrawn: false,
       // True once Jobs has nudged a quiet user and stayed, cleared when the user writes again
       inactivityWarned: false
     })
@@ -36,6 +36,15 @@ function getSession(sessionId = 'default') {
  */
 function getMood(sessionId = 'default') {
   return getSession(sessionId).mood
+}
+
+// Once ended, a session cannot accept more messages or be reopened by mood reset.
+function isSessionEnded(sessionId = 'default') {
+  return getSession(sessionId).ended
+}
+
+function endSession(sessionId = 'default') {
+  getSession(sessionId).ended = true
 }
 
 /**
@@ -63,31 +72,25 @@ function setLastTopic(topic, sessionId = 'default') {
 }
 
 /**
- * Returns true if Jobs has left the chat for this session.
- */
-function isWithdrawn(sessionId = 'default') {
-  return getSession(sessionId).withdrawn
-}
-
-/**
- * Marks that Jobs has left the chat for this session. Only resetMood brings him back.
- */
-function withdraw(sessionId = 'default') {
-  getSession(sessionId).withdrawn = true
-}
-
-/**
- * Returns true if Jobs has already nudged the user since their last message.
+ * Returns true if Jobs has already warned the user about going quiet since their last message.
  */
 function hasInactivityWarning(sessionId = 'default') {
   return getSession(sessionId).inactivityWarned
 }
 
 /**
- * Remembers (true) or forgets (false) that Jobs has nudged the user since their last message.
+ * Remembers (true) or forgets (false) that Jobs has warned the user since their last message.
  */
 function setInactivityWarning(warned, sessionId = 'default') {
   getSession(sessionId).inactivityWarned = warned
+}
+
+function getLastMessage(sessionId = 'default') {
+  return getSession(sessionId).lastMessage
+}
+
+function setLastMessage(message, sessionId = 'default') {
+  getSession(sessionId).lastMessage = message
 }
 
 /**
@@ -135,16 +138,17 @@ function drawIdea(key, candidates, sessionId = 'default') {
 function resetMood(sessionId = 'default') {
   sessions.set(sessionId, {
     mood: DEFAULT_MOOD,
+    ended: false,
     lastTopic: null,
+    lastMessage: null,
     lastIdea: null,
     decks: {},
-    withdrawn: false,
     inactivityWarned: false
   })
   return DEFAULT_MOOD
 }
 
 module.exports = {
-  getMood, changeMood, getLastTopic, setLastTopic, drawIdea, resetMood,
-  isWithdrawn, withdraw, hasInactivityWarning, setInactivityWarning
+  getMood, isSessionEnded, endSession, changeMood, getLastTopic, setLastTopic,
+  getLastMessage, setLastMessage, drawIdea, resetMood, hasInactivityWarning, setInactivityWarning
 }

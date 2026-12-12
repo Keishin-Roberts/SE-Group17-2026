@@ -77,6 +77,11 @@ body[data-mood='delighted'] {
   --portrait: url('./assets/steve_jobs_delighted.svg');
 }
 
+/* Keep the existing portrait position but show an empty outline offline. */
+body[data-presence='absent'] {
+  --portrait: url('./assets/steve_absent.svg');
+}
+
 .app-layout {
   box-sizing: border-box;
   height: 100vh;
@@ -167,6 +172,16 @@ select{
   color: var(--muted);
   font-size: 0.9rem;
   line-height: 1.5;
+  text-align: center;
+}
+
+/* Session notices are separate from messages spoken by Steve or the user. */
+.system-message {
+  align-self: center;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.4;
   text-align: center;
 }
 
@@ -284,25 +299,34 @@ select{
   transform: translateY(1px);
 }
 
-/* Steve has left the chat, the form is replaced by a restart button */
-.chat-restart {
-  flex-wrap: wrap;
-  align-items: center;
-}
-
-.chat-restart-text {
-  flex: 1;
-  min-width: 10rem;
-  margin: 0;
-  color: var(--muted);
-  font-weight: 600;
-}
-
+.chat-form input:disabled,
 .chat-form button:disabled {
-  opacity: 0.55;
+  opacity: 0.6;
   cursor: not-allowed;
-  filter: none;
-  transform: none;
+}
+
+.session-ended {
+  margin-top: 12px;
+}
+
+.session-ended button {
+  padding: 10px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--control-bg);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.session-ended button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.session-ended button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 /* Keyboard focus */

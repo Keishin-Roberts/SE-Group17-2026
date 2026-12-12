@@ -1,6 +1,7 @@
 {
   "keyword": "@",
   "mood": -10,
+  "leaveAtMood": 10,
   "levels": [
     {
       "name": "delighted",

@@ -1,0 +1,265 @@
+// Recognise a few combinations of meaning that a single keyword cannot express.
+// Return null when the words do not provide enough context.
+function matchIntent(message, matchedTopic) {
+  const text = message.toLowerCase()
+  // NeXT can appear alongside Apple. Require a founding verb close to "next";
+  // the word "next" alone is not enough to identify the company.
+  const startsNextCompany = /\b(?:start|started|found|founded|create|created)\s+(?:(?:a|the)\s+company\s+(?:called\s+)?)?next\b/.test(text)
+  if (startsNextCompany && (matchedTopic === null || ['apple', 'fired', 'next'].includes(matchedTopic))) {
+    return 'next'
+  }
+  const asksInternetOrigin = /\binternet\b/.test(text) &&
+    /\b(invent|invented|invention|create|created|creator|built|build)\b/.test(text) &&
+    !/\b(web|website|websites)\b/.test(text)
+  if (asksInternetOrigin &&
+      (matchedTopic === null || ['world wide web', 'internet origins'].includes(matchedTopic))) {
+    return 'internet origins'
+  }
+
+  // Distinguish questions about Jobs's age or date at death from his birth date.
+  const asksAboutHisDeath = /\b(you|steve jobs)\b/.test(text) &&
+    /\b(die|died|death|pass away|passed away)\b/.test(text) &&
+    /\b(when|date|how old|what age)\b/.test(text)
+  if (asksAboutHisDeath &&
+      (matchedTopic === null || ['birth', 'death', 'death facts'].includes(matchedTopic))) {
+    return 'death facts'
+  }
+
+  const mentionsPerson = /\b(you|your|yourself|steve|jobs|he|him)\b/.test(text)
+  const fame = /\b(famous|fame|popular|popularity|influential|celebrated|well[- ]known|known|recognised|recognized)\b/.test(text)
+  const peopleKnow = /\b(people|everyone|world)\b/.test(text) && /\b(know|recognise|recognize|heard)\b/.test(text)
+  const achievement = /\b(achieve|achieved|achievement|achievements|accomplish|accomplished|accomplishment|contribute|contributed|contribution|contributions)\b/.test(text)
+  const creationQuestion = /\b(what|which)\b/.test(text) && /\b(invent|invented|create|created|build|built|make|made)\b/.test(text)
+  const influenceQuestion = /\b(influence|influenced|change|changed|shape|shaped|transform|transformed)\b/.test(text) &&
+    /\b(technology|computing|computers|industry|world)\b/.test(text)
+
+  // Do not replace a specifically matched product or person with a general answer.
+  if (mentionsPerson && (fame || peopleKnow || achievement || creationQuestion || influenceQuestion) &&
+      (matchedTopic === null || ['identity', 'recognition'].includes(matchedTopic) ||
+       (matchedTopic === 'apple' && achievement))) {
+    return 'recognition'
+  }
+
+  const identityQuestion = /\bwho\b/.test(text) &&
+    (/\b(who (?:are|were) you|who (?:is|was) steve jobs)\b/.test(text))
+  if (identityQuestion && (matchedTopic === null || matchedTopic === 'identity')) {
+    return 'identity'
+  }
+
+  const meeting = /\b(meet|meeting|met|introduced)\b/.test(text)
+  const wozniak = /\b(woz|wozniak)\b/.test(text)
+  if (meeting && wozniak &&
+      (matchedTopic === null || ['wozniak', 'meeting wozniak'].includes(matchedTopic))) {
+    return 'meeting wozniak'
+  }
+
+  const apple = /\bapple\b/.test(text)
+  const founding = /\b(found|founded|founding|started|start|created|create|established)\b/.test(text)
+  if (apple && founding && (matchedTopic === null || ['apple', 'founding apple'].includes(matchedTopic))) {
+    return 'founding apple'
+  }
+
+  // A return question can also mention leaving; handle the return first.
+  const returnToApple = /\b(return|returned|rejoin|rejoined|came back|come back|coming back|get back|went back|go back)\b/.test(text)
+  if (apple && mentionsPerson && returnToApple &&
+      (matchedTopic === null || ['apple', 'coming back', 'fired'].includes(matchedTopic))) {
+    return 'coming back'
+  }
+
+  const resignation = /\b(resign|resigned|resignation|retire|retired|step down|stepped down)\b/.test(text)
+  if (apple && mentionsPerson && resignation &&
+      (matchedTopic === null || ['apple', 'resignation'].includes(matchedTopic))) {
+    return 'resignation'
+  }
+
+  const departure = /\b(leave|left|leaving|ousted|fire|fired|dismiss|dismissed|removed)\b/.test(text)
+  const laterResignation = /\b(2011|resign|resigned|resignation|retire|retired)\b/.test(text)
+  if (apple && departure && !laterResignation &&
+      (matchedTopic === null || ['apple', 'fired'].includes(matchedTopic))) {
+    return 'fired'
+  }
+
+  const iphone = /\biphone\b/.test(text)
+  const launch = /\b(announced|announce|introduced|introduce|launched|launch|released|release|unveiled|unveil|revealed|reveal)\b/.test(text) ||
+    (/\b(when|first)\b/.test(text) && /\b(show|showed|shown)\b/.test(text))
+  if (iphone && launch && (matchedTopic === null || ['iphone', 'iphone launch'].includes(matchedTopic))) {
+    return 'iphone launch'
+  }
+
+  const asksToTest = /\b(test|testing|validate|validation)\b/.test(text)
+  const hasConcept = /\b(idea|ideas|concept|concepts|product|prototype|prototypes)\b/.test(text)
+  const wantsNewIdea = /\b(suggest|suggestion|brainstorm|inspire|give)\b/.test(text)
+  if (asksToTest && hasConcept && !wantsNewIdea &&
+      (matchedTopic === null || ['prototype', 'idea feedback'].includes(matchedTopic))) {
+    return 'prototype'
+  }
+
+  const asksForFeedback = /\b(think|feedback|opinion|review|assess)\b/.test(text)
+  const hasOwnIdea = /\b(my|our|this)\b/.test(text) && /\b(idea|concept)\b/.test(text)
+  if (asksForFeedback && hasOwnIdea && !wantsNewIdea &&
+      (matchedTopic === null || matchedTopic === 'idea feedback')) {
+    return 'idea feedback'
+  }
+
+  return matchScoredIntent(text, matchedTopic)
+}
+
+// Each clue group adds one point, even if several of its words are present.
+const intentRules = [
+    {
+      topic: 'recognition',
+      compatible: ['identity', 'recognition'],
+      required: /\b(you|your|yourself|steve jobs)\b/,
+      clues: [
+        /\b(people|public|world|everyone|others)\b/,
+        /\b(remember|remembered|remembering|recognise|recognize|know|heard)\b/,
+        /\b(work|impact|impactful|legacy|contribution|contributions|success|successful|achievements)\b/
+      ],
+      minimum: 2
+    },
+    {
+      topic: 'founding apple',
+      compatible: ['apple', 'founding apple'],
+      required: /\bapple\b/,
+      clues: [
+        /\b(company|business|firm)\b/,
+        /\b(begin|began|begun|beginnings|origins|origin|started|start|established|establish)\b/,
+        /\b(how|when|who|where)\b/
+      ],
+      minimum: 2
+    },
+    {
+      topic: 'iphone launch',
+      compatible: ['iphone', 'iphone launch', 'customers'],
+      required: /\biphone\b/,
+      must: /\b(show|shown|showed|appear|appeared|available|debut|debuted|presentation|presented)\b/,
+      clues: [
+        /\b(first|original|initially|initial)\b/,
+        /\b(public|world|customers|people|market)\b/,
+        /\b(show|shown|showed|appear|appeared|available|debut|debuted|presentation|presented)\b/
+      ],
+      minimum: 2
+    },
+    {
+      topic: 'meeting wozniak',
+      compatible: ['wozniak', 'meeting wozniak'],
+      required: /\b(woz|wozniak)\b/,
+      clues: [
+        /\b(you|your|jobs|steve)\b/,
+        /\b(friendship|partnership|relationship|collaboration)\b/,
+        /\b(begin|began|start|started|first|origins|origin)\b/
+      ],
+      minimum: 3
+    },
+    {
+      topic: 'prototype',
+      compatible: ['prototype', 'idea feedback', 'customers'],
+      required: /\b(idea|concept|product|prototype)\b/,
+      must: /\b(try|trial|check|evaluate)\b|\b(?:whether|if)\b[^.!?]*\bworks\b/,
+      clues: [
+        /\b(try|trial|check|evaluate|works|working)\b/,
+        /\b(early|before|first|simple|initial|users|people|customers)\b/,
+        /\b(my|our|this|i|we)\b/
+      ],
+      minimum: 2
+    },
+    {
+      topic: 'coming back',
+      compatible: ['apple', 'coming back'],
+      required: /\bapple\b/,
+      must: /\b(back|return|returned|rejoin|rejoined)\b/,
+      clues: [
+        /\b(you|your|steve|jobs)\b/,
+        /\b(back|return|returned|rejoin|rejoined)\b/,
+        /\b(how|when|why|after|again)\b/
+      ],
+      minimum: 2
+    },
+    {
+      topic: 'dropping out',
+      compatible: ['reed college', 'dropping out'],
+      required: /\b(reed|college|university)\b/,
+      must: /\b(left|leave|leaving|quit|quitting|without graduating)\b/,
+      clues: [
+        /\b(you|your|steve|jobs)\b/,
+        /\b(left|leave|leaving|quit|quitting|without graduating)\b/,
+        /\b(course|classes|school|studies|study|college|university|reed)\b/
+      ],
+      minimum: 3
+    },
+    {
+      topic: 'apple name',
+      compatible: ['apple', 'apple name'],
+      required: /\bapple\b/,
+      must: /\b(name|named|call|called)\b/,
+      clues: [
+        /\b(name|named|call|called)\b/,
+        /\b(company|business|firm)\b/,
+        /\b(why|how|where|what)\b/
+      ],
+      minimum: 3
+    },
+    {
+      topic: 'childhood',
+      compatible: ['childhood'],
+      required: /\b(grow up|grew up|raised)\b/,
+      clues: [
+        /\b(grow up|grew up|raised)\b/,
+        /\b(you|your|steve|jobs)\b/,
+        /\b(where|how|when)\b/
+      ],
+      minimum: 3
+    },
+    {
+      topic: 'buying pixar',
+      compatible: ['pixar', 'buying pixar'],
+      required: /\bpixar\b/,
+      must: /\b(buy|bought|purchase|purchased|acquire|acquired)\b/,
+      clues: [
+        /\b(buy|bought|purchase|purchased|acquire|acquired)\b/,
+        /\b(you|your|steve|jobs)\b/,
+        /\b(why|when|how|lucasfilm)\b/
+      ],
+      minimum: 2
+    },
+    {
+      topic: 'sushi',
+      compatible: ['diet', 'sushi'],
+      required: /\b(food|meal|dish|thing to eat)\b/,
+      must: /\b(favourite|favorite|like best|enjoy most)\b/,
+      clues: [
+        /\b(favourite|favorite|like best|enjoy most)\b/,
+        /\b(food|meal|dish|thing to eat)\b/,
+        /\b(you|your|steve|jobs)\b/
+      ],
+      minimum: 3
+    }
+]
+
+// A tied score produces no scored match; earlier matching rules are separate.
+function matchScoredIntent(text, matchedTopic) {
+  const candidates = intentRules
+    .filter(rule => (matchedTopic === null || rule.compatible.includes(matchedTopic)) && rule.required.test(text) && (!rule.must || rule.must.test(text)))
+    .map(rule => ({ topic: rule.topic, score: rule.clues.filter(clue => clue.test(text)).length, minimum: rule.minimum }))
+    .filter(candidate => candidate.score >= candidate.minimum)
+    .sort((a, b) => b.score - a.score)
+
+  if (candidates.length === 0 || (candidates[1] && candidates[0].score === candidates[1].score)) return null
+  return candidates[0].topic
+}
+
+// The word "idea" alone in a historical question is not a request for a new idea.
+function wantsIdea(message) {
+  const text = message.toLowerCase().trim()
+  // "Give me an idea of when..." asks for information, not a new idea.
+  if (/\b(?:give|show|tell)\s+me\s+an?\s+idea\s+of\s+(?:when|how|why|what|who|where)\b/.test(text)) {
+    return false
+  }
+  return /^ideas?[?.!]*$/.test(text) ||
+    /^(?:an? |any )?ideas? for\b/.test(text) ||
+    /\b(any ideas?|inspire me|brainstorm|suggest(?:ion)?s?|what should i (?:build|make|create|design|start))\b/.test(text) ||
+    /\b(tell|show) me (?:an? |some )?ideas?\b/.test(text) ||
+    /\b(give|need|want|share|offer)\b[^.!?]*\bideas?\b/.test(text)
+}
+
+module.exports = { matchIntent, wantsIdea }

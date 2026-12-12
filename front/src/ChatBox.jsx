@@ -1,24 +1,54 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import MessageList from './MessageList.jsx'
 import ChatForm from './ChatForm.jsx'
 import useInactivityTimer, { INACTIVITY_MESSAGE } from './InactivityTimer.jsx'
-import ChatSession from './ChatSession.jsx'
 
 
 function ChatBox(props) {
     const [draft, setDraft] = useState('')
+    // Wait for a confirmed connection before Steve joins the conversation.
     const [messages, setMessages] = useState([])
     const historyRef = useRef(null)
+    const wasAvailable = useRef(false)
+    const hasGreeted = useRef(false)
 
-    const { sessionId } = ChatSession()
+    const { sessionId } = props
 
-    // After a minute of silence Steve sends a nudge, the backend picks it by his mood
+    // After a minute of silence Steve warns the user or leaves, the backend decides by his mood
     const { resetTimeoutCount } = useInactivityTimer({
         messages,
         draft,
-        disabled: props.withdrawn,
+        ended: props.ended || !props.isOnline,
         onTimeout: () => handleSubmit(null, 'timer')
     })
+
+    // Announce presence changes once, not on every status poll.
+    useEffect(() => {
+        const isAvailable = props.isOnline && !props.ended
+        if (!wasAvailable.current && isAvailable) {
+            const notice = {
+                id: crypto.randomUUID(),
+                author: 'system',
+                text: 'Steve Jobs joined'
+            }
+            const greeting = hasGreeted.current ? [] : [{
+                id: crypto.randomUUID(),
+                author: 'bot',
+                text: "I'm Steve. Ask me about Apple, my life or my work.",
+                sentAt: new Date().toISOString()
+            }]
+            hasGreeted.current = true
+            setMessages(previous => [...previous, notice, ...greeting])
+        } else if (wasAvailable.current && !isAvailable) {
+            const notice = {
+                id: crypto.randomUUID(),
+                author: 'system',
+                text: 'Steve Jobs left'
+            }
+            setMessages(previous => [...previous, notice])
+        }
+        wasAvailable.current = isAvailable
+    }, [props.isOnline, props.ended])
 
     // keep newest messages visible when the conversation updates
     useLayoutEffect(() => {
@@ -26,24 +56,11 @@ function ChatBox(props) {
         history.scrollTop = history.scrollHeight
     }, [messages])
 
-    // Starts a fresh conversation after Steve has left: his mood, topic and ideas
-    // are reset on the server, then the messages and the typed text are cleared.
-    async function handleRestart() {
-        const restarted = await props.onRestart()
-        if (!restarted) return
-
-        setMessages([])
-        setDraft('')
-        resetTimeoutCount()
-    }
-
     async function handleSubmit(event, sender = 'user') {
     if (event) event.preventDefault()
+    if (props.ended || !props.isOnline) return
 
     const isTimer = sender === 'timer'
-
-    // Steve has left the chat, nothing can be sent until his mood is reset
-    if (props.withdrawn) return
     const invalidChars = ['@', '#', '$', '%', '^', '&', '*']
 
     const text = isTimer ? INACTIVITY_MESSAGE : draft.trim()
@@ -83,6 +100,7 @@ function ChatBox(props) {
     })
 
     let replyText
+    let sessionEndsWithReply = false
 
     try {
         // Start the request immediately, but keep grey ticks briefly visible.
@@ -95,6 +113,10 @@ function ChatBox(props) {
             new Promise(resolve => setTimeout(resolve, 200))
         ])
 
+        if (response.status === 409) {
+            props.onSessionEnded(sessionId)
+            throw new Error('Session ended')
+        }
         if (!response.ok) {
             throw new Error('Chat request failed')
         }
@@ -106,8 +128,7 @@ function ChatBox(props) {
         }
 
         // Update the badge immediately using the server's mood.
-        // "withdrawn" is true when Steve has just left the chat.
-        props.onMoodChange(data.mood, data.withdrawn)
+        props.onMoodChange(data.mood, sessionId)
         // Update only the user message belonging to this request.
         if (newMessage) {
             setMessages(previous => previous.map(message =>
@@ -121,8 +142,12 @@ function ChatBox(props) {
         await new Promise(resolve => setTimeout(resolve, 200))
 
         replyText = data.reply
-    } catch {
-        replyText = 'Could not get a reply. Please try again.'
+        // Steve's final reply when he leaves, the input closes after it is shown.
+        sessionEndsWithReply = data.ended === true
+    } catch (error) {
+        replyText = error.message === 'Session ended'
+            ? 'This session has ended.'
+            : 'Could not get a reply. Please try again.'
     }
 
     await replyDelay
@@ -138,6 +163,7 @@ function ChatBox(props) {
     setMessages(previous => previous.map(message =>
         message.id === thinkingMessage.id ? replyMessage : message
     ))
+    if (sessionEndsWithReply) props.onSessionEnded(sessionId)
 }
     
     return (
@@ -145,7 +171,7 @@ function ChatBox(props) {
             <header className="chat-header">
                 <div>
                     <h1>Chat with Steve Jobs</h1>
-                    <p className="chat-subtitle">Explore his life, work and ideas.</p>
+                    <p className="chat-subtitle">A fictional conversation inspired by his life, work and ideas.</p>
                 </div>
             </header>
             <div
@@ -154,27 +180,22 @@ function ChatBox(props) {
                 role="log"
                 aria-label="Conversation"
             >
-                <MessageList message={messages} />
+                <MessageList message={messages} isOnline={props.isOnline} />
             </div>
-            {props.withdrawn ? (
-                <div className="chat-form chat-restart">
-                    <p className="chat-restart-text" role="status">
-                        Steve has left the conversation.
-                    </p>
-                    <button
-                        type="button"
-                        onClick={handleRestart}
-                        disabled={props.isRestarting}
-                    >
-                        {props.isRestarting ? 'Restarting...' : 'Restart conversation'}
+            <ChatForm
+            draft={draft}
+            setDraft={setDraft}
+            handleSubmit={handleSubmit}
+            disabled={props.ended || !props.isOnline}
+            />
+            {props.ended && (
+                <div className="session-ended" role="status">
+                    <p>Steve Jobs has left. Start a new session to continue.</p>
+                    {!props.isOnline && <p>Waiting for the server to reconnect.</p>}
+                    <button type="button" onClick={props.onStartNewSession} disabled={!props.isOnline}>
+                        Start a new session
                     </button>
                 </div>
-            ) : (
-                <ChatForm
-                draft={draft}
-                setDraft={setDraft}
-                handleSubmit={handleSubmit}
-                />
             )}
         </main>
     )
