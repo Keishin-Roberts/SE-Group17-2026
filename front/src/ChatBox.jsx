@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import MessageList from './MessageList.jsx'
 import ChatForm from './ChatForm.jsx'
-import InactivityTimer from './InactivityTimer.jsx'
+import useInactivityTimer, { INACTIVITY_MESSAGE } from './InactivityTimer.jsx'
 import ChatSession from './ChatSession.jsx'
 
 
@@ -12,10 +12,11 @@ function ChatBox(props) {
 
     const { sessionId } = ChatSession()
 
-    const { resetTimeoutCount, incrementTimeoutCount } = InactivityTimer({
+    // After a minute of silence Steve sends a nudge, the backend picks it by his mood
+    const { resetTimeoutCount } = useInactivityTimer({
         messages,
         draft,
-        onTimeout: (symbol) => handleSubmit(null, 'timer', symbol)
+        onTimeout: () => handleSubmit(null, 'timer')
     })
 
     // keep newest messages visible when the conversation updates
@@ -24,17 +25,20 @@ function ChatBox(props) {
         history.scrollTop = history.scrollHeight
     }, [messages])
 
-    async function handleSubmit(event, sender = 'user', timerPayload = '@') {
+    async function handleSubmit(event, sender = 'user') {
     if (event) event.preventDefault()
 
     const isTimer = sender === 'timer'
     const invalidChars = ['@', '#', '$', '%', '^', '&', '*']
 
-    const text = isTimer ? timerPayload : draft.trim()
+    const text = isTimer ? INACTIVITY_MESSAGE : draft.trim()
     if (text === '') return
 
     if (!isTimer && invalidChars.some(char => text.includes(char))) 
         return alert('Your message contains invalid characters. Please remove them and try again.')
+
+    // A real message means the user is back, so Steve may nudge them again later
+    if (!isTimer) resetTimeoutCount()
 
     // Store the send time once, when this message is created.
     const newMessage = isTimer ? null : {
@@ -84,13 +88,6 @@ function ChatBox(props) {
 
         if (typeof data.reply !== 'string') {
             throw new Error('Invalid chat response')
-        }
-
-        // Update timeout tracking only after the request succeeds.
-        if (isTimer) {
-            incrementTimeoutCount()
-        } else {
-            resetTimeoutCount()
         }
 
         // Update the badge immediately using the server's mood.

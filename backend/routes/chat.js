@@ -1,5 +1,5 @@
 const express = require('express')
-const { changeMood, getLastTopic, setLastTopic, drawIdea } = require('../mood')
+const { getMood, changeMood, getLastTopic, setLastTopic, drawIdea } = require('../mood')
 const { findClosestKeyword } = require('../spelling')
 
 const router = express.Router()
@@ -14,6 +14,10 @@ for (const topic in conversation) {
     topicOfKeyword[keyword] = topic
   }
 }
+
+// Inactivity: { "keyword": "@", "mood": number, "levels": [{ "name", "minMood", "replies" }] }
+// Levels are ordered from the highest minMood to the lowest
+const inactivity = require('../data/inactivity.json')
 
 // Ideas: { "idea topic": { "keywords": [...], "replies": [ideas], "mood": number } }
 const ideas = require('../data/ideas.json')
@@ -79,10 +83,6 @@ function pickRandom(list) {
  * A plural "s" is allowed too, so "iphones" matches "iphone".
  */
 function containsKeyword(message, keyword) {
-  // special case for making steve wait, response not possible for the user to send
-  if (keyword === '@' || keyword === '#') {
-    return message === keyword
-  }
   // \b means the start or end of a word
   const pattern = new RegExp('\\b' + keyword + 's?\\b')
   return pattern.test(message)
@@ -113,6 +113,16 @@ function pickIdea(message, sessionId) {
 }
 
 /**
+ * Picks an inactivity reply that matches Jobs' current mood,
+ * e.g. a gentle nudge when he is happy and a walk-out when he is furious.
+ */
+function pickInactivityReply(sessionId) {
+  const mood = getMood(sessionId)
+  const level = inactivity.levels.find(level => mood >= level.minMood) || inactivity.levels[inactivity.levels.length - 1]
+  return pickRandom(level.replies)
+}
+
+/**
  * Picks a random complaint and says which word was misspelled.
  * Example: 'It\'s "iphone", not "iphnoe". Learn to spell.'
  */
@@ -129,6 +139,14 @@ router.post('/', (req, res) => {
   // Lower case so "iPhone" and "iphone" both match
   const userMessage = (req.body.message || '').toLowerCase()
   const sessionId = req.body.sessionId || 'default'
+
+  // The front end sends '@' when the user has gone quiet, the user can never type it.
+  // The reply depends on the current mood and does not change the last topic.
+  if (userMessage === inactivity.keyword) {
+    const mood = changeMood(inactivity.mood, sessionId)
+    const reply = pickInactivityReply(sessionId)
+    return res.json({ reply: reply + ' (Mood: ' + mood + '/100)', mood: mood })
+  }
 
   // 1. Look for a keyword written correctly. If several match, the longest one wins
   //    because it is the most specific: "apple lisa" beats "apple", "your father" beats "father"

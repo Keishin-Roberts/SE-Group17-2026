@@ -1,0 +1,46 @@
+{
+  "keyword": "@",
+  "mood": -10,
+  "levels": [
+    {
+      "name": "delighted",
+      "minMood": 80,
+      "replies": [
+        "Still there? Don't lose the momentum now, we're onto something.",
+        "Come on, this is the fun part. What's next?"
+      ]
+    },
+    {
+      "name": "happy",
+      "minMood": 60,
+      "replies": [
+        "You've gone quiet. Good ideas don't wait around, you know.",
+        "Hello? Let's keep this moving."
+      ]
+    },
+    {
+      "name": "calm",
+      "minMood": 50,
+      "replies": [
+        "Focus. Why are we sitting here in silence?",
+        "I don't have time for this. Let's get back to work."
+      ]
+    },
+    {
+      "name": "annoyed",
+      "minMood": 26,
+      "replies": [
+        "I'm not going to sit here waiting forever. Say something worth hearing.",
+        "Every second you waste is a second I'm not building something great."
+      ]
+    },
+    {
+      "name": "furious",
+      "minMood": 0,
+      "replies": [
+        "Look, I have a thousand things to do today and sitting around waiting for you isn't one of them. Come back when you actually know what you want.",
+        "Time is the only resource we can't get back, and you're wasting mine. We're done here."
+      ]
+    }
+  ]
+}
