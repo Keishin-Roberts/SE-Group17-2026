@@ -96,11 +96,11 @@ async function testEveryKeyword() {
   console.log('\n--- Every keyword in conversation.json ---')
 
   for (const topic in conversation) {
+    // Timer events follow their own warning/withdrawal protocol and are tested separately.
+    if (topic === 'no-response' || topic === 'double-no-response') continue
     for (const keyword of conversation[topic].keywords) {
       await resetMood()
-      const message = keyword === '@' || keyword === '#'
-        ? keyword
-        : 'tell me about ' + keyword.toUpperCase()
+      const message = 'tell me about ' + keyword.toUpperCase()
       const result = await chat(message)
       const expectedMood = Math.max(0, Math.min(100, 50 + conversation[topic].mood))
 

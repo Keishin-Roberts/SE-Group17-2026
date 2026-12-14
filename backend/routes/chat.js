@@ -3,7 +3,7 @@ const {
   getMood, isSessionEnded, endSession, changeMood, getLastTopic, setLastTopic,
   getLastMessage, setLastMessage, drawIdea, hasInactivityWarning, setInactivityWarning
 } = require('../mood')
-const { getReplyTone, shouldWithdraw } = require('../chat-policy')
+const { getReplyTone } = require('../chat-policy')
 const { findClosestKeyword } = require('../spelling')
 const { matchIntent, wantsIdea } = require('../intent-matcher')
 
@@ -20,8 +20,7 @@ for (const topic in conversation) {
   }
 }
 
-// Inactivity: { "keyword": "@", "mood": number, "leaveAtMood": number,
-//   "levels": [{ "name", "minMood", "stayReplies", "leaveReplies" }] }
+// Inactivity messages are chosen using the current session mood.
 // Levels are ordered from the highest minMood to the lowest
 const inactivity = require('../data/inactivity.json')
 
@@ -156,31 +155,25 @@ function getInactivityLevel(mood) {
 }
 
 /**
- * Answers a user who has gone quiet. Before replying, Jobs decides whether to leave:
- * the first nudge is always a warning. After that the lower his mood the more likely
- * he leaves (see chat-policy.js), and he always leaves once the nudge takes his mood
- * to leaveAtMood or below. The reply matches his mood and his decision.
- * Only silence can make him leave: ordinary messages are answered at any mood.
+ * Show a warning without changing mood, or end a warned session on withdrawal.
+ * The frontend schedules the warning and withdrawal after the chosen idle times.
  */
-function handleInactivity(res, sessionId) {
-  // The decision and the tone use the mood before this nudge changes it
-  const moodBefore = getMood(sessionId)
-  const level = getInactivityLevel(moodBefore)
-  const isFirstWarning = !hasInactivityWarning(sessionId)
+function handleInactivity(res, sessionId, isLeaving) {
+  const currentMood = getMood(sessionId)
+  const level = getInactivityLevel(currentMood)
 
-  const mood = changeMood(inactivity.mood, sessionId)
-
-  const leaves = !isFirstWarning &&
-    (shouldWithdraw(moodBefore, true) || mood <= inactivity.leaveAtMood)
-
-  if (leaves) {
-    // The session ends with this final reply, later messages get a 409
-    endSession(sessionId)
-    return res.json({ reply: pickRandom(level.leaveReplies), mood: mood, ended: true })
+  if (!isLeaving) {
+    setInactivityWarning(true, sessionId)
+    return res.json({ reply: pickRandom(level.stayReplies), mood: currentMood })
   }
 
-  setInactivityWarning(true, sessionId)
-  res.json({ reply: pickRandom(level.stayReplies), mood: mood })
+  if (!hasInactivityWarning(sessionId)) {
+    return res.status(400).json({ error: 'Inactivity warning required' })
+  }
+
+  const mood = changeMood(-currentMood, sessionId)
+  endSession(sessionId)
+  return res.json({ reply: pickRandom(level.leaveReplies), mood: mood, ended: true })
 }
 
 /**
@@ -207,10 +200,9 @@ router.post('/', (req, res) => {
     return res.status(409).json({ error: 'Session ended', ended: true })
   }
 
-  // The front end sends '@' when the user has gone quiet, the user can never type it.
-  // Jobs either leaves or warns, and the last topic does not change.
-  if (userMessage === inactivity.keyword) {
-    return handleInactivity(res, sessionId)
+  // The user cannot type these symbols; timer events do not change the last topic.
+  if (userMessage === inactivity.warningKeyword || userMessage === inactivity.leaveKeyword) {
+    return handleInactivity(res, sessionId, userMessage === inactivity.leaveKeyword)
   }
 
   // A real message, so the next silence starts with a warning again

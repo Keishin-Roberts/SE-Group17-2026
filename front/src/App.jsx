@@ -27,6 +27,7 @@ function App() {
     const moodVersion = useRef(0)
     const { sessionId, startNewSession } = ChatSession()
     const currentSession = useRef(sessionId)
+    const pendingWithdrawal = useRef(null)
 
     // Load every face once, so the picture does not flash when the mood changes.
     useEffect(() => {
@@ -53,11 +54,18 @@ function App() {
         if (sourceSession === currentSession.current) setSessionEnded(true)
     }
 
+    function handleWithdrawalPending(sourceSession, pending) {
+        if (sourceSession === currentSession.current) {
+            pendingWithdrawal.current = pending ? sourceSession : null
+        }
+    }
+
     function handleStartNewSession() {
         if (!isOnline || !sessionEnded) return
 
         const newId = startNewSession()
         currentSession.current = newId
+        pendingWithdrawal.current = null
         moodVersion.current += 1
         setMood(50)
         setSessionEnded(false)
@@ -139,7 +147,8 @@ function App() {
                 }
 
                 if (active && sessionId === currentSession.current) {
-                    if (data.ended) setSessionEnded(true)
+                    // Let the pending final reply appear before the left notice.
+                    if (data.ended && pendingWithdrawal.current !== sessionId) setSessionEnded(true)
                     if (versionAtStart === moodVersion.current) {
                         setMood(data.mood)
                         setIsOnline(true)
@@ -184,7 +193,9 @@ function App() {
                 sessionId={sessionId}
                 ended={sessionEnded}
                 isOnline={isOnline}
+                mood={mood}
                 onSessionEnded={handleSessionEnded}
+                onWithdrawalPending={handleWithdrawalPending}
                 onStartNewSession={handleStartNewSession}
                 onMoodChange={handleMoodChange}
             />

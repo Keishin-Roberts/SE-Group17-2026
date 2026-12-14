@@ -18,16 +18,16 @@ Open the local address shown in the terminal (usually http://localhost:5173/). P
 
 These rules define the behaviour for the greeting, mood-based replies and withdrawal work in [issue #7](https://github.com/Keishin-Roberts/SE-Group17-2026/issues/7).
 
-| Mood before the event | Reply tone | Withdrawal chance after the warning |
+| Current mood | Reply tone | Total inactivity before withdrawal |
 | --- | --- | --- |
-| 0–49 | Negative | 60% |
-| 50–59 | Neutral | 30% |
-| 60–100 | Positive | 10% |
+| 0–49 | Negative | 30 seconds |
+| 50–59 | Neutral | 60 seconds |
+| 60–100 | Positive | 90 seconds |
 
 - **Reply order.** Select the tone using the session mood before processing the current message. Apply the message's mood change afterwards and return the updated mood with the reply.
-- **Missed replies.** The first timeout in a streak always shows a warning and lowers mood by 10, bounded at 0. On each later timeout, use the mood at the start of that timeout to decide whether Steve leaves. If he stays, show an inactivity reply, apply the same mood penalty and restart the timer. If he leaves, show a final reply using that tone, set the mood to 0 and stop the timer. A successfully accepted user message resets the warning streak.
-- **Typing and unfinished drafts.** Start a 60-second countdown after the greeting or a reply appears. Editing the draft, including pasting or deleting text, restarts the full countdown. An unfinished draft stays in the input and can time out after 60 seconds without edits. A message accepted before the deadline takes precedence over the pending timeout. Suspend the countdown while Steve's reply is pending.
-- **Inactive tabs.** Time spent in a hidden tab counts. Use elapsed time to check the deadline when the tab becomes active again if the browser delayed the timer. Handle the overdue timeout once and start the next countdown from the resulting warning or reply.
+- **Inactivity.** Show one warning ten seconds before the selected withdrawal time. If the user remains inactive for those ten seconds, show a final reply, set mood to 0 and end the session. Inactivity does not otherwise reduce mood, and withdrawal is no longer random.
+- **Typing and unfinished drafts.** Start the mood-based countdown after the greeting or a reply appears. Editing the draft, including pasting or deleting text, starts a fresh countdown and cancels the current warning stage. An unfinished draft can still time out if it is not edited. Suspend the countdown while Steve's reply is pending.
+- **Inactive tabs.** Time spent in a hidden tab counts. Check elapsed time when the tab becomes active if the browser delayed the timer, and handle an overdue event once.
 - **Refresh.** A page reload starts a new session with a fresh ID and mood 50. Clear the old transcript, draft and timer state. Show one greeting when the new session starts, then start its countdown.
 
 Run the mood and withdrawal policy checks from the repository root with `node --test backend/chat-policy.test.js`.

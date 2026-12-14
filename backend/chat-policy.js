@@ -1,7 +1,7 @@
 const moodGroups = [
-  { minimum: 60, tone: 'positive', withdrawalChance: 0.1 },
-  { minimum: 50, tone: 'neutral', withdrawalChance: 0.3 },
-  { minimum: 0, tone: 'negative', withdrawalChance: 0.6 }
+  { minimum: 60, tone: 'positive' },
+  { minimum: 50, tone: 'neutral' },
+  { minimum: 0, tone: 'negative' }
 ]
 
 // Use the session mood before applying the current event's mood change.
@@ -13,8 +13,4 @@ function getReplyTone(mood) {
   return getMoodGroup(mood).tone
 }
 
-function shouldWithdraw(mood, hasWarned, random = Math.random) {
-  return hasWarned && random() < getMoodGroup(mood).withdrawalChance
-}
-
-module.exports = { getReplyTone, shouldWithdraw }
+module.exports = { getReplyTone }

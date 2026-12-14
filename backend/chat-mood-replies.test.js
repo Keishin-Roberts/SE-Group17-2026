@@ -6,6 +6,7 @@ const chatRoute = require('./routes/chat')
 const { changeMood, endSession } = require('./mood')
 const conversation = require('./data/conversation.json')
 const ideas = require('./data/ideas.json')
+const inactivity = require('./data/inactivity.json')
 const { matchIntent } = require('./intent-matcher')
 const { getReplyTone } = require('./chat-policy')
 
@@ -467,9 +468,39 @@ test('chat selects mood replies and preserves existing fallbacks and handling', 
       }
     }
 
-    // A topic not yet rewritten still uses its original replies.
+    // The warning uses the current mood and does not change it.
     const fallback = await send('@', sessionAtMood(50))
-    assert.ok(conversation['no-response'].replies.includes(fallback.reply))
+    assert.ok(inactivity.levels.find(level => level.name === 'calm').stayReplies.includes(fallback.reply))
+    assert.equal(fallback.mood, 50)
+
+    // Each idle cycle gives one warning, then the leave event ends the session.
+    for (const mood of [25, 50, 75]) {
+      const idleSession = sessionAtMood(mood)
+      const warning = await send('@', idleSession)
+      assert.equal(warning.mood, mood)
+      assert.notEqual(warning.ended, true)
+      assert.match(warning.reply, /ten seconds/i)
+      const leaving = await send('#', idleSession)
+      assert.equal(leaving.mood, 0)
+      assert.equal(leaving.ended, true)
+      const rejected = await fetch(baseUrl, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: 'apple', sessionId: idleSession })
+      })
+      assert.equal(rejected.status, 409)
+    }
+
+    // A real message clears the server warning before another idle cycle.
+    const resumedSession = sessionAtMood(50)
+    await send('@', resumedSession)
+    await send('apple', resumedSession)
+    const prematureLeave = await fetch(baseUrl, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: '#', sessionId: resumedSession })
+    })
+    assert.equal(prematureLeave.status, 400)
+    const nextWarning = await send('@', resumedSession)
+    assert.notEqual(nextWarning.ended, true)
 
     // Unrecognised input gives guidance and the conversation can continue.
     const unknownSession = sessionAtMood(50)

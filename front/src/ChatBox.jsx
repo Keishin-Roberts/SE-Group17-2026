@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import MessageList from './MessageList.jsx'
 import ChatForm from './ChatForm.jsx'
-import useInactivityTimer, { INACTIVITY_MESSAGE } from './InactivityTimer.jsx'
+import useInactivityTimer, { WARNING_MESSAGE, WITHDRAWAL_MESSAGE } from './InactivityTimer.jsx'
 
 
 function ChatBox(props) {
@@ -11,16 +11,24 @@ function ChatBox(props) {
     const historyRef = useRef(null)
     const wasAvailable = useRef(false)
     const hasGreeted = useRef(false)
+    const activityVersion = useRef(0)
 
     const { sessionId } = props
 
-    // After a minute of silence Steve warns the user or leaves, the backend decides by his mood
+    // Mood determines the waiting time; typing starts a new inactivity cycle.
     const { resetTimeoutCount } = useInactivityTimer({
         messages,
         draft,
+        mood: props.mood,
         ended: props.ended || !props.isOnline,
-        onTimeout: () => handleSubmit(null, 'timer')
+        onTimeout: (message) => handleSubmit(null, 'timer', message)
     })
+
+    function handleDraftChange(value) {
+        activityVersion.current += 1
+        resetTimeoutCount()
+        setDraft(value)
+    }
 
     // Announce presence changes once, not on every status poll.
     useEffect(() => {
@@ -56,21 +64,27 @@ function ChatBox(props) {
         history.scrollTop = history.scrollHeight
     }, [messages])
 
-    async function handleSubmit(event, sender = 'user') {
+    async function handleSubmit(event, sender = 'user', timerMessage = '') {
     if (event) event.preventDefault()
     if (props.ended || !props.isOnline) return
 
     const isTimer = sender === 'timer'
     const invalidChars = ['@', '#', '$', '%', '^', '&', '*']
 
-    const text = isTimer ? INACTIVITY_MESSAGE : draft.trim()
+    const text = isTimer ? timerMessage : draft.trim()
     if (text === '') return
 
     if (!isTimer && invalidChars.some(char => text.includes(char))) 
         return alert('Your message contains invalid characters. Please remove them and try again.')
 
     // A real message means the user is back, so Steve may nudge them again later
-    if (!isTimer) resetTimeoutCount()
+    if (!isTimer) {
+        activityVersion.current += 1
+        resetTimeoutCount()
+    }
+    const activityAtStart = activityVersion.current
+    const isWithdrawal = isTimer && text === WITHDRAWAL_MESSAGE
+    if (isWithdrawal) props.onWithdrawalPending(sessionId, true)
 
     // Store the send time once, when this message is created.
     const newMessage = isTimer ? null : {
@@ -95,7 +109,7 @@ function ChatBox(props) {
     if (!isTimer) setDraft('')
 
     // Keep the existing minimum two-second wait for Steve's reply.
-    const replyDelay = new Promise(resolve => {
+    const replyDelay = isTimer ? Promise.resolve() : new Promise(resolve => {
         setTimeout(resolve, 2000)
     })
 
@@ -127,6 +141,12 @@ function ChatBox(props) {
             throw new Error('Invalid chat response')
         }
 
+        // Ignore a warning that arrived after the user resumed typing or sent a message.
+        if (isTimer && text === WARNING_MESSAGE && activityAtStart !== activityVersion.current) {
+            setMessages(previous => previous.filter(message => message.id !== thinkingMessage.id))
+            return
+        }
+
         // Update the badge immediately using the server's mood.
         props.onMoodChange(data.mood, sessionId)
         // Update only the user message belonging to this request.
@@ -138,13 +158,20 @@ function ChatBox(props) {
             ))
         }
 
-        // Show blue ticks before displaying the reply, even on slow requests.
-        await new Promise(resolve => setTimeout(resolve, 200))
+        // Give user messages time to show blue ticks; timer replies need no tick delay.
+        if (newMessage) await new Promise(resolve => setTimeout(resolve, 200))
 
         replyText = data.reply
         // Steve's final reply when he leaves, the input closes after it is shown.
         sessionEndsWithReply = data.ended === true
     } catch (error) {
+        if (isTimer) {
+            resetTimeoutCount()
+            if (text === WARNING_MESSAGE && activityAtStart !== activityVersion.current) {
+                setMessages(previous => previous.filter(message => message.id !== thinkingMessage.id))
+                return
+            }
+        }
         replyText = error.message === 'Session ended'
             ? 'This session has ended.'
             : 'Could not get a reply. Please try again.'
@@ -164,6 +191,7 @@ function ChatBox(props) {
         message.id === thinkingMessage.id ? replyMessage : message
     ))
     if (sessionEndsWithReply) props.onSessionEnded(sessionId)
+    if (isWithdrawal) props.onWithdrawalPending(sessionId, false)
 }
     
     return (
@@ -184,7 +212,7 @@ function ChatBox(props) {
             </div>
             <ChatForm
             draft={draft}
-            setDraft={setDraft}
+            setDraft={handleDraftChange}
             handleSubmit={handleSubmit}
             disabled={props.ended || !props.isOnline}
             />

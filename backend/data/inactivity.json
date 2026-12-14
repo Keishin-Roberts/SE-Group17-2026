@@ -1,14 +1,13 @@
 {
-  "keyword": "@",
-  "mood": -10,
-  "leaveAtMood": 10,
+  "warningKeyword": "@",
+  "leaveKeyword": "#",
   "levels": [
     {
       "name": "delighted",
       "minMood": 80,
       "stayReplies": [
-        "Still there? Don't lose the momentum now, we're onto something.",
-        "Come on, this is the fun part. What's next?"
+        "Still there? We've got something good here. I'll leave in ten seconds if you're away.",
+        "I don't want to interrupt your thinking, but I'll have to leave in ten seconds."
       ],
       "leaveReplies": [
         "I've got a design review I can't miss. This was good, let's pick it up another time.",
@@ -19,8 +18,8 @@
       "name": "happy",
       "minMood": 60,
       "stayReplies": [
-        "You've gone quiet. Good ideas don't wait around, you know.",
-        "Hello? Let's keep this moving."
+        "You've gone quiet. I'll leave in ten seconds if you need more time.",
+        "Still with me? I'll give you ten seconds before I go."
       ],
       "leaveReplies": [
         "Looks like you're busy. I've got a team waiting on me anyway. Another time.",
@@ -31,8 +30,8 @@
       "name": "calm",
       "minMood": 50,
       "stayReplies": [
-        "Focus. Why are we sitting here in silence?",
-        "I don't have time for this. Let's get back to work."
+        "We've gone quiet. I'll leave in ten seconds unless you're ready to continue.",
+        "Are you still there? I'll wait another ten seconds, then I'll go."
       ],
       "leaveReplies": [
         "If you've got nothing to say, I've got better places to be. Goodbye.",
@@ -43,8 +42,8 @@
       "name": "annoyed",
       "minMood": 26,
       "stayReplies": [
-        "I'm not going to sit here waiting forever. Say something worth hearing.",
-        "Every second you waste is a second I'm not building something great."
+        "I'm not going to wait forever. You have ten seconds before I leave.",
+        "Let's keep this moving. I'll leave in ten seconds if you're still away."
       ],
       "leaveReplies": [
         "That's it. I've waited long enough. I'm leaving.",
@@ -55,8 +54,8 @@
       "name": "furious",
       "minMood": 0,
       "stayReplies": [
-        "Look, I have a thousand things to do today and sitting around waiting for you isn't one of them. Come back when you actually know what you want.",
-        "Time is the only resource we can't get back, and you're wasting mine. Last chance."
+        "I've waited long enough. Ten more seconds, then I'm leaving.",
+        "Time matters. I'll give you ten seconds, and then I'm gone."
       ],
       "leaveReplies": [
         "Unbelievable. I'm out of here. Don't waste anyone else's time like this.",
