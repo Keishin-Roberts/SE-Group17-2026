@@ -5,6 +5,11 @@
       "hi",
       "hey",
       "howdy",
+      "yo",
+      "wassup",
+      "what's up",
+      "whats up",
+      "sup",
       "good morning",
       "good evening",
       "good afternoon"
@@ -156,7 +161,11 @@
       "loser",
       "dumb",
       "jerk",
-      "you suck"
+      "you suck",
+      "fuck you",
+      "fuck off",
+      "screw you",
+      "shut up"
     ],
     "replies": [
       "Wow. Real original. We're done talking about that.",
@@ -164,9 +173,12 @@
       "You don't have to like me. But you use what I built every day."
     ],
     "moodReplies": {
-      "positive": ["You don't have to agree with me. Tell me what you think I got wrong.", "That's direct. Let's hear the criticism behind it."],
-      "neutral": ["If you disagree, explain what you think could have been better.", "You can criticise the work. Give me something specific to consider."],
-      "negative": ["That doesn't help us get anywhere. Make a specific criticism.", "If you have a point, make it clearly. Otherwise, let's move on."]
+      "positive": ["Excuse me? If you have a problem, say it without the insults.", "Seriously? You think talking to me like that is clever?",
+      "Watch your mouth. What exactly is your problem?"],
+      "neutral": ["What the hell is your problem? Try making a point instead.", "Don't talk to me like that. If you have criticism, spit it out.",
+      "Oh, that's how you want to talk? Get to the point."],
+      "negative": ["Are you kidding me? I'm not here to put up with your crap.", "Enough. If that's all you've got, this conversation is a waste of time.",
+      "Keep insulting me and see how far this conversation goes."]
     },
     "mood": -15
   },
