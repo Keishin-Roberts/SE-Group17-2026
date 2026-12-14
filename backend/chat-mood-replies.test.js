@@ -9,6 +9,30 @@ const ideas = require('./data/ideas.json')
 const inactivity = require('./data/inactivity.json')
 const { matchIntent } = require('./intent-matcher')
 const { getReplyTone } = require('./chat-policy')
+const { shortReply } = require('./chat-replies')
+const shortReplies = require('./data/short-replies.json')
+const followUps = require('./data/follow-ups.json')
+
+test('short answers have a tone at each mood and cannot take over longer questions', () => {
+  for (const mood of [0, 49, 50, 59, 60, 100]) {
+    const tone = getReplyTone(mood)
+    for (const group of Object.values(shortReplies)) {
+      for (const phrase of group.phrases) {
+        const result = shortReply(phrase, mood, {})
+        assert.ok(group[tone].includes(result?.reply), phrase)
+      }
+    }
+    for (const [topic, followUp] of Object.entries(followUps)) {
+      assert.ok(conversation[topic], topic)
+      const offer = shortReply("That's interesting!", mood, { topic })
+      const answer = shortReply('Yes, please.', mood, offer)
+      assert.ok(conversation[followUp.next].moodReplies[tone].includes(answer.reply), topic)
+    }
+  }
+  for (const text of ['Why did you leave Apple?', 'Yes, tell me about Pixar', 'No, I meant the iPhone']) {
+    assert.equal(shortReply(text, 50, { offeredTopic: 'macintosh' }), null)
+  }
+})
 
 test('scored intent needs enough clues and does not override unrelated topics', () => {
   assert.equal(matchIntent('people remember your work', null), 'recognition')
@@ -137,6 +161,34 @@ test('chat selects mood replies and preserves existing fallbacks and handling', 
   }
 
   try {
+    // The two sessions can have different offers, even with an inactivity warning in between.
+    const first = sessionAtMood(49)
+    const second = sessionAtMood(60)
+    const suggestion = await send('I don’t know.', first)
+    assert.match(suggestion.reply, /Macintosh/)
+    await send('Tell me about Pixar', second)
+    assert.match((await send("That’s interesting!", second)).reply, /Toy Story/)
+    await send('@', first)
+    const accepted = await send('YES, Steve!', first)
+    assert.ok(conversation.macintosh.moodReplies.negative.includes(accepted.reply))
+    assert.equal(accepted.mood, 49)
+    assert.match((await send('Why?', first)).reply, /trash/i)
+    assert.match((await send('Go on', second)).reply, /Toy Story/i)
+
+    const declined = sessionAtMood(50)
+    await send('idk', declined)
+    const refusal = await send('No.', declined)
+    assert.ok(shortReplies.no.neutral.includes(refusal.reply))
+    assert.equal(refusal.mood, 50)
+    const again = await send('no', declined)
+    assert.equal(again.mood, 50)
+    assert.notEqual(again.reply, refusal.reply)
+    assert.doesNotMatch((await send('yes', declined)).reply, /Macintosh/i)
+    await send('idk', declined)
+    const switched = await send('No, tell me about the iPhone', declined)
+    assert.ok(conversation.iphone.moodReplies.neutral.includes(switched.reply))
+    assert.match((await send('Really?', declined)).reply, /keyboard/i)
+
     // Follow a plausible conversation using one session and its changing mood.
     const conversationSession = sessionAtMood(50)
     let conversationMood = 50

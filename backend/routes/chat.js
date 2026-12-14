@@ -1,9 +1,10 @@
 const express = require('express')
 const {
-  getMood, isSessionEnded, endSession, changeMood, getLastTopic, setLastTopic,
-  getLastMessage, setLastMessage, drawIdea, hasInactivityWarning, setInactivityWarning
+  getMood, isSessionEnded, endSession, changeMood, getLastTurn, setLastTurn,
+  drawIdea, hasInactivityWarning, setInactivityWarning
 } = require('../mood')
 const { getReplyTone } = require('../chat-policy')
+const { pickRandom, pickTopicReply, shortReply } = require('../chat-replies')
 const { findClosestKeyword } = require('../spelling')
 const { matchIntent, wantsIdea } = require('../intent-matcher')
 
@@ -88,24 +89,6 @@ const ideaPrompts = {
   positive: ['Here is an idea worth exploring:', 'This could be interesting:'],
   neutral: ['Here is an idea:', 'Consider this idea:'],
   negative: ['Focus on this idea:', 'Start with this idea:']
-}
-
-/**
- * Returns a random item from a list.
- */
-function pickRandom(list) {
-  const randomIndex = Math.floor(Math.random() * list.length)
-  return list[randomIndex]
-}
-
-// Use the mood before this message changes it; keep older topics as fallbacks.
-function pickTopicReply(topic, mood) {
-  const tone = getReplyTone(mood)
-  const moodReplies = topic.moodReplies?.[tone]
-  const replies = Array.isArray(moodReplies) && moodReplies.length > 0
-    ? moodReplies
-    : topic.replies
-  return pickRandom(replies)
 }
 
 /**
@@ -208,6 +191,15 @@ router.post('/', (req, res) => {
   // A real message, so the next silence starts with a warning again
   setInactivityWarning(false, sessionId)
 
+  // Short answers use the current tone without a typo, repeat or unknown-topic penalty.
+  const previous = getLastTurn(sessionId)
+  const currentMood = getMood(sessionId)
+  const turn = shortReply(userMessage, currentMood, previous)
+  if (turn) {
+    setLastTurn(turn, sessionId)
+    return res.json({ reply: turn.reply, mood: currentMood })
+  }
+
   // 1. Look for a keyword written correctly. If several match, the longest one wins
   //    because it is the most specific: "apple lisa" beats "apple", "your father" beats "father"
   let topic = null
@@ -254,7 +246,7 @@ router.post('/', (req, res) => {
     // Nothing matched at all
     reply = pickTopicReply(defaultResponse, getMood(sessionId))
     moodChange = defaultResponse.mood
-  } else if (topic === getLastTopic(sessionId) && repeatText === getLastMessage(sessionId)) {
+  } else if (topic === previous.topic && repeatText === previous.message) {
     // Only an identical consecutive question gets the repeat penalty.
     reply = pickRandom(repeatPrompts[getReplyTone(getMood(sessionId))])
     moodChange = -REPEAT_PENALTY
@@ -268,8 +260,7 @@ router.post('/', (req, res) => {
     moodChange = conversation[topic].mood
   }
 
-  setLastTopic(topic, sessionId)
-  setLastMessage(topic === null ? null : repeatText, sessionId)
+  setLastTurn({ topic, message: repeatText, reply }, sessionId)
 
   // Every answer makes Jobs a bit happier or angrier
   const mood = changeMood(moodChange, sessionId)

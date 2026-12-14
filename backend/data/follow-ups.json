@@ -1,0 +1,82 @@
+{
+  "macintosh": {
+    "detail": "On the Macintosh you could point at a file and drag it to the trash. You already knew what a trash can was. Why make you learn a command?",
+    "question": "Want to hear how a calligraphy class influenced the Mac?",
+    "next": "calligraphy"
+  },
+  "calligraphy": {
+    "detail": "Look at the space between an A and a V. Equal spacing can look uneven. Those tiny decisions change how a whole page reads on a Mac.",
+    "question": "Want to hear about the Macintosh itself?",
+    "next": "macintosh"
+  },
+  "apple": {
+    "detail": "At Apple we could design the machine and the software together. If a task felt awkward, we could change either one.",
+    "question": "Want to hear how Apple started?",
+    "next": "founding apple"
+  },
+  "founding apple": {
+    "detail": "Woz had designed a computer. Selling assembled boards meant people could get started without soldering every component themselves.",
+    "question": "Want to hear about our first big order at the Byte Shop?",
+    "next": "byte shop"
+  },
+  "wozniak": {
+    "detail": "Woz could take a circuit and find a way to do the same job with fewer chips. That kind of simplicity made the Apple computers easier to build.",
+    "question": "Want to hear how Woz and I met?",
+    "next": "meeting wozniak"
+  },
+  "iphone": {
+    "detail": "A physical keyboard takes up space even when you're watching a film. On the iPhone the keyboard could disappear, leaving the whole screen for the film.",
+    "question": "Want to know how multi-touch works?",
+    "next": "multitouch"
+  },
+  "iphone launch": {
+    "detail": "The iPhone announcement and the day you could buy one were two different events. We showed it in January 2007 and it went on sale in the US that June.",
+    "question": "Want to hear what made the iPhone different?",
+    "next": "iphone"
+  },
+  "multitouch": {
+    "detail": "Think about enlarging a photo. With multi-touch you can spread two fingers over the part you want to see. You don't have to hunt for a zoom control.",
+    "question": "Want to see how that fits into my view of design?",
+    "next": "design"
+  },
+  "design": {
+    "detail": "Imagine a beautiful door with a handle that makes you pull when you need to push. If everyone gets it wrong, the design is the problem.",
+    "question": "Want an example from the iPhone?",
+    "next": "iphone"
+  },
+  "focus": {
+    "detail": "Every extra feature takes time to build, explain and maintain. Focus gives the team time to make the one thing people came for work beautifully.",
+    "question": "Want to hear how I think about product tradeoffs?",
+    "next": "product tradeoffs"
+  },
+  "pixar": {
+    "detail": "At Pixar the technology could make a toy move. The story had to make you care whether Woody got home. You needed both.",
+    "question": "Want to hear about Toy Story?",
+    "next": "toy story"
+  },
+  "toy story": {
+    "detail": "In Toy Story, Woody is afraid of being replaced. That's a feeling a child can understand before anyone explains a single thing about computer animation.",
+    "question": "Want to hear about the studio behind it, Pixar?",
+    "next": "pixar"
+  },
+  "next": {
+    "detail": "The NeXT computer was only part of the story. The software we built there later helped shape Mac OS X when Apple acquired NeXT.",
+    "question": "Want to hear about NeXTSTEP?",
+    "next": "nextstep"
+  },
+  "recognition": {
+    "detail": "Think about the Macintosh and the iPhone. People remember the moment a computer suddenly felt easier to use. I was often the person on stage showing them what our teams had built.",
+    "question": "Want to start with the Macintosh?",
+    "next": "macintosh"
+  },
+  "prototype": {
+    "detail": "A sketch is cheap to throw away. Watch someone try to use a prototype and you'll see where they're stuck before you spend months building it.",
+    "question": "Want to talk about getting feedback from customers?",
+    "next": "customers"
+  },
+  "idea feedback": {
+    "detail": "If you can name one person with the problem, you can put a rough version in their hands and see whether it helps.",
+    "question": "Want to hear how to test an idea with a prototype?",
+    "next": "prototype"
+  }
+}

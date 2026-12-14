@@ -5,7 +5,7 @@ const DEFAULT_MOOD = 50
 const MIN_MOOD = 0
 const MAX_MOOD = 100
 
-// Stores separate state per sessionId: { mood, ended, lastTopic, lastMessage, lastIdea, decks, inactivityWarned }
+// Each chat has its own conversation history, mood, idea decks and inactivity state.
 const sessions = new Map()
 
 /**
@@ -16,9 +16,7 @@ function getSession(sessionId = 'default') {
     sessions.set(sessionId, {
       mood: DEFAULT_MOOD,
       ended: false,
-      // Keyword Jobs answered last, used to notice the same question twice in a row
-      lastTopic: null,
-      lastMessage: null,
+      lastTurn: {},
       // Idea Jobs gave last, so a new deck never starts with the idea that ended the old one
       lastIdea: null,
       // One shuffled deck of ideas per area, e.g. { "idea music": [idea, idea, ...] }
@@ -57,18 +55,13 @@ function changeMood(amount, sessionId = 'default') {
   return session.mood
 }
 
-/**
- * Returns the keyword Jobs answered last for this session, or null.
- */
-function getLastTopic(sessionId = 'default') {
-  return getSession(sessionId).lastTopic
+// Remember only one turn. Timer messages never replace the conversation context.
+function getLastTurn(sessionId = 'default') {
+  return getSession(sessionId).lastTurn
 }
 
-/**
- * Remembers the keyword Jobs just answered (null for an off-topic message) for this session.
- */
-function setLastTopic(topic, sessionId = 'default') {
-  getSession(sessionId).lastTopic = topic
+function setLastTurn(turn, sessionId = 'default') {
+  getSession(sessionId).lastTurn = turn
 }
 
 /**
@@ -83,14 +76,6 @@ function hasInactivityWarning(sessionId = 'default') {
  */
 function setInactivityWarning(warned, sessionId = 'default') {
   getSession(sessionId).inactivityWarned = warned
-}
-
-function getLastMessage(sessionId = 'default') {
-  return getSession(sessionId).lastMessage
-}
-
-function setLastMessage(message, sessionId = 'default') {
-  getSession(sessionId).lastMessage = message
 }
 
 /**
@@ -139,8 +124,7 @@ function resetMood(sessionId = 'default') {
   sessions.set(sessionId, {
     mood: DEFAULT_MOOD,
     ended: false,
-    lastTopic: null,
-    lastMessage: null,
+    lastTurn: {},
     lastIdea: null,
     decks: {},
     inactivityWarned: false
@@ -149,6 +133,6 @@ function resetMood(sessionId = 'default') {
 }
 
 module.exports = {
-  getMood, isSessionEnded, endSession, changeMood, getLastTopic, setLastTopic,
-  getLastMessage, setLastMessage, drawIdea, resetMood, hasInactivityWarning, setInactivityWarning
+  getMood, isSessionEnded, endSession, changeMood, getLastTurn, setLastTurn,
+  drawIdea, resetMood, hasInactivityWarning, setInactivityWarning
 }
