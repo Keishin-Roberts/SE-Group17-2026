@@ -99,7 +99,8 @@ function ChatBox(props) {
     const thinkingMessage = {
         id: crypto.randomUUID(),
         author: 'bot',
-        text: 'Steve is thinking...'
+        text: 'Steve is thinking...',
+        isThinking: true
     }
 
     setMessages(previous => [

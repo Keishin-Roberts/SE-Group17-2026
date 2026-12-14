@@ -34,7 +34,14 @@ function MessageList(props) {
                         </span>
 
                         <span className="bubble-text">
-                            {message.text}
+                            {message.isThinking ? (
+                                <>
+                                    Steve is thinking
+                                    <span className="thinking-dots" aria-hidden="true">
+                                        <span>.</span><span>.</span><span>.</span>
+                                    </span>
+                                </>
+                            ) : message.text}
                         </span>
 
                         {message.sentAt && (
