@@ -17,7 +17,7 @@ function MoodStatus(props) {
                 className="mood-reset"
                 type="button"
                 onClick={props.onReset}
-                disabled={!props.isOnline || props.isResetting}
+                disabled={!props.isOnline || props.isResetting || props.sessionEnded}
             >
                 {props.isResetting ? 'Resetting...' : 'Reset mood'}
             </button>

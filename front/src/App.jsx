@@ -185,7 +185,8 @@ function App() {
                 mood={mood}
                 isOnline={isOnline}
                 onReset={handleMoodReset}
-                isResetting={isResetting || sessionEnded}
+                isResetting={isResetting}
+                sessionEnded={sessionEnded}
                 resetError={resetError}
             />
             <ChatBox

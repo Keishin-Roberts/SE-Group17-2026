@@ -3,6 +3,7 @@ import MessageList from './MessageList.jsx'
 import ChatForm from './ChatForm.jsx'
 import useInactivityTimer, { WARNING_MESSAGE, WITHDRAWAL_MESSAGE } from './InactivityTimer.jsx'
 
+const CHAT_REQUEST_TIMEOUT_MS = 10000
 
 function ChatBox(props) {
     const [draft, setDraft] = useState('')
@@ -116,13 +117,18 @@ function ChatBox(props) {
     let replyText
     let sessionEndsWithReply = false
 
+    // Bound each request separately, including the time spent reading the reply.
+    const controller = new AbortController()
+    const timeout = setTimeout(() => controller.abort(), CHAT_REQUEST_TIMEOUT_MS)
+
     try {
         // Start the request immediately, but keep grey ticks briefly visible.
         const [response] = await Promise.all([
             fetch('/api/chat', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ message: text, sessionId })
+                body: JSON.stringify({ message: text, sessionId }),
+                signal: controller.signal
             }),
             new Promise(resolve => setTimeout(resolve, 200))
         ])
@@ -172,9 +178,15 @@ function ChatBox(props) {
                 return
             }
         }
-        replyText = error.message === 'Session ended'
-            ? 'This session has ended.'
-            : 'Could not get a reply. Please try again.'
+        if (controller.signal.aborted) {
+            replyText = 'The server took too long to reply. Please try again.'
+        } else {
+            replyText = error.message === 'Session ended'
+                ? 'This session has ended.'
+                : 'Could not get a reply. Please try again.'
+        }
+    } finally {
+        clearTimeout(timeout)
     }
 
     await replyDelay
