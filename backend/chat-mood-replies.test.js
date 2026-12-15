@@ -161,6 +161,30 @@ test('chat selects mood replies and preserves existing fallbacks and handling', 
   }
 
   try {
+    // Greetings must work alone and yield to a topic in a longer question.
+    const greetingCases = [
+      ['whatsup', 'greeting'],
+      ['WHATSUP!', 'greeting'],
+      ['howdy', 'greeting'],
+      ['what\u2019s up?', 'greeting'],
+      ["what's   up", 'greeting'],
+      ["What's up with Pixar?", 'pixar'],
+      ['What\u2019s up with Pixar?', 'pixar'],
+      ['whatsup with Apple?', 'apple'],
+      ['Good morning, tell me about the iPhone', 'iphone'],
+      ['iphone, good morning', 'iphone'],
+      ['howdy, who are you?', 'identity'],
+      ["what's up, why are you famous?", 'recognition']
+    ]
+    for (const mood of [49, 50, 60]) {
+      for (const [message, topic] of greetingCases) {
+        const data = await send(message, sessionAtMood(mood))
+        assert.ok(conversation[topic].moodReplies[getReplyTone(mood)].includes(data.reply),
+          message + ': ' + data.reply)
+        assert.equal(data.mood, Math.max(0, Math.min(100, mood + conversation[topic].mood)))
+      }
+    }
+
     // The two sessions can have different offers, even with an inactivity warning in between.
     const first = sessionAtMood(49)
     const second = sessionAtMood(60)
@@ -531,7 +555,7 @@ test('chat selects mood replies and preserves existing fallbacks and handling', 
       const warning = await send('@', idleSession)
       assert.equal(warning.mood, mood)
       assert.notEqual(warning.ended, true)
-      assert.match(warning.reply, /ten seconds/i)
+      assert.match(warning.reply, /ten (?:more )?seconds/i)
       const leaving = await send('#', idleSession)
       assert.equal(leaving.mood, 0)
       assert.equal(leaving.ended, true)

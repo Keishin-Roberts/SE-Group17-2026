@@ -174,7 +174,7 @@ function makeComplaint(keyword, mood) {
  */
 router.post('/', (req, res) => {
   // Lower case so "iPhone" and "iphone" both match
-  const userMessage = (req.body.message || '').toLowerCase()
+  const userMessage = (req.body.message || '').toLowerCase().replace(/’/g, "'").replace(/\s+/g, ' ').trim()
   // A final question mark or full stop does not make it a new question.
   const repeatText = userMessage.trim().replace(/\s+/g, ' ').replace(/[?.!]+$/, '').trim()
   const sessionId = req.body.sessionId || 'default'
@@ -200,19 +200,22 @@ router.post('/', (req, res) => {
     return res.json({ reply: turn.reply, mood: currentMood })
   }
 
-  // 1. Look for a keyword written correctly. If several match, the longest one wins
-  //    because it is the most specific: "apple lisa" beats "apple", "your father" beats "father"
+  // Prefer a question's topic over an accompanying greeting.
+  // Within either group, the longest keyword is the most specific match.
   let topic = null
   let matchedKeyword = ''
   for (const keyword in topicOfKeyword) {
-    if (keyword.length > matchedKeyword.length && containsKeyword(userMessage, keyword)) {
-      topic = topicOfKeyword[keyword]
+    const candidateTopic = topicOfKeyword[keyword]
+    const priority = topic === 'greeting' && candidateTopic !== 'greeting'
+    const sameGroup = topic === null || (topic === 'greeting') === (candidateTopic === 'greeting')
+    if ((priority || (sameGroup && keyword.length > matchedKeyword.length)) && containsKeyword(userMessage, keyword)) {
+      topic = candidateTopic
       matchedKeyword = keyword
     }
   }
 
   // Use contextual intent only when it does not override a more specific topic.
-  const intent = matchIntent(userMessage, topic)
+  const intent = matchIntent(userMessage, topic === 'greeting' ? null : topic)
   if (intent) topic = intent
 
   // Idea testing is different from asking Steve to generate an idea.
