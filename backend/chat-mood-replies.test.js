@@ -14,7 +14,7 @@ const shortReplies = require('./data/short-replies.json')
 const followUps = require('./data/follow-ups.json')
 
 test('every knowledge topic has a valid, answerable follow-up in each mood', () => {
-  const excluded = new Set(['greeting', 'how are you', 'goodbye', 'thanks', 'sorry', 'compliment', 'insult', 'joke', 'idea feedback', 'no-response', 'double-no-response'])
+  const excluded = new Set(['greeting', 'how are you', 'goodbye', 'thanks', 'sorry', 'compliment', 'insult', 'joke', 'no-response', 'double-no-response'])
   for (const [topic, entry] of Object.entries(conversation)) {
     if (excluded.has(topic)) continue
     const linked = followUps[topic]
@@ -23,6 +23,7 @@ test('every knowledge topic has a valid, answerable follow-up in each mood', () 
     assert.match(linked.question, /\?$/)
     // Consecutive affirmative answers should not bounce between two topics.
     assert.notEqual(followUps[linked.next]?.next, topic, topic)
+    for (const reply of entry.replies) assert.doesNotMatch(reply, /\?/, topic)
 
     for (const mood of [25, 50, 75]) {
       for (const reply of entry.moodReplies[getReplyTone(mood)]) {
@@ -34,11 +35,45 @@ test('every knowledge topic has a valid, answerable follow-up in each mood', () 
         assert.equal(accepted.topic, linked.next)
         const declined = shortReply('no', mood, offer)
         assert.equal(declined.offeredTopic, undefined)
+        const clarification = shortReply('which one?', mood, offer)
+        assert.equal(clarification.offeredTopic, linked.next, topic)
+        const more = shortReply('like what?', mood, offer)
+        assert.ok(conversation[linked.next].moodReplies[getReplyTone(mood)].includes(more.reply), topic)
+        const waiting = shortReply("I'm still here", mood, offer)
+        assert.equal(waiting.offeredTopic, offer.offeredTopic, topic)
+        assert.notEqual(waiting.reply, accepted.reply)
+        assert.ok(conversation[linked.next].moodReplies[getReplyTone(mood)].includes(shortReply('yes', mood, waiting).reply))
         const reason = shortReply('why?', mood, offer)
         assert.equal(typeof reason.reply, 'string')
         assert.doesNotMatch(reason.reply, /\bundefined\b/)
       }
     }
+  }
+})
+
+test('displayed subject menus support ordinal choices without guessing the wrong topic', () => {
+  const menus = [
+    ['the Macintosh, Apple or design', ['macintosh', 'apple', 'design']]
+  ]
+  const displayedReplies = [
+    ...Object.values(conversation).flatMap(entry => [...entry.replies, ...Object.values(entry.moodReplies || {}).flat()]),
+    ...Object.values(shortReplies).flatMap(group => ['positive', 'neutral', 'negative'].flatMap(tone => group[tone]))
+  ]
+  for (const [wording, topics] of menus) {
+    const replies = displayedReplies.filter(reply => reply.includes(wording))
+    assert.ok(replies.length > 0)
+    for (const reply of replies) {
+      for (const mood of [25, 50, 75]) {
+        for (const [index, input] of ['the first one', 'no, the second one', 'option three please'].entries()) {
+          const selected = shortReply(input, mood, { reply })
+          assert.equal(selected.topic, topics[index], reply + ': ' + input)
+          assert.ok(conversation[topics[index]].moodReplies[getReplyTone(mood)].includes(selected.reply))
+        }
+      }
+    }
+  }
+  for (const text of ['what was the first iPhone', 'tell me about the second Apple computer', 'what are these three products']) {
+    assert.equal(shortReply(text, 50, { reply: 'Pick the Macintosh, Apple or design.' }), null)
   }
 })
 
@@ -60,6 +95,13 @@ test('short answers have a tone at each mood and cannot take over longer questio
   }
   for (const text of ['Why did you leave Apple?', 'Yes, tell me about Pixar', 'No, I meant the iPhone']) {
     assert.equal(shortReply(text, 50, { offeredTopic: 'macintosh' }), null)
+  }
+  const menu = { reply: 'Pick the Macintosh, Apple or design.' }
+  for (const text of ['Well, which one, please?', 'Which of those topics would you recommend?', 'What shall we talk about then?']) {
+    assert.equal(shortReply(text, 50, menu).offeredTopic, 'macintosh')
+  }
+  for (const text of ['Um, what did you build at Pixar?', 'Which topic did you and Woz work on?', 'Could you give me an example of iPhone design?']) {
+    assert.equal(shortReply(text, 50, menu), null)
   }
 })
 
@@ -263,6 +305,43 @@ test('chat selects mood replies and preserves existing fallbacks and handling', 
       }
     }
 
+    // A user who asks which subject to pick should receive an answerable suggestion.
+    for (const startingMood of [25, 50, 75]) {
+      const undecidedSession = sessionAtMood(startingMood)
+      const greeting = await send('hi', undecidedSession)
+      assert.match(greeting.reply, /the Macintosh, Apple or design/)
+      const recommendation = await send('Which one?', undecidedSession)
+      assert.match(recommendation.reply, /Macintosh/)
+      assert.equal(recommendation.mood, greeting.mood)
+      const chosen = await send('yes', undecidedSession)
+      assert.ok(conversation.macintosh.moodReplies[getReplyTone(greeting.mood)].includes(chosen.reply))
+      assert.equal(chosen.mood, greeting.mood)
+
+      const choicesSession = sessionAtMood(startingMood)
+      const menu = await send('hi', choicesSession)
+      const secondChoice = await send('the second one', choicesSession)
+      assert.ok(conversation.apple.moodReplies[getReplyTone(menu.mood)].includes(secondChoice.reply))
+      assert.equal(secondChoice.mood, menu.mood)
+
+      await send('@', choicesSession)
+      const stillHere = await send("I'm still here", choicesSession)
+      assert.equal(stillHere.mood, menu.mood)
+      const resumedChoice = await send('yes', choicesSession)
+      assert.ok(conversation['founding apple'].moodReplies[getReplyTone(menu.mood)].includes(resumedChoice.reply))
+
+      const fallbackMenu = sessionAtMood(startingMood)
+      const unknown = await send('zzzzzzzzzzzzzzzz', fallbackMenu)
+      const firstPick = await send('which one?', fallbackMenu)
+      assert.match(firstPick.reply, /Apple/)
+      assert.equal(firstPick.mood, unknown.mood)
+      const afterFallback = await send('yes', fallbackMenu)
+      assert.ok(conversation.apple.moodReplies[getReplyTone(unknown.mood)].includes(afterFallback.reply))
+      const secondFallbackMenu = sessionAtMood(startingMood)
+      const anotherUnknown = await send('zzzzzzzzzzzzzzzz', secondFallbackMenu)
+      const secondPick = await send('option two', secondFallbackMenu)
+      assert.ok(conversation.iphone.moodReplies[getReplyTone(anotherUnknown.mood)].includes(secondPick.reply))
+    }
+
     // The two sessions can have different offers, even with an inactivity warning in between.
     const first = sessionAtMood(49)
     const second = sessionAtMood(60)
@@ -285,7 +364,9 @@ test('chat selects mood replies and preserves existing fallbacks and handling', 
     const again = await send('no', declined)
     assert.equal(again.mood, 50)
     assert.notEqual(again.reply, refusal.reply)
-    assert.doesNotMatch((await send('yes', declined)).reply, /Macintosh/i)
+    const answerAfterDecline = await send('yes', declined)
+    assert.ok(shortReplies.yes.neutral.includes(answerAfterDecline.reply))
+    assert.equal(answerAfterDecline.followUp, undefined)
     await send('idk', declined)
     const switched = await send('No, tell me about the iPhone', declined)
     assert.ok(conversation.iphone.moodReplies.neutral.includes(switched.reply))
@@ -384,7 +465,7 @@ test('chat selects mood replies and preserves existing fallbacks and handling', 
         assert.ok(entry.moodReplies[tone].includes(reply), `${topic}, mood ${mood}: ${reply}`)
         assert.equal(data.mood, Math.max(0, Math.min(100, mood + entry.mood)), `${topic}: updated mood`)
         const linked = followUps[topic]
-        if (linked && topic !== 'idea feedback') {
+        if (linked) {
           assert.equal(data.followUp, linked.question, `${topic}: question`)
           const accepted = await send('yes', sessionId)
           assert.ok(conversation[linked.next].moodReplies[getReplyTone(data.mood)].includes(accepted.reply),
@@ -700,6 +781,15 @@ test('chat selects mood replies and preserves existing fallbacks and handling', 
     )
     assert.ok(selectedIdea(firstIdea) && selectedIdea(secondIdea))
     assert.notEqual(selectedIdea(firstIdea), selectedIdea(secondIdea))
+    const thirdIdea = await send('another one', ideaSession)
+    const fourthIdea = await send('give me another idea', ideaSession)
+    assert.ok(selectedIdea(thirdIdea) && selectedIdea(fourthIdea))
+    assert.equal(new Set([firstIdea, secondIdea, thirdIdea, fourthIdea].map(selectedIdea)).size, 4)
+    const ideaDetails = await send('what do you mean?', ideaSession)
+    assert.match(ideaDetails.reply, /prototype/)
+    assert.equal(ideaDetails.mood, fourthIdea.mood)
+    const prototypeAnswer = await send('yes', ideaSession)
+    assert.ok(conversation.prototype.moodReplies[getReplyTone(ideaDetails.mood)].includes(prototypeAnswer.reply))
     const musicSession = sessionAtMood(50)
     const musicIdeas = new Set()
     for (let index = 0; index < ideas['idea music'].replies.length; index++) {

@@ -76,13 +76,13 @@ const REPEAT_PENALTY = 5
 // Short prompts for corrected typos and repeated topics, grouped by current mood.
 const typoPrompts = {
   positive: ['I think you meant', 'Perhaps you meant'],
-  neutral: ['I think you meant', 'Did you mean'],
-  negative: ['Be precise; I think you meant', 'Let\'s be clear; did you mean']
+  neutral: ['I think you meant', 'I read that as'],
+  negative: ['Be precise; I think you meant', 'Let\'s be clear; I read that as']
 }
 const repeatPrompts = {
-  positive: ['We just discussed that. What else would you like to know?', 'We covered that topic. Try asking about another part of my work.'],
-  neutral: ['We just discussed that topic. Try a different question.', 'We covered that already. Ask me about another topic.'],
-  negative: ['We just covered that. Ask me something different.', 'We discussed that topic already. Be specific about something else.']
+  positive: ['We just discussed that. Try a different question about the Macintosh, Apple or design.', 'We covered that topic. Explore the Macintosh, Apple or design.'],
+  neutral: ['We just discussed that topic. Try a different question about the Macintosh, Apple or design.', 'We covered that already. Pick the Macintosh, Apple or design.'],
+  negative: ['We just covered that. Ask something different about the Macintosh, Apple or design.', 'We discussed that topic already. Be specific about the Macintosh, Apple or design.']
 }
 // Keep the idea itself in its existing shuffled deck; vary Steve's introduction.
 const ideaPrompts = {
@@ -110,10 +110,10 @@ function containsKeyword(message, keyword) {
 /**
  * Gives an idea for the area named in the message (the longest area keyword wins),
  * or from all areas if none is named. Ideas come from a shuffled deck, so the same
- * idea is not given again until all the others have been given. Returns { text, mood }.
+ * idea is not given again until all the others have been given. Returns { text, mood, area }.
  */
-function pickIdea(message, sessionId) {
-  let area = null
+function pickIdea(message, sessionId, preferredArea = null) {
+  let area = preferredArea
   let matchedKeyword = ''
   for (const keyword in areaOfKeyword) {
     if (keyword.length > matchedKeyword.length && containsKeyword(message, keyword)) {
@@ -122,12 +122,12 @@ function pickIdea(message, sessionId) {
     }
   }
 
-  if (area === null) {
-    return drawIdea('all', allIdeas, sessionId)
+  if (area === null || area === 'all') {
+    return { ...drawIdea('all', allIdeas, sessionId), area: 'all' }
   }
 
   const areaIdeas = ideas[area].replies.map(text => ({ text: text, mood: ideas[area].mood }))
-  return drawIdea(area, areaIdeas, sessionId)
+  return { ...drawIdea(area, areaIdeas, sessionId), area }
 }
 
 /**
@@ -195,7 +195,13 @@ router.post('/', (req, res) => {
   // Short answers use the current tone without a typo, repeat or unknown-topic penalty.
   const previous = getLastTurn(sessionId)
   const currentMood = getMood(sessionId)
-  const turn = shortReply(userMessage, currentMood, previous)
+  // "Another one" after an idea means another idea from the same area.
+  // It must not hijack a complete question or a request naming a different area.
+  const anotherIdea = /^(?:please )?(?:(?:give|show|tell) me )?(?:another|a different|one more|more) ideas?(?: please)?$/.test(repeatText)
+  const anotherFromContext = previous.ideaArea &&
+    /^(?:please )?(?:(?:give|show|tell) me )?(?:another(?: one)?|a different one|one more)(?: please)?$/.test(repeatText)
+  const continuationArea = anotherIdea || anotherFromContext ? previous.ideaArea || 'all' : null
+  const turn = continuationArea ? null : shortReply(userMessage, currentMood, previous)
   if (turn) {
     setLastTurn(turn, sessionId)
     return res.json({ reply: turn.reply, followUp: turn.followUp, mood: currentMood })
@@ -220,7 +226,8 @@ router.post('/', (req, res) => {
   if (intent) topic = intent
 
   // Idea testing is different from asking Steve to generate an idea.
-  const isIdeaRequest = wantsIdea(userMessage) && topic !== IDEA_FEEDBACK_TOPIC && intent !== 'prototype'
+  const isIdeaRequest = continuationArea !== null ||
+    (wantsIdea(userMessage) && topic !== IDEA_FEEDBACK_TOPIC && intent !== 'prototype')
 
   // Check typos when nothing matched, or when a broad single-word match might
   // be hiding a more specific misspelled keyword (for example, apple iphnoe).
@@ -239,13 +246,15 @@ router.post('/', (req, res) => {
 
   let reply
   let moodChange
+  let ideaArea
   let answeredTopic = false
 
   if (isIdeaRequest) {
     // Ideas never count as a repeat, every answer is a different idea
-    const idea = pickIdea(userMessage, sessionId)
+    const idea = pickIdea(continuationArea ? '' : userMessage, sessionId, continuationArea)
     reply = `${pickRandom(ideaPrompts[getReplyTone(getMood(sessionId))])} ${idea.text}`
     moodChange = idea.mood
+    ideaArea = idea.area
     topic = null
   } else if (topic === null) {
     // Nothing matched at all
@@ -267,7 +276,7 @@ router.post('/', (req, res) => {
     answeredTopic = true
   }
 
-  const answeredTurn = { topic, message: repeatText, reply }
+  const answeredTurn = { topic, message: repeatText, reply, ideaArea }
   const nextTurn = answeredTopic ? withFollowUp(answeredTurn, currentMood, previous) : answeredTurn
   setLastTurn(nextTurn, sessionId)
 

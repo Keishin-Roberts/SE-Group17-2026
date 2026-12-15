@@ -1,56 +1,62 @@
 {
   "no": {
-    "phrases": ["no", "nope", "nah", "no thanks", "no thank you", "not really", "not now", "no i don't", "i don't think so", "never mind", "nevermind", "something else", "let's change the subject", "no please", "no thank u", "no i do not", "no i dont want to"],
-    "positive": ["Fair enough. What would you rather talk about?", "Good. Knowing what to leave out matters. What's on your mind?"],
-    "neutral": ["Fair enough. Let's change the subject.", "All right. We'll leave it there. What interests you?"],
-    "negative": ["Fine. Pick another subject.", "All right. Let's move on."]
+    "phrases": ["no", "nope", "nah", "no thanks", "no thank you", "not really", "not now", "no i don't", "i don't think so", "never mind", "nevermind", "something else", "let's change the subject", "no please", "no thank u", "no i do not", "no i dont want to", "no i'm good", "i'd rather not", "not that", "no not that", "another subject", "another topic", "different topic", "can we talk about something else", "another one", "another", "a different one", "something different"],
+    "positive": ["Fair enough. Let's explore the Macintosh, Apple or design.", "Good. Knowing what to leave out matters. Try the Macintosh, Apple or design."],
+    "neutral": ["Fair enough. Let's change the subject. Pick the Macintosh, Apple or design.", "All right. We'll leave it there. We can discuss the Macintosh, Apple or design."],
+    "negative": ["Fine. Pick the Macintosh, Apple or design.", "All right. Let's move on to the Macintosh, Apple or design."]
   },
   "yes": {
-    "phrases": ["yes", "yeah", "yea", "yep", "yup", "ya", "sure", "of course", "absolutely", "yes please", "yeah please", "yes i do", "yes i would", "sure thing", "please do", "go ahead", "why not", "sounds good", "yes thanks", "yes sure", "yeah sure", "sure why not"],
-    "positive": ["Good. What would you like to explore first?", "Great. Tell me what you're working on."],
-    "neutral": ["All right. Where shall we start?", "Good. What's on your mind?"],
-    "negative": ["Then pick a subject.", "Good. Get to the question."]
+    "phrases": ["yes", "yeah", "yea", "yep", "yup", "ya", "sure", "of course", "absolutely", "yes please", "yeah please", "yes i do", "yes i would", "sure thing", "please do", "go ahead", "why not", "sounds good", "yes thanks", "yes sure", "yeah sure", "sure why not", "yes go ahead", "yes go on", "yes please do", "yes tell me", "yeah why not", "i'd like that", "i would like that", "i'd love to", "go for it", "okay go ahead", "ok go ahead", "do it", "let's hear it", "please tell me", "i would love to"],
+    "positive": ["Good. Let's explore the Macintosh, Apple or design.", "Great. We can start with the Macintosh, Apple or design."],
+    "neutral": ["All right. Pick the Macintosh, Apple or design.", "Good. We can discuss the Macintosh, Apple or design."],
+    "negative": ["Then pick the Macintosh, Apple or design.", "Good. Get to the question. Choose the Macintosh, Apple or design."]
   },
   "okay": {
-    "phrases": ["ok", "okay", "k", "alright", "all right", "ok then", "okay then", "ok sure", "okay sure", "got it", "i see", "i understand", "fair enough", "makes sense", "that makes sense", "fine", "right", "i agree", "you're right", "true"],
-    "positive": ["Good. What else has caught your attention?", "Great. Where do you want to go from here?"],
-    "neutral": ["All right. What's next?", "Good. What else would you like to know?"],
-    "negative": ["Fine. Next question.", "All right. Keep it moving."]
+    "phrases": ["ok", "okay", "k", "alright", "all right", "ok then", "okay then", "ok sure", "okay sure", "got it", "i see", "i understand", "fair enough", "makes sense", "that makes sense", "fine", "right", "i agree", "you're right", "true", "understood", "i get it", "i got it", "right okay", "ok got it", "okay got it", "alright then", "all right then"],
+    "positive": ["Good. There's more to explore in the Macintosh, Apple or design.", "Great. We can continue with the Macintosh, Apple or design."],
+    "neutral": ["All right. Pick the Macintosh, Apple or design next.", "Good. We can discuss the Macintosh, Apple or design."],
+    "negative": ["Fine. Next question: the Macintosh, Apple or design.", "All right. Keep it moving. Pick the Macintosh, Apple or design."]
   },
   "unsure": {
-    "phrases": ["i don't know", "i do not know", "don't know", "idk", "no idea", "i have no idea", "i'm not sure", "not sure", "i am not sure", "dunno", "i dunno", "you decide", "you choose", "surprise me", "i don't know what to ask", "i don't know what to say"],
+    "phrases": ["i don't know", "i do not know", "don't know", "idk", "no idea", "i have no idea", "i'm not sure", "not sure", "i am not sure", "dunno", "i dunno", "you decide", "you choose", "surprise me", "i don't know what to ask", "i don't know what to say", "which one", "which subject", "which topic", "which one should i pick", "which one do you recommend", "what subject", "what topic", "you pick", "what should i ask", "what can i ask you", "what should we talk about", "what can we discuss", "which", "which ones", "which of those", "which one should i choose", "which should i pick", "which should i choose", "which do you recommend", "what do you recommend", "what do you suggest", "what would you choose", "what would you pick", "what subjects", "what topics", "what are my options", "what are the options", "what can i ask", "what can you tell me", "what can we talk about", "what else can we talk about", "what would you like to talk about", "what should i talk about", "what should i say", "what do you want to talk about", "your choice", "you tell me", "you suggest something", "anything", "whatever", "i don't mind", "i don't mind which", "not sure which", "which part", "what part", "about what"],
     "positive": ["Let's start with something I love. Want to hear about the Macintosh?", "Here's a place to start. Want to hear how we made the Macintosh easier to use?"],
     "neutral": ["Want to start with the Macintosh?", "Shall I tell you about the Macintosh?"],
     "negative": ["Then let's pick one thing. The Macintosh?", "Let's get specific. Want to hear about the Macintosh?"]
   },
   "interesting": {
-    "phrases": ["interesting", "that's interesting", "that is interesting", "that's very interesting", "very interesting", "that's cool", "cool", "nice", "wow", "fascinating", "that's fascinating", "amazing", "that's amazing"],
-    "positive": ["What caught your attention? Let's dig into that.", "I like that curiosity. Which part stood out?"],
-    "neutral": ["Which part caught your attention?", "What would you like to explore next?"],
-    "negative": ["Which part?", "Get specific. What caught your eye?"]
+    "phrases": ["interesting", "that's interesting", "that is interesting", "that's very interesting", "very interesting", "that's cool", "cool", "nice", "wow", "fascinating", "that's fascinating", "amazing", "that's amazing", "sounds interesting", "that sounds interesting", "oh interesting", "pretty cool"],
+    "positive": ["I like that curiosity. Explore the Macintosh, Apple or design.", "Let's dig deeper into the Macintosh, Apple or design."],
+    "neutral": ["We can continue with the Macintosh, Apple or design.", "Pick the Macintosh, Apple or design to explore next."],
+    "negative": ["Get specific. Pick the Macintosh, Apple or design.", "Let's focus on the Macintosh, Apple or design."]
   },
   "disagree": {
-    "phrases": ["i disagree", "i don't agree", "i do not agree", "i disagree with you", "i think you're wrong", "you're wrong", "you are wrong", "that's wrong", "that's not true", "i don't think you're right", "no i disagree"],
-    "positive": ["Good. Challenge the idea. What would you do differently?", "I like a good argument. Which part would you change?"],
-    "neutral": ["Which part do you disagree with, and why?", "Walk me through it. Where do you think I'm wrong?"],
-    "negative": ["Then make your case. What's wrong with it?", "Be specific. Which part did I get wrong?"]
+    "phrases": ["i disagree", "i don't agree", "i do not agree", "i disagree with you", "i think you're wrong", "you're wrong", "you are wrong", "that's wrong", "that's not true", "i don't think you're right", "no i disagree", "i disagree with that", "i don't agree with that", "wrong", "not true"],
+    "positive": ["Good. Challenge the idea. We can examine the Macintosh, Apple or design.", "I like a good argument. Ask a specific question about the Macintosh, Apple or design."],
+    "neutral": ["We can examine the work. Ask about the Macintosh, Apple or design.", "Be specific about your criticism. We can discuss the Macintosh, Apple or design."],
+    "negative": ["Then make your case about a specific subject: the Macintosh, Apple or design.", "Be precise. Ask about the Macintosh, Apple or design."]
   },
   "why": {
-    "phrases": ["why", "but why", "and why", "how come", "why is that", "why so", "why though", "why did you do that", "why do you think that", "why is that important"],
-    "positive": ["Good question. Which decision are you curious about?", "I'd like to dig into that. Which part do you mean?"],
-    "neutral": ["Which part would you like me to explain?", "What specifically are you asking about?"],
-    "negative": ["Why what? Give me a detail.", "Which decision? Be specific."]
+    "phrases": ["why", "but why", "and why", "how come", "why is that", "why so", "why though", "why did you do that", "why do you think that", "why is that important", "why is it", "why was that", "why exactly", "why did that happen", "what's the reason"],
+    "positive": ["Good question. We can explore a specific decision in the Macintosh, Apple or design.", "I'd like to dig into that. Pick a subject: the Macintosh, Apple or design."],
+    "neutral": ["Ask about a specific decision involving the Macintosh, Apple or design.", "We can explore the reasons behind the Macintosh, Apple or design."],
+    "negative": ["Be specific. Ask about the Macintosh, Apple or design.", "Name a decision or pick the Macintosh, Apple or design."]
   },
   "really": {
-    "phrases": ["really", "oh really", "seriously", "are you sure", "is that true", "is that so", "for real", "are you serious", "is it", "did you", "you did", "no way"],
-    "positive": ["Good instinct. What would you like to check?", "Which part surprised you?"],
-    "neutral": ["Which part are you asking about?", "What did you want to double-check?"],
-    "negative": ["Which claim? Be precise.", "Tell me exactly what you doubt."]
+    "phrases": ["really", "oh really", "seriously", "are you sure", "is that true", "is that so", "for real", "are you serious", "is it", "did you", "you did", "no way", "are you certain", "is this true", "did that really happen"],
+    "positive": ["Good instinct. Pick a claim to explore from the Macintosh, Apple or design.", "Curiosity matters. Ask me about the Macintosh, Apple or design."],
+    "neutral": ["Ask a specific question about the Macintosh, Apple or design.", "We can explore a specific subject: the Macintosh, Apple or design."],
+    "negative": ["Be precise. Ask about the Macintosh, Apple or design.", "Name the subject: the Macintosh, Apple or design."]
   },
   "more": {
-    "phrases": ["more", "tell me more", "tell me more about it", "tell me more about that", "go on", "continue", "go ahead and explain", "explain", "explain more", "explain that", "can you explain", "what do you mean", "how so", "what else", "and then", "elaborate", "can you elaborate", "can you tell me more"],
-    "positive": ["Gladly. Are you curious about Apple, Pixar or something else?", "Pick a subject you care about and we'll go deeper."],
-    "neutral": ["What would you like to hear more about?", "Give me a topic. Apple, Pixar or design?"],
-    "negative": ["More about what?", "Name the subject first."]
+    "phrases": ["more", "tell me more", "tell me more about it", "tell me more about that", "go on", "continue", "go ahead and explain", "explain", "explain more", "explain that", "can you explain", "what do you mean", "how so", "what else", "and then", "elaborate", "can you elaborate", "can you tell me more", "tell me", "tell me about it", "tell me about that", "do tell", "more please", "please continue", "carry on", "keep going", "go on then", "like what", "such as", "for example", "give me an example", "can you give me an example", "explain it", "can you explain that", "what happened next", "how do you mean", "what exactly do you mean", "could you explain", "what does that mean"],
+    "positive": ["Gladly. Let's go deeper into the Macintosh, Apple or design.", "Pick a subject you care about: the Macintosh, Apple or design."],
+    "neutral": ["We can explore the Macintosh, Apple or design.", "Give me a topic: the Macintosh, Apple or design."],
+    "negative": ["Be specific. Pick the Macintosh, Apple or design.", "Name the subject first: the Macintosh, Apple or design."]
+  },
+  "resume": {
+    "phrases": ["i'm here", "i am here", "i'm still here", "i am still here", "still here", "i'm back", "i am back", "sorry i was thinking", "sorry for the delay", "i was thinking", "just thinking", "give me a moment", "one moment", "hold on", "wait", "hang on", "just a second", "one second", "a minute", "give me a second"],
+    "positive": ["Take a moment. We can continue when you're ready.", "Good. We can pick up the conversation."],
+    "neutral": ["All right. We can continue when you're ready.", "Good. Let's pick up where we left off."],
+    "negative": ["Fine. Keep it moving.", "All right. Get to your question when you're ready."]
   }
 }

@@ -26,6 +26,26 @@ for (const [intent, group] of Object.entries(shortReplies)) {
   for (const phrase of group.phrases) intentByPhrase.set(normalise(phrase), intent)
 }
 
+/**
+ * Allow casual fillers and common subject-selection paraphrases, while
+ * requiring the entire remaining message to be a conversational request.
+ */
+function getShortIntent(text) {
+  const direct = intentByPhrase.get(text)
+  if (direct) return direct
+  const brief = text.replace(/^(?:well|um|uh|erm|hmm) /, '').replace(/ (?:please|mate|then)$/, '')
+  const known = intentByPhrase.get(brief)
+  if (known) return known
+  if (/^(?:which|what) (?:one|subject|topic|option|part|of those(?: subjects| topics| options)?) (?:should (?:i|we) (?:choose|pick|discuss|talk about)|(?:do|would) you (?:suggest|recommend|pick|choose))$/.test(brief) ||
+      /^(?:what (?:can|could|should|shall) (?:i|we) (?:ask(?: you)?|talk about|discuss|choose|pick)|what (?:do|would) you (?:suggest|recommend))$/.test(brief)) {
+    return 'unsure'
+  }
+  if (/^(?:what do you mean by (?:that|it)|(?:can|could|would) you give me an example(?: of (?:that|it))?)$/.test(brief)) {
+    return 'more'
+  }
+  return null
+}
+
 const introductions = {
   positive: ["Here's the part I love.", "Here's where it gets interesting."],
   neutral: ["Here's an example.", "Let me explain."],
@@ -34,12 +54,38 @@ const introductions = {
 
 const socialTopics = new Set(['greeting', 'how are you', 'goodbye', 'thanks', 'sorry', 'compliment', 'insult', 'joke'])
 
-const openQuestions = {
-  positive: ["What part would you like to explore further?", "Which detail caught your attention?"],
-  neutral: ["What would you like to know more about?", "Which part interests you most?"],
-  negative: ["What exactly do you want to know about that?", "Pick a detail. What do you want to understand?"]
+// These are the ordered lists offered in greetings, guidance and recovery messages.
+const subjectMenus = [
+  { wording: 'the Macintosh, Apple or design', topics: ['macintosh', 'apple', 'design'] },
+  { wording: 'Apple, the iPhone or design', topics: ['apple', 'iphone', 'design'] }
+]
+
+function getSubjectChoices(previous) {
+  if (previous.topicChoices) return previous.topicChoices
+  if (!previous.reply) return subjectMenus[0].topics
+  // The favourite-product answer names these three products in this order.
+  if (previous.topic === 'favorite product' && /\bmac(?:intosh)?\b.*\bipod\b.*\biphone\b/i.test(previous.reply)) {
+    return ['macintosh', 'ipod', 'iphone']
+  }
+  const text = previous.reply + ' ' + (previous.followUp || '')
+  return subjectMenus.find(menu => text.includes(menu.wording))?.topics
 }
-const quietTopics = new Set(['idea feedback', 'no-response', 'double-no-response'])
+
+/** Recognise an ordinal only as a complete answer, never inside a factual question. */
+function getChoiceIndex(text) {
+  const choice = text.match(/^(?:(?:yes|yeah|no|nah|ok|okay|sure) )?(?:(?:ill (?:take|choose|pick|go with)|i (?:choose|pick|want|would choose)|lets go with) )?(?:(?:the|option|number|subject|topic|option number) )?(first|second|third|last|1st|2nd|3rd|1|2|3|one|two|three)(?: (?:one|option|subject|topic))?(?: please)?$/)
+  if (!choice) return null
+  if (['first', '1st', '1', 'one'].includes(choice[1])) return 0
+  if (['second', '2nd', '2', 'two'].includes(choice[1])) return 1
+  return 2
+}
+
+const openQuestions = {
+  positive: ["Say 'tell me more' to explore this further, or pick the Macintosh, Apple or design.", "Let's keep exploring. Say 'tell me more' or choose the Macintosh, Apple or design."],
+  neutral: ["Say 'tell me more' to stay on this subject, or choose the Macintosh, Apple or design.", "We can continue with this subject or switch to the Macintosh, Apple or design."],
+  negative: ["Be specific. Say 'tell me more' or pick the Macintosh, Apple or design.", "Keep it moving. Say 'tell me more' or choose the Macintosh, Apple or design."]
+}
+const quietTopics = new Set(['no-response', 'double-no-response'])
 
 /**
  * Add one optional question after a factual reply. A linked question records
@@ -63,10 +109,20 @@ function withFollowUp(turn, mood, previous = {}) {
 
 // Return the reply and only the context needed for the next turn in this session.
 function shortReply(text, mood, previous) {
-  const intent = intentByPhrase.get(normalise(text))
+  const normalised = normalise(text)
+  const tone = getReplyTone(mood)
+  const choices = getSubjectChoices(previous)
+  const choiceIndex = getChoiceIndex(normalised)
+  if (choiceIndex !== null && choices) {
+    const topic = choices[choiceIndex]
+    return withFollowUp({ topic, reply: pickTopicReply(conversation[topic], mood) }, mood, previous)
+  }
+  if (choiceIndex !== null && !choices && /\b(one|option|subject|topic|first|second|third|last)\b/.test(normalised)) {
+    return { reply: pickRandom(shortReplies.more[tone]) }
+  }
+  const intent = getShortIntent(normalised)
   if (!intent) return null
 
-  const tone = getReplyTone(mood)
   const options = shortReplies[intent][tone]
   const alternatives = options.filter(line => line !== previous.reply)
   const reply = pickRandom(alternatives.length ? alternatives : options)
@@ -74,12 +130,37 @@ function shortReply(text, mood, previous) {
   const followUp = followUps[topic]
 
   if (intent === 'no') return { reply }
+  if (intent === 'resume') {
+    // Acknowledging a pause is not consent to an outstanding offer.
+    return { topic, reply, offeredTopic: previous.offeredTopic, topicChoices: choices, detailGiven: previous.detailGiven, ideaArea: previous.ideaArea }
+  }
+  if (intent === 'unsure' && choices) {
+    const offered = choices[0]
+    if (offered === 'macintosh') return { reply, offeredTopic: offered }
+    const recommendation = {
+      positive: "Let's start with Apple. Want to hear about it?",
+      neutral: "I suggest Apple. Shall I tell you about it?",
+      negative: "Start with Apple. Want to hear about it?"
+    }
+    return { reply: recommendation[tone], offeredTopic: offered }
+  }
   if (intent === 'unsure' && !followUp) return { reply, offeredTopic: 'macintosh' }
 
   // A direct answer accepts only the most recent offer.
   if (previous.offeredTopic && ['yes', 'okay', 'more'].includes(intent)) {
     const offered = previous.offeredTopic
     return withFollowUp({ topic: offered, reply: pickTopicReply(conversation[offered], mood) }, mood, previous)
+  }
+  // "Yes" by itself does not select one of several displayed options.
+  if (intent === 'yes' && choices) return { reply }
+  if (previous.ideaArea && ['more', 'why', 'really', 'interesting', 'unsure'].includes(intent)) {
+    const lead = {
+      positive: "The next step is finding out whether the idea helps someone.",
+      neutral: "Start by testing the idea with someone who has that problem.",
+      negative: "An idea alone proves nothing. Test the simplest version first."
+    }
+    return { topic: 'idea feedback', reply: lead[tone] + ' ' + followUps['idea feedback'].question,
+      offeredTopic: 'prototype', ideaArea: previous.ideaArea }
   }
 
   if ((intent === 'interesting' || intent === 'unsure') && followUp) {
@@ -102,6 +183,11 @@ function shortReply(text, mood, previous) {
         reply: pickTopicReply(conversation[topic], mood, previous.reply),
         detailGiven: previous.detailGiven
       }, mood, previous)
+    }
+    if (followUp) {
+      // No authored explanation: offer a real related subject instead of bluffing.
+      const lead = { positive: "Let's look at a related detail.", neutral: "I can go into a related topic.", negative: "Let's get to a specific subject." }
+      return { topic, reply: lead[tone] + ' ' + followUp.question, offeredTopic: followUp.next, detailGiven: previous.detailGiven }
     }
   }
 

@@ -43,7 +43,7 @@ function ChatBox(props) {
             const greeting = hasGreeted.current ? [] : [{
                 id: crypto.randomUUID(),
                 author: 'bot',
-                text: "I'm Steve. Ask me about Apple, my life or my work.",
+                text: "I'm Steve. Ask me about the Macintosh, Apple or design.",
                 sentAt: new Date().toISOString()
             }]
             hasGreeted.current = true
