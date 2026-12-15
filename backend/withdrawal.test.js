@@ -13,6 +13,15 @@ function sessionAtMood(mood) {
   return sessionId
 }
 
+test('every inactivity warning states the deadline without asking a competing question', () => {
+  for (const level of inactivity.levels) {
+    for (const warning of level.stayReplies) {
+      assert.match(warning, /ten (?:more )?seconds/i, level.name)
+      assert.doesNotMatch(warning, /\?/, level.name)
+    }
+  }
+})
+
 async function withServer(run) {
   const app = express()
   app.use(express.json())

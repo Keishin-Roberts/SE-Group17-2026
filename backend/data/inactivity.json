@@ -6,7 +6,7 @@
       "name": "delighted",
       "minMood": 80,
       "stayReplies": [
-        "Still there? We've got something good here. I'll leave in ten seconds if you're away.",
+        "We've got something good here. I'll leave in ten seconds unless we carry on.",
         "I don't want to interrupt your thinking, but I'll have to leave in ten seconds."
       ],
       "leaveReplies": [
@@ -18,8 +18,8 @@
       "name": "happy",
       "minMood": 60,
       "stayReplies": [
-        "You've gone quiet. I'll leave in ten seconds if you need more time.",
-        "Still with me? I'll give you ten seconds before I go."
+        "You've gone quiet. I'll leave in ten seconds unless you continue.",
+        "Let's keep this going. I'll give you ten seconds before I go."
       ],
       "leaveReplies": [
         "Looks like you're busy. I've got a team waiting on me anyway. Another time.",
@@ -31,7 +31,7 @@
       "minMood": 50,
       "stayReplies": [
         "We've gone quiet. I'll leave in ten seconds unless you're ready to continue.",
-        "Are you still there? I'll wait another ten seconds, then I'll go."
+        "The conversation has gone quiet. I'll wait another ten seconds, then I'll go."
       ],
       "leaveReplies": [
         "If you've got nothing to say, I've got better places to be. Goodbye.",
