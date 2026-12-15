@@ -4,7 +4,7 @@ const {
   drawIdea, hasInactivityWarning, setInactivityWarning
 } = require('../mood')
 const { getReplyTone } = require('../chat-policy')
-const { pickRandom, pickTopicReply, shortReply } = require('../chat-replies')
+const { pickRandom, pickTopicReply, shortReply, withFollowUp } = require('../chat-replies')
 const { findClosestKeyword } = require('../spelling')
 const { matchIntent, wantsIdea } = require('../intent-matcher')
 
@@ -169,8 +169,9 @@ function makeComplaint(keyword, mood) {
 /**
  * POST /api/chat
  * Body: { message: "Tell me about the iPhone", sessionId: "..." }
- * Response: { reply: "The iPhone changed everything...", mood: 60 }
- * When Jobs leaves: { reply: "parting line", mood: 8, ended: true }
+ * Response: { reply: "The iPhone changed everything...", followUp: "Want to know how multi-touch works?", mood: 60 }
+ * The followUp field is optional.
+ * When Jobs leaves: { reply: "parting line", mood: 0, ended: true }
  */
 router.post('/', (req, res) => {
   // Lower case so "iPhone" and "iphone" both match
@@ -197,7 +198,7 @@ router.post('/', (req, res) => {
   const turn = shortReply(userMessage, currentMood, previous)
   if (turn) {
     setLastTurn(turn, sessionId)
-    return res.json({ reply: turn.reply, mood: currentMood })
+    return res.json({ reply: turn.reply, followUp: turn.followUp, mood: currentMood })
   }
 
   // Prefer a question's topic over an accompanying greeting.
@@ -238,6 +239,7 @@ router.post('/', (req, res) => {
 
   let reply
   let moodChange
+  let answeredTopic = false
 
   if (isIdeaRequest) {
     // Ideas never count as a repeat, every answer is a different idea
@@ -257,19 +259,23 @@ router.post('/', (req, res) => {
     // Suggest the recognised word before answering and applying the typo penalty.
     reply = makeComplaint(typo.keyword, getMood(sessionId)) + ' ' + pickTopicReply(conversation[topic], getMood(sessionId))
     moodChange = conversation[topic].mood - TYPO_PENALTY
+    answeredTopic = true
   } else {
     // Normal answer, one of the topic's replies picked at random
     reply = pickTopicReply(conversation[topic], getMood(sessionId))
     moodChange = conversation[topic].mood
+    answeredTopic = true
   }
 
-  setLastTurn({ topic, message: repeatText, reply }, sessionId)
+  const answeredTurn = { topic, message: repeatText, reply }
+  const nextTurn = answeredTopic ? withFollowUp(answeredTurn, currentMood, previous) : answeredTurn
+  setLastTurn(nextTurn, sessionId)
 
   // Every answer makes Jobs a bit happier or angrier
   const mood = changeMood(moodChange, sessionId)
 
   // The frontend uses mood separately for the status display and appearance.
-  res.json({ reply: reply, mood: mood })
+  res.json({ reply: reply, followUp: nextTurn.followUp, mood: mood })
 })
 
 module.exports = router

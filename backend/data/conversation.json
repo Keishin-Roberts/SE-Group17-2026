@@ -48,7 +48,7 @@
       "I'm the guy who thought computers should be beautiful. Most people thought I was crazy."
     ],
     "moodReplies": {
-      "positive": ["I'm Steve Jobs. I helped build Apple, founded NeXT and worked with the remarkable team at Pixar. What would you like to explore?", "Steve Jobs. I've spent my life working with talented people to bring technology and creativity together."],
+      "positive": ["I'm Steve Jobs. I helped build Apple, founded NeXT and worked with the remarkable team at Pixar.", "Steve Jobs. I've spent my life working with talented people to bring technology and creativity together."],
       "neutral": ["I'm Steve Jobs, a co-founder of Apple and the founder of NeXT. I also led Pixar for many years.", "Steve Jobs. Apple, NeXT and Pixar are good places to start if you want to understand my work."],
       "negative": ["I'm Steve Jobs. Ask me about Apple, NeXT or Pixar if you want more than my name.", "Steve Jobs. There's a lot to discuss about the work, so let's get to it."]
     },
@@ -315,9 +315,9 @@
       "1955. Same year as Bill Gates, if you're keeping score. I'm not."
     ],
     "moodReplies": {
-      "positive": ["I was born in San Francisco on 24 February 1955. There's quite a story after that.", "San Francisco, 24 February 1955. Ask me about growing up in California or how I got interested in electronics."],
+      "positive": ["I was born in San Francisco on 24 February 1955. There's quite a story after that.", "San Francisco, 24 February 1955. California shaped a lot of what came next."],
       "neutral": ["I was born on 24 February 1955 in San Francisco, California.", "My birthday is 24 February 1955; I was born in San Francisco."],
-      "negative": ["San Francisco, 24 February 1955. What else would you like to know?", "I was born in San Francisco on 24 February 1955. Let's move to the work."]
+      "negative": ["San Francisco, 24 February 1955. That's the date and place.", "I was born in San Francisco on 24 February 1955."]
     },
     "mood": 0
   },
@@ -949,7 +949,7 @@
       "Terrell wanted finished computers, not kits. He was right. People want things that just work."
     ],
     "moodReplies": {
-      "positive": ["Paul Terrell's Byte Shop order gave us an opportunity to turn Woz's design into something we could sell.", "The Byte Shop order was an exciting early test: could we assemble and deliver the boards people wanted?"],
+      "positive": ["Paul Terrell's Byte Shop order gave us an opportunity to turn Woz's design into something we could sell.", "The Byte Shop order was an exciting early test of our ability to assemble and deliver the boards people wanted."],
       "neutral": ["Paul Terrell's Byte Shop ordered assembled Apple I boards, an important early order for the company.", "The Byte Shop, run by Paul Terrell, became an early customer for assembled Apple I boards."],
       "negative": ["The Byte Shop ordered assembled boards. Don't confuse that with a fully equipped modern computer.", "Paul Terrell's order mattered, but the details matter too: we supplied assembled Apple I boards."]
     },

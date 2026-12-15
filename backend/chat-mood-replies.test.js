@@ -9,9 +9,38 @@ const ideas = require('./data/ideas.json')
 const inactivity = require('./data/inactivity.json')
 const { matchIntent } = require('./intent-matcher')
 const { getReplyTone } = require('./chat-policy')
-const { shortReply } = require('./chat-replies')
+const { shortReply, withFollowUp } = require('./chat-replies')
 const shortReplies = require('./data/short-replies.json')
 const followUps = require('./data/follow-ups.json')
+
+test('every knowledge topic has a valid, answerable follow-up in each mood', () => {
+  const excluded = new Set(['greeting', 'how are you', 'goodbye', 'thanks', 'sorry', 'compliment', 'insult', 'joke', 'idea feedback', 'no-response', 'double-no-response'])
+  for (const [topic, entry] of Object.entries(conversation)) {
+    if (excluded.has(topic)) continue
+    const linked = followUps[topic]
+    assert.ok(linked, `Missing follow-up for ${topic}`)
+    assert.ok(conversation[linked.next] && linked.next !== topic && !excluded.has(linked.next), topic)
+    assert.match(linked.question, /\?$/)
+    // Consecutive affirmative answers should not bounce between two topics.
+    assert.notEqual(followUps[linked.next]?.next, topic, topic)
+
+    for (const mood of [25, 50, 75]) {
+      for (const reply of entry.moodReplies[getReplyTone(mood)]) {
+        const offer = withFollowUp({ topic, reply }, mood)
+        assert.equal(offer.followUp, linked.question, topic)
+        assert.equal(offer.offeredTopic, linked.next, topic)
+        const accepted = shortReply('yes', mood, offer)
+        assert.ok(conversation[linked.next].moodReplies[getReplyTone(mood)].includes(accepted.reply), topic)
+        assert.equal(accepted.topic, linked.next)
+        const declined = shortReply('no', mood, offer)
+        assert.equal(declined.offeredTopic, undefined)
+        const reason = shortReply('why?', mood, offer)
+        assert.equal(typeof reason.reply, 'string')
+        assert.doesNotMatch(reason.reply, /\bundefined\b/)
+      }
+    }
+  }
+})
 
 test('short answers have a tone at each mood and cannot take over longer questions', () => {
   for (const mood of [0, 49, 50, 59, 60, 100]) {
@@ -161,6 +190,55 @@ test('chat selects mood replies and preserves existing fallbacks and handling', 
   }
 
   try {
+    // Steve initiates a follow-up after an ordinary answer, and "yes" accepts it.
+    for (const initialMood of [25, 50, 75]) {
+      const appleSession = sessionAtMood(initialMood)
+      const apple = await send('Tell me about Apple', appleSession)
+      assert.ok(conversation.apple.moodReplies[getReplyTone(initialMood)].includes(apple.reply))
+      assert.equal(apple.followUp, 'Want to hear how Apple started?')
+
+      const pixarSession = sessionAtMood(initialMood)
+      const pixar = await send('Tell me about Pixar', pixarSession)
+      assert.equal(pixar.followUp, 'Want to hear about Toy Story?')
+
+      const warning = await send('@', appleSession)
+      assert.equal(warning.followUp, undefined)
+      const accepted = await send('yes', appleSession)
+      assert.ok(conversation['founding apple'].moodReplies[getReplyTone(apple.mood)].includes(accepted.reply))
+      assert.equal(accepted.followUp, 'Want to hear about our first big order at the Byte Shop?')
+      assert.equal(accepted.mood, apple.mood)
+
+      const otherAccepted = await send('yes', pixarSession)
+      assert.ok(conversation['toy story'].moodReplies[getReplyTone(pixar.mood)].includes(otherAccepted.reply))
+    }
+
+    // The user can decline the offer or ask about something else at any time.
+    const noSession = sessionAtMood(50)
+    await send('apple', noSession)
+    const declinedOffer = await send('no', noSession)
+    assert.equal(declinedOffer.followUp, undefined)
+    assert.ok(shortReplies.no.neutral.includes(declinedOffer.reply))
+    const afterDecline = await send('yes', noSession)
+    assert.ok(shortReplies.yes.neutral.includes(afterDecline.reply))
+
+    const topicSwitch = sessionAtMood(50)
+    await send('apple', topicSwitch)
+    const anotherTopic = await send('How did the iPhone work?', topicSwitch)
+    assert.equal(anotherTopic.followUp, 'Want to know how multi-touch works?')
+    const afterSwitch = await send('yes', topicSwitch)
+    assert.ok(conversation.multitouch.moodReplies[getReplyTone(anotherTopic.mood)].includes(afterSwitch.reply))
+
+    // Other factual subjects use an open question. Avoid extra questions on goodbyes,
+    // unknown inputs, existing questions and repeated messages.
+    const general = sessionAtMood(50)
+    const birth = await send('When were you born?', general)
+    if (!birth.reply.includes('?')) assert.match(birth.followUp, /\?$/)
+    const repeatedBirth = await send('When were you born?', general)
+    assert.equal(repeatedBirth.followUp, undefined)
+    assert.equal((await send('goodbye', sessionAtMood(50))).followUp, undefined)
+    assert.equal((await send('zzzzzzzzzzzz', sessionAtMood(50))).followUp, undefined)
+    assert.equal((await send('bye', general)).followUp, undefined)
+
     // Greetings must work alone and yield to a topic in a longer question.
     const greetingCases = [
       ['whatsup', 'greeting'],
@@ -300,10 +378,19 @@ test('chat selects mood replies and preserves existing fallbacks and handling', 
       }
       // Check every topic's response group and mood update at both boundaries.
       for (const [mood, tone] of [[49, 'negative'], [50, 'neutral'], [60, 'positive']]) {
-        const data = await send(entry.keywords[0], sessionAtMood(mood))
+        const sessionId = sessionAtMood(mood)
+        const data = await send(entry.keywords[0], sessionId)
         const reply = data.reply
         assert.ok(entry.moodReplies[tone].includes(reply), `${topic}, mood ${mood}: ${reply}`)
         assert.equal(data.mood, Math.max(0, Math.min(100, mood + entry.mood)), `${topic}: updated mood`)
+        const linked = followUps[topic]
+        if (linked && topic !== 'idea feedback') {
+          assert.equal(data.followUp, linked.question, `${topic}: question`)
+          const accepted = await send('yes', sessionId)
+          assert.ok(conversation[linked.next].moodReplies[getReplyTone(data.mood)].includes(accepted.reply),
+            `${topic}: accepted offer for ${linked.next}`)
+          assert.equal(accepted.mood, data.mood)
+        }
       }
     }
 

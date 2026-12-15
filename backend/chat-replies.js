@@ -34,6 +34,33 @@ const introductions = {
 
 const socialTopics = new Set(['greeting', 'how are you', 'goodbye', 'thanks', 'sorry', 'compliment', 'insult', 'joke'])
 
+const openQuestions = {
+  positive: ["What part would you like to explore further?", "Which detail caught your attention?"],
+  neutral: ["What would you like to know more about?", "Which part interests you most?"],
+  negative: ["What exactly do you want to know about that?", "Pick a detail. What do you want to understand?"]
+}
+const quietTopics = new Set(['idea feedback', 'no-response', 'double-no-response'])
+
+/**
+ * Add one optional question after a factual reply. A linked question records
+ * its destination so the next short answer can continue the conversation.
+ */
+function withFollowUp(turn, mood, previous = {}) {
+  const { topic, reply } = turn
+  if (!topic || socialTopics.has(topic) || quietTopics.has(topic) || reply.includes('?')) {
+    return turn
+  }
+
+  const linked = followUps[topic]
+  if (linked && linked.question !== previous.followUp) {
+    return { ...turn, followUp: linked.question, offeredTopic: linked.next }
+  }
+
+  const questions = openQuestions[getReplyTone(mood)]
+  const choices = questions.filter(question => question !== previous.followUp)
+  return { ...turn, followUp: pickRandom(choices) }
+}
+
 // Return the reply and only the context needed for the next turn in this session.
 function shortReply(text, mood, previous) {
   const intent = intentByPhrase.get(normalise(text))
@@ -52,7 +79,7 @@ function shortReply(text, mood, previous) {
   // A direct answer accepts only the most recent offer.
   if (previous.offeredTopic && ['yes', 'okay', 'more'].includes(intent)) {
     const offered = previous.offeredTopic
-    return { topic: offered, reply: pickTopicReply(conversation[offered], mood) }
+    return withFollowUp({ topic: offered, reply: pickTopicReply(conversation[offered], mood) }, mood, previous)
   }
 
   if ((intent === 'interesting' || intent === 'unsure') && followUp) {
@@ -61,16 +88,24 @@ function shortReply(text, mood, previous) {
   }
 
   if (['why', 'really', 'more', 'yes'].includes(intent) && topic && !socialTopics.has(topic)) {
-    if (followUp && !previous.detailGiven) {
-      return { topic, reply: pickRandom(introductions[tone]) + ' ' + followUp.detail, detailGiven: true }
+    if (followUp?.detail && !previous.detailGiven) {
+      return withFollowUp({
+        topic,
+        reply: pickRandom(introductions[tone]) + ' ' + followUp.detail,
+        detailGiven: true
+      }, mood, previous)
     }
     // With no authored reason, ask which point they mean instead of inventing a motive.
     if (intent !== 'why') {
-      return { topic, reply: pickTopicReply(conversation[topic], mood, previous.reply), detailGiven: previous.detailGiven }
+      return withFollowUp({
+        topic,
+        reply: pickTopicReply(conversation[topic], mood, previous.reply),
+        detailGiven: previous.detailGiven
+      }, mood, previous)
     }
   }
 
   return { topic, reply, detailGiven: previous.detailGiven }
 }
 
-module.exports = { pickRandom, pickTopicReply, shortReply }
+module.exports = { pickRandom, pickTopicReply, shortReply, withFollowUp }

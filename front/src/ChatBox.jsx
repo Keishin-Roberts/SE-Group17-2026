@@ -168,7 +168,10 @@ function ChatBox(props) {
         // Give user messages time to show blue ticks; timer replies need no tick delay.
         if (newMessage) await new Promise(resolve => setTimeout(resolve, 200))
 
-        replyText = data.reply
+        // Show Steve's optional follow-up in the same message bubble.
+        replyText = typeof data.followUp === 'string' && data.followUp.trim()
+            ? data.reply + ' ' + data.followUp
+            : data.reply
         // Steve's final reply when he leaves, the input closes after it is shown.
         sessionEndsWithReply = data.ended === true
     } catch (error) {
