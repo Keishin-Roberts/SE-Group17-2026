@@ -2620,6 +2620,22 @@
     },
     "mood": 3
   },
+  "ipados": {
+    "keywords": [
+      "ipados",
+      "ipad os"
+    ],
+    "replies": [
+      "Apple introduced iPadOS in 2019, after my lifetime. It builds on iOS with features designed for the iPad.",
+      "iPadOS was introduced in 2019, after my lifetime. I worked on the original iPad, but I cannot claim personal experience with its later operating system."
+    ],
+    "moodReplies": {
+      "positive": ["Apple introduced iPadOS in 2019, after my lifetime. Building on iOS for the larger iPad screen is an interesting direction.", "iPadOS arrived in 2019, years after my time at Apple. I cared deeply about the original iPad experience, but that later software belongs to the teams that built it."],
+      "neutral": ["iPadOS is Apple's operating system for the iPad. It was introduced in 2019, after my lifetime, and builds on iOS.", "Apple introduced iPadOS in 2019, after my lifetime, to support features designed specifically for the iPad."],
+      "negative": ["Let's get the timeline right. Apple introduced iPadOS in 2019, after my death. I can discuss the original iPad from experience.", "iPadOS arrived in 2019, after my lifetime. It builds on iOS for the iPad. Don't confuse my work on the original tablet with that later software."]
+    },
+    "mood": 1
+  },
   "retina display": {
     "keywords": [
       "retina",

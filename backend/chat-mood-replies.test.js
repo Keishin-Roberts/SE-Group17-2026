@@ -191,7 +191,8 @@ test('historical replies include key facts at every mood', () => {
     ['calligraphy', [/art of forming letters/i, /mac/i]],
     ['ipod', [/2001/]],
     ['iphone launch', [/9 january 2007/i, /29 june 2007/i]],
-    ['app store', [/2008/]]
+    ['app store', [/2008/]],
+    ['ipados', [/2019/, /after my (?:lifetime|death|time at Apple)/i]]
   ]
   for (const [topic, expected] of facts) {
     for (const [mood, replies] of Object.entries(conversation[topic].moodReplies)) {
@@ -232,6 +233,24 @@ test('chat selects mood replies and preserves existing fallbacks and handling', 
   }
 
   try {
+    // iPadOS is a later operating system, not a claim about Jobs's own work.
+    for (const startingMood of [25, 50, 75]) {
+      for (const question of ['iPadOS', 'What is iPadOS?', 'Tell me about iPad OS', 'How is iPadOS different from the iPad?']) {
+        const sessionId = sessionAtMood(startingMood)
+        const answer = await send(question, sessionId)
+        assert.ok(conversation.ipados.moodReplies[getReplyTone(startingMood)].includes(answer.reply), question)
+        assert.match(answer.reply, /2019/)
+        assert.match(answer.reply, /after my (?:lifetime|death|time at Apple)/i)
+        assert.equal(answer.mood, startingMood + conversation.ipados.mood)
+        assert.equal(answer.followUp, followUps.ipados.question)
+        const accepted = await send('yes', sessionId)
+        assert.ok(conversation.ipad.moodReplies[getReplyTone(answer.mood)].includes(accepted.reply))
+        assert.equal(accepted.mood, answer.mood)
+      }
+      const original = await send('Tell me about the original iPad', sessionAtMood(startingMood))
+      assert.ok(conversation.ipad.moodReplies[getReplyTone(startingMood)].includes(original.reply))
+    }
+
     // Steve initiates a follow-up after an ordinary answer, and "yes" accepts it.
     for (const initialMood of [25, 50, 75]) {
       const appleSession = sessionAtMood(initialMood)

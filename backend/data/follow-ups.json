@@ -192,6 +192,11 @@
   "gorilla glass": {"question":"Want to hear how we approached the iPhone as a complete product?","next":"iphone"},
   "app store": {"question":"Want to hear more about the device behind that ecosystem?","next":"iphone"},
   "ipad": {"question":"Want to hear about the touch technology that made the interface possible?","next":"multitouch"},
+  "ipados": {
+    "detail": "Apple previewed iPadOS in 2019 as a distinct name for software tailored to the iPad, with changes such as improved multitasking on its larger display. That was after my lifetime.",
+    "question": "Want to hear what we were trying to achieve with the original iPad?",
+    "next": "ipad"
+  },
   "retina display": {"question":"Want to talk about how display quality affects the whole user experience?","next":"design"},
   "facetime": {"question":"Want to hear about the iPhone more generally?","next":"iphone"},
   "antennagate": {"question":"Want to discuss what can be learned when a product has problems?","next":"failure"},
