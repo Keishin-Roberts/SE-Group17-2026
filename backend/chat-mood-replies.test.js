@@ -3,7 +3,7 @@ const { randomUUID } = require('node:crypto')
 const { test } = require('node:test')
 const express = require('express')
 const chatRoute = require('./routes/chat')
-const { changeMood, endSession } = require('./mood')
+const { changeMood, endSession, getLastTurn } = require('./mood')
 const conversation = require('./data/conversation.json')
 const ideas = require('./data/ideas.json')
 const inactivity = require('./data/inactivity.json')
@@ -60,6 +60,7 @@ test('later Apple topics offer only a related subject Jobs knew', () => {
     for (const reply of [...entry.replies, ...Object.values(entry.moodReplies).flat()]) {
       assert.match(reply, afterHisLifetime, topic)
       assert.doesNotMatch(reply, /\?|\b20(?:1[2-9]|[2-9]\d)\b/, topic)
+      assert.doesNotMatch(reply, /\b(?:IPadOS|WatchOS|VisionOS)\b/, topic)
     }
   }
 })
@@ -348,6 +349,53 @@ test('chat selects mood replies and preserves existing fallbacks and handling', 
         assert.ok(linked.moodReplies[getReplyTone(answer.mood)].includes(accepted.reply), question)
         assert.equal(accepted.mood, answer.mood)
       }
+    }
+
+    // A named feature can be more specific than the longer device name.
+    const overlappingNames = [
+      ['What does Fitness+ do with an Apple Watch?', 'apple fitness plus'],
+      ['How does USB-C work on an iPhone 15?', 'iphone usb c'],
+      ['Did you design the MacBook Air M2?', 'apple silicon'],
+      ['What was your role in the M1 Mac transition?', 'apple silicon'],
+      ['What did watchOS add to the Apple Watch?', 'watchos'],
+      ['What does visionOS do on Vision Pro?', 'visionos'],
+      ['Can I use Face ID to unlock an iPhone 15 Pro?', 'face id'],
+      ['How does Touch ID work on the iPhone SE?', 'touch id'],
+      ['How does Apple Pay work with an Apple Watch?', 'apple pay'],
+      ['Can I watch Apple TV+ on Apple TV 4K?', 'apple tv plus'],
+      ['Can I use Face ID on an iPad Pro?', 'face id'],
+      ['Can an AirTag work with an iPhone 15?', 'airtag'],
+      ['How do I connect AirPods to my iPhone 15?', 'airpods'],
+      ['What is the M-series?', 'apple silicon'],
+      ['What is the M4 Pro?', 'apple silicon'],
+      ['Tell me about the MacBook Air from 2008', 'macbook air'],
+      ['How did you design the first Macintosh?', 'macintosh'],
+      ['How does Apple Maps show traffic on the M1 motorway?', 'apple maps']
+    ]
+    for (const model of ['M1', 'M2', 'M3', 'M4', 'M5']) {
+      overlappingNames.push([model, 'apple silicon'])
+    }
+    for (const [question, topic] of overlappingNames) {
+      for (const mood of [25, 50, 75]) {
+        const sessionId = sessionAtMood(mood)
+        const data = await send(question, sessionId)
+        assert.equal(getLastTurn(sessionId).topic, topic, question)
+        assert.ok(conversation[topic].moodReplies[getReplyTone(mood)].includes(data.reply), question)
+        assert.equal(data.followUp, followUps[topic].question, question)
+      }
+    }
+
+    for (const question of [
+      'Do you know the M1 motorway?',
+      'What did the M5 motorway connect?',
+      'Where is the junction for the M4?',
+      'Tell me about the BMW M Series'
+    ]) {
+      const sessionId = sessionAtMood(50)
+      const answer = await send(question, sessionId)
+      assert.equal(getLastTurn(sessionId).topic, null, question)
+      assert.equal(answer.followUp, undefined, question)
+      assert.equal(answer.mood, 45, question)
     }
 
     // Rephrasing or repeating a later product question keeps its related historical offer.

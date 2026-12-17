@@ -68,6 +68,66 @@ test('a warning preserves mood and withdrawal then ends the session at zero', as
   })
 })
 
+test('invalid chat inputs and session IDs return JSON errors without changing mood', async () => {
+  await withServer(async (send, base) => {
+    const sessionId = sessionAtMood(45)
+    const post = (path, body) => fetch(base + path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    })
+
+    for (const message of [undefined, null, 42, { text: 'Apple' }, '  ']) {
+      const result = await send(message, sessionId)
+      assert.equal(result.status, 400)
+      assert.equal(result.data.error, 'Message must be a non-empty string')
+    }
+
+    const withoutBody = await fetch(base + '/chat', { method: 'POST' })
+    assert.equal(withoutBody.status, 400)
+    assert.equal((await withoutBody.json()).error, 'Message must be a non-empty string')
+
+    for (const invalidId of ['', ' ', null, [], 42]) {
+      const chat = await send('Apple', invalidId)
+      assert.equal(chat.status, 400)
+      assert.equal(chat.data.error, 'Invalid session ID')
+      const reset = await post('/mood/reset', { sessionId: invalidId })
+      assert.equal(reset.status, 400)
+      assert.equal((await reset.json()).error, 'Invalid session ID')
+    }
+
+    for (const path of ['/mood?sessionId=', '/mood?sessionId=a&sessionId=b']) {
+      const mood = await fetch(base + path)
+      assert.equal(mood.status, 400)
+      assert.equal((await mood.json()).error, 'Invalid session ID')
+    }
+
+    const mood = await fetch(base + '/mood?sessionId=' + sessionId)
+    assert.deepEqual(await mood.json(), { mood: 45, ended: false })
+
+    const punctuation = await send("Tell me about Apple's R&D. Could it cost $300?", sessionId)
+    assert.equal(punctuation.status, 200)
+    assert.equal(typeof punctuation.data.reply, 'string')
+  })
+})
+
+test('chat accepts 150 characters and rejects 151 without changing mood', async () => {
+  await withServer(async (send, base) => {
+    const sessionId = sessionAtMood(50)
+    const atLimit = 'Apple ' + 'x'.repeat(143) + '🙂'
+    const tooLong = await send(atLimit + '!', sessionId)
+    assert.equal(tooLong.status, 400)
+    assert.equal(tooLong.data.error, 'Messages can contain up to 150 characters.')
+
+    const mood = await fetch(base + '/mood?sessionId=' + sessionId)
+    assert.deepEqual(await mood.json(), { mood: 50, ended: false })
+
+    const accepted = await send(' ' + atLimit + ' ', sessionId)
+    assert.equal(accepted.status, 200)
+    assert.equal(typeof accepted.data.reply, 'string')
+  })
+})
+
 test('withdrawal requires a warning and an accepted message starts a new cycle', async () => {
   await withServer(async send => {
     const sessionId = sessionAtMood(50)

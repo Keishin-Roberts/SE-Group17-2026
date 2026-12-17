@@ -8,6 +8,11 @@ const MAX_MOOD = 100
 // Each chat has its own conversation history, mood, idea decks and inactivity state.
 const sessions = new Map()
 
+// Older clients can omit the identifier. Provided IDs must be non-empty strings.
+function parseSessionId(value = 'default') {
+  return typeof value === 'string' && value.trim() ? value : null
+}
+
 /**
  * Returns the state object for a given sessionId, creating one if it does not exist yet.
  */
@@ -133,6 +138,6 @@ function resetMood(sessionId = 'default') {
 }
 
 module.exports = {
-  getMood, isSessionEnded, endSession, changeMood, getLastTurn, setLastTurn,
+  parseSessionId, getMood, isSessionEnded, endSession, changeMood, getLastTurn, setLastTurn,
   drawIdea, resetMood, hasInactivityWarning, setInactivityWarning
 }

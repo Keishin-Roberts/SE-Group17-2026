@@ -3,14 +3,20 @@ import { getMoodLevel } from './moodLevel.js'
 // Display the status badge and its reset control.
 function MoodStatus(props) {
     const level = getMoodLevel(props.mood)
-    const colour = props.isOnline ? level.badgeClass : 'mood-offline'
+    let colour = 'mood-offline'
+    let status = 'Steve Jobs is offline'
+
+    if (props.isOnline) {
+        colour = props.sessionEnded ? 'mood-neutral' : level.badgeClass
+        status = props.sessionEnded
+            ? 'Backend online · Steve Jobs has left'
+            : `Steve Jobs is online · ${level.label}`
+    }
 
     return (
         <div className="mood-controls">
             <div className={`mood-status ${colour}`} role="status">
-                {props.isOnline
-                    ? `Steve Jobs is online · ${level.label}`
-                    : 'Steve Jobs is offline'}
+                {status}
             </div>
 
             <button

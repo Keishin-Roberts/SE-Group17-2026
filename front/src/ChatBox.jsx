@@ -4,9 +4,11 @@ import ChatForm from './ChatForm.jsx'
 import useInactivityTimer, { WARNING_MESSAGE, WITHDRAWAL_MESSAGE } from './InactivityTimer.jsx'
 
 const CHAT_REQUEST_TIMEOUT_MS = 10000
+const MAX_MESSAGE_LENGTH = 150
 
 function ChatBox(props) {
     const [draft, setDraft] = useState('')
+    const [inputError, setInputError] = useState('')
     // Wait for a confirmed connection before Steve joins the conversation.
     const [messages, setMessages] = useState([])
     const historyRef = useRef(null)
@@ -26,6 +28,7 @@ function ChatBox(props) {
     })
 
     function handleDraftChange(value) {
+        setInputError('')
         activityVersion.current += 1
         resetTimeoutCount()
         setDraft(value)
@@ -70,13 +73,18 @@ function ChatBox(props) {
     if (props.ended || !props.isOnline) return
 
     const isTimer = sender === 'timer'
-    const invalidChars = ['@', '#', '$', '%', '^', '&', '*']
-
     const text = isTimer ? timerMessage : draft.trim()
     if (text === '') return
+    if (Array.from(text).length > MAX_MESSAGE_LENGTH) {
+        setInputError(`Messages can contain up to ${MAX_MESSAGE_LENGTH} characters.`)
+        return
+    }
 
-    if (!isTimer && invalidChars.some(char => text.includes(char))) 
-        return alert('Your message contains invalid characters. Please remove them and try again.')
+    // The two standalone timer messages are reserved. Punctuation within a question is allowed.
+    if (!isTimer && (text === WARNING_MESSAGE || text === WITHDRAWAL_MESSAGE)) {
+        setInputError('That symbol is reserved for chat controls. Enter a question or message.')
+        return
+    }
 
     // A real message means the user is back, so Steve may nudge them again later
     if (!isTimer) {
@@ -227,11 +235,13 @@ function ChatBox(props) {
                 <MessageList message={messages} isOnline={props.isOnline} />
             </div>
             <ChatForm
-            draft={draft}
-            setDraft={handleDraftChange}
-            handleSubmit={handleSubmit}
-            disabled={props.ended || !props.isOnline}
+                draft={draft}
+                setDraft={handleDraftChange}
+                handleSubmit={handleSubmit}
+                disabled={props.ended || !props.isOnline}
+                error={inputError}
             />
+            {inputError && <p className="chat-input-error" id="chat-input-error" role="alert">{inputError}</p>}
             {props.ended && (
                 <div className="session-ended" role="status">
                     <p>Steve Jobs has left. Start a new session to continue.</p>

@@ -1,7 +1,51 @@
+const iphoneTopics = ['iphone', 'iphone launch', 'iphone 4s', 'modern iphone']
+const ipadTopics = ['ipad', 'ipad pro', 'later ipad']
+const mobileDevices = [...iphoneTopics, ...ipadTopics]
+const appleFeatureRules = [
+  { topic: 'watchos', devices: ['apple watch'], phrase: /\bwatch\s?os\b/ },
+  { topic: 'apple fitness plus', devices: ['apple watch'], phrase: /\bfitness(?:\+(?!\w)|\s+plus\b)/ },
+  { topic: 'visionos', devices: ['vision pro'], phrase: /\bvision\s?os\b/ },
+  { topic: 'iphone usb c', devices: iphoneTopics, phrase: /\busb[-‑–\s]+c\b/ },
+  { topic: 'face id', devices: mobileDevices, phrase: /\bface\s?id\b/ },
+  { topic: 'touch id', devices: mobileDevices, phrase: /\btouch\s?id\b/ },
+  { topic: 'apple pay', devices: [...mobileDevices, 'apple watch'], phrase: /\bapple\s?pay\b/ },
+  { topic: 'apple tv plus', devices: ['apple tv', 'later apple tv'], phrase: /\bapple\s?tv(?:\+(?!\w)|\s+(?:plus|subscription|streaming)\b)/ },
+  { topic: 'airtag', devices: mobileDevices, phrase: /\bair\s?tags?\b/ },
+  { topic: 'airpods', devices: mobileDevices, phrase: /\bair\s?pods?\b/ }
+]
+const chipCompatibleTopics = [
+  'apple', 'apple silicon', 'intel', 'macintosh', 'macbook air', 'laptop', 'imac',
+  'mac studio', 'ipad pro', 'later ipad'
+]
+
+function matchAppleProduct(text, matchedTopic) {
+  // Prefer a named feature, service or accessory to the device it works with.
+  const feature = appleFeatureRules.find(rule =>
+    rule.devices.includes(matchedTopic) && rule.phrase.test(text))
+  if (feature) return feature.topic
+
+  if (matchedTopic !== null && !chipCompatibleTopics.includes(matchedTopic)) return null
+
+  // Short labels can name car models and roads. Accept a bare chip question,
+  // or require Apple hardware or processor context in a longer message.
+  const chipOnly = /^(?:(?:what is|what's|tell me about|explain)\s+(?:the\s+)?)?(?:m[1-5](?:\s+(?:pro|max|ultra))?|m[-\s]series)[?.!]*$/
+  if (chipOnly.test(text)) return 'apple silicon'
+
+  const chipName = /\b(?:m[1-5]|m[-\s]series)\b/
+  const hardware = /\b(?:apple|macs?|macintosh|macbooks?|imacs?|ipads?|chips?|processors?|cpus?|silicon)\b/
+  const transport = /\b(?:motorways?|highways?|freeways?|junctions?|bmw)\b/
+  if (chipName.test(text) && hardware.test(text) && !transport.test(text)) return 'apple silicon'
+
+  return null
+}
+
 // Recognise a few combinations of meaning that a single keyword cannot express.
 // Return null when the words do not provide enough context.
 function matchIntent(message, matchedTopic) {
   const text = message.toLowerCase()
+  const appleProduct = matchAppleProduct(text, matchedTopic)
+  if (appleProduct) return appleProduct
+
   // NeXT can appear alongside Apple. Require a founding verb close to "next";
   // the word "next" alone is not enough to identify the company.
   const startsNextCompany = /\b(?:start|started|found|founded|create|created)\s+(?:(?:a|the)\s+company\s+(?:called\s+)?)?next\b/.test(text)

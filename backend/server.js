@@ -8,6 +8,12 @@ app.use(cors())
 
 // Turn JSON request bodies into req.body objects
 app.use(express.json())
+app.use((error, req, res, next) => {
+  if (error.type === 'entity.parse.failed') {
+    return res.status(400).json({ error: 'Invalid JSON request body' })
+  }
+  next(error)
+})
 
 // GET / - quick check that the server is up
 app.get('/', (req, res) => {

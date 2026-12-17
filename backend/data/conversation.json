@@ -2623,20 +2623,20 @@
       "ipad os"
     ],
     "replies": [
-      "IPadOS came out after my death.",
+      "iPadOS came out after my death.",
       "That came after my time. I can speak about what we built while I was there."
     ],
     "moodReplies": {
       "positive": [
-        "IPadOS came after my time. I'd be glad to talk about the work I knew.",
+        "iPadOS came after my time. I'd be glad to talk about the work I knew.",
         "That came after my death. There's a related story I can tell from experience."
       ],
       "neutral": [
-        "IPadOS came out after my death.",
+        "iPadOS came out after my death.",
         "That came after my time. I can speak about what we built while I was there."
       ],
       "negative": [
-        "IPadOS came out after my death. Stick to the work I knew firsthand.",
+        "iPadOS came out after my death. Stick to the work I knew firsthand.",
         "That was released after my time. Keep to what I worked on."
       ]
     },
@@ -2677,20 +2677,20 @@
       "apple watch software"
     ],
     "replies": [
-      "WatchOS came out after my death.",
+      "watchOS came out after my death.",
       "That came after my time. I can speak about what we built while I was there."
     ],
     "moodReplies": {
       "positive": [
-        "WatchOS came after my time. I'd be glad to talk about the work I knew.",
+        "watchOS came after my time. I'd be glad to talk about the work I knew.",
         "That came after my death. There's a related story I can tell from experience."
       ],
       "neutral": [
-        "WatchOS came out after my death.",
+        "watchOS came out after my death.",
         "That came after my time. I can speak about what we built while I was there."
       ],
       "negative": [
-        "WatchOS came out after my death. Stick to the work I knew firsthand.",
+        "watchOS came out after my death. Stick to the work I knew firsthand.",
         "That was released after my time. Keep to what I worked on."
       ]
     },
@@ -2763,20 +2763,20 @@
       "vision pro software"
     ],
     "replies": [
-      "VisionOS came out after my death.",
+      "visionOS came out after my death.",
       "That came after my time. I can speak about what we built while I was there."
     ],
     "moodReplies": {
       "positive": [
-        "VisionOS came after my time. I'd be glad to talk about the work I knew.",
+        "visionOS came after my time. I'd be glad to talk about the work I knew.",
         "That came after my death. There's a related story I can tell from experience."
       ],
       "neutral": [
-        "VisionOS came out after my death.",
+        "visionOS came out after my death.",
         "That came after my time. I can speak about what we built while I was there."
       ],
       "negative": [
-        "VisionOS came out after my death. Stick to the work I knew firsthand.",
+        "visionOS came out after my death. Stick to the work I knew firsthand.",
         "That was released after my time. Keep to what I worked on."
       ]
     },
@@ -2787,17 +2787,10 @@
       "apple silicon",
       "apple silicon mac",
       "mac apple silicon",
-      "m series",
-      "m-series",
       "m series chip",
       "m-series chip",
       "apple processor",
       "mac chip",
-      "m1",
-      "m2",
-      "m3",
-      "m4",
-      "m5",
       "m1 chip",
       "m2 chip",
       "m3 chip",

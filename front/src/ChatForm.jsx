@@ -12,6 +12,8 @@ function ChatForm(props) {
                 placeholder="Type your question..."
                 value={props.draft}
                 disabled={props.disabled}
+                aria-invalid={Boolean(props.error)}
+                aria-describedby={props.error ? 'chat-input-error' : undefined}
                 onChange={event => props.setDraft(event.target.value)}
             />
             <button type="submit" disabled={props.disabled}>

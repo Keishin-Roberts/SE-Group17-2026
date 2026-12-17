@@ -305,6 +305,12 @@ select{
   cursor: not-allowed;
 }
 
+.chat-input-error {
+  margin: 8px 0 0;
+  color: light-dark(#991b1b, #ffb7c1);
+  font-size: 0.85rem;
+}
+
 .session-ended {
   margin-top: 12px;
 }

@@ -1,6 +1,6 @@
 const express = require('express')
 const {
-  getMood, isSessionEnded, endSession, changeMood, getLastTurn, setLastTurn,
+  parseSessionId, getMood, isSessionEnded, endSession, changeMood, getLastTurn, setLastTurn,
   drawIdea, hasInactivityWarning, setInactivityWarning
 } = require('../mood')
 const { getReplyTone } = require('../chat-policy')
@@ -9,6 +9,7 @@ const { findClosestKeyword } = require('../spelling')
 const { matchIntent, wantsIdea } = require('../intent-matcher')
 
 const router = express.Router()
+const MAX_MESSAGE_LENGTH = 150
 
 // Topics: { "topic": { "keywords": [...], "replies": [...], "mood": number } }
 const conversation = require('../data/conversation.json')
@@ -176,12 +177,21 @@ function makeComplaint(keyword, mood) {
  * When Jobs leaves: { reply: "parting line", mood: 0, ended: true }
  */
 router.post('/', (req, res) => {
+  const { message, sessionId: requestedSessionId } = req.body ?? {}
+  const text = typeof message === 'string' ? message.trim() : ''
+  if (!text) {
+    return res.status(400).json({ error: 'Message must be a non-empty string' })
+  }
+  if (Array.from(text).length > MAX_MESSAGE_LENGTH) {
+    return res.status(400).json({ error: `Messages can contain up to ${MAX_MESSAGE_LENGTH} characters.` })
+  }
+  const sessionId = parseSessionId(requestedSessionId)
+  if (sessionId === null) return res.status(400).json({ error: 'Invalid session ID' })
+
   // Lower case so "iPhone" and "iphone" both match
-  const userMessage = (req.body.message || '').toLowerCase().replace(/’/g, "'").replace(/\s+/g, ' ').trim()
+  const userMessage = text.toLowerCase().replace(/’/g, "'").replace(/\s+/g, ' ')
   // A final question mark or full stop does not make it a new question.
   const repeatText = userMessage.trim().replace(/\s+/g, ' ').replace(/[?.!]+$/, '').trim()
-  const sessionId = req.body.sessionId || 'default'
-
   if (isSessionEnded(sessionId)) {
     return res.status(409).json({ error: 'Session ended', ended: true })
   }
