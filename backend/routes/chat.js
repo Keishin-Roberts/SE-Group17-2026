@@ -4,7 +4,7 @@ const {
   drawIdea, hasInactivityWarning, setInactivityWarning
 } = require('../mood')
 const { getReplyTone } = require('../chat-policy')
-const { pickRandom, pickTopicReply, shortReply, withFollowUp } = require('../chat-replies')
+const { pickRandom, pickTopicReply, shortReply, withFollowUp, hasHistoricalRedirect } = require('../chat-replies')
 const { findClosestKeyword } = require('../spelling')
 const { matchIntent, wantsIdea } = require('../intent-matcher')
 
@@ -101,8 +101,10 @@ function containsKeyword(message, keyword) {
   if (keyword === '@' || keyword === '#') {
     return message === keyword
   }
-  // \b means the start or end of a word
-  const pattern = new RegExp('\\b' + keyword + 's?\\b')
+  // Product punctuation is literal. A name like "apple tv+" ends in punctuation.
+  const escaped = keyword.replace(/[.*+?^$(){}|[\]\\]/g, '\\$&')
+  const plural = /\w$/.test(keyword) ? 's?' : ''
+  const pattern = new RegExp('\\b' + escaped + plural + '(?!\\w)')
   return pattern.test(message)
 }
 
@@ -262,7 +264,11 @@ router.post('/', (req, res) => {
     moodChange = defaultResponse.mood
   } else if (topic === previous.topic && repeatText === previous.message) {
     // Only an identical consecutive question gets the repeat penalty.
-    reply = pickRandom(repeatPrompts[getReplyTone(getMood(sessionId))])
+    // Keep the historical offer available for a later product.
+    answeredTopic = hasHistoricalRedirect(topic)
+    reply = answeredTopic
+      ? pickTopicReply(conversation[topic], currentMood, previous.reply)
+      : pickRandom(repeatPrompts[getReplyTone(currentMood)])
     moodChange = -REPEAT_PENALTY
   } else if (typo) {
     // Suggest the recognised word before answering and applying the typo penalty.

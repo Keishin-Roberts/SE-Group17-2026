@@ -87,6 +87,10 @@ const openQuestions = {
 }
 const quietTopics = new Set(['no-response', 'double-no-response'])
 
+function hasHistoricalRedirect(topic) {
+  return followUps[topic]?.historicalRedirect === true
+}
+
 /**
  * Add one optional question after a factual reply. A linked question records
  * its destination so the next short answer can continue the conversation.
@@ -98,7 +102,8 @@ function withFollowUp(turn, mood, previous = {}) {
   }
 
   const linked = followUps[topic]
-  if (linked && linked.question !== previous.followUp) {
+  // Keep the historical destination even when the user rephrases the question.
+  if (linked && (hasHistoricalRedirect(topic) || linked.question !== previous.followUp)) {
     return { ...turn, followUp: linked.question, offeredTopic: linked.next }
   }
 
@@ -194,4 +199,4 @@ function shortReply(text, mood, previous) {
   return { topic, reply, detailGiven: previous.detailGiven }
 }
 
-module.exports = { pickRandom, pickTopicReply, shortReply, withFollowUp }
+module.exports = { pickRandom, pickTopicReply, shortReply, withFollowUp, hasHistoricalRedirect }

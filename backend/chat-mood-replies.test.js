@@ -13,6 +13,57 @@ const { shortReply, withFollowUp } = require('./chat-replies')
 const shortReplies = require('./data/short-replies.json')
 const followUps = require('./data/follow-ups.json')
 
+const historicalRedirectTargets = {
+  "ipados": "ipad",
+  "apple watch": "iphone",
+  "watchos": "multitouch",
+  "airpods": "ipod",
+  "vision pro": "macintosh",
+  "visionos": "xerox parc",
+  "apple silicon": "intel",
+  "apple intelligence": "siri",
+  "apple pay": "privacy",
+  "apple music": "itunes",
+  "touch id": "iphone",
+  "face id": "privacy",
+  "apple pencil": "multitouch",
+  "ipad pro": "ipad",
+  "airtag": "privacy",
+  "homepod": "ipod",
+  "apple tv plus": "apple tv",
+  "apple arcade": "app store",
+  "apple fitness plus": "ipod",
+  "apple maps": "iphone",
+  "swift programming": "app store",
+  "dynamic island": "design",
+  "modern iphone": "iphone launch",
+  "iphone usb c": "iphone",
+  "iphone 4s": "siri",
+  "later ipad": "ipad",
+  "later apple tv": "apple tv",
+  "mac studio": "macintosh",
+  "icloud": "mobileme",
+}
+const afterHisLifetime = /after my (?:time|death)|before I died\. It went on sale afterward|I died before it went live/i
+
+test('later Apple topics offer only a related subject Jobs knew', () => {
+  const redirects = Object.keys(followUps).filter(topic => followUps[topic].historicalRedirect)
+  assert.deepEqual(redirects.sort(), Object.keys(historicalRedirectTargets).sort())
+
+  for (const [topic, target] of Object.entries(historicalRedirectTargets)) {
+    const followUp = followUps[topic]
+    assert.equal(followUp.next, target, topic)
+    assert.equal(followUp.detail, undefined, topic)
+    assert.ok(!followUps[target].historicalRedirect, topic)
+
+    const entry = conversation[topic]
+    for (const reply of [...entry.replies, ...Object.values(entry.moodReplies).flat()]) {
+      assert.match(reply, afterHisLifetime, topic)
+      assert.doesNotMatch(reply, /\?|\b20(?:1[2-9]|[2-9]\d)\b/, topic)
+    }
+  }
+})
+
 test('every knowledge topic has a valid, answerable follow-up in each mood', () => {
   const excluded = new Set(['greeting', 'how are you', 'goodbye', 'thanks', 'sorry', 'compliment', 'insult', 'joke', 'no-response', 'double-no-response'])
   for (const [topic, entry] of Object.entries(conversation)) {
@@ -191,8 +242,7 @@ test('historical replies include key facts at every mood', () => {
     ['calligraphy', [/art of forming letters/i, /mac/i]],
     ['ipod', [/2001/]],
     ['iphone launch', [/9 january 2007/i, /29 june 2007/i]],
-    ['app store', [/2008/]],
-    ['ipados', [/2019/, /after my (?:lifetime|death|time at Apple)/i]]
+    ['app store', [/2008/]]
   ]
   for (const [topic, expected] of facts) {
     for (const [mood, replies] of Object.entries(conversation[topic].moodReplies)) {
@@ -233,14 +283,13 @@ test('chat selects mood replies and preserves existing fallbacks and handling', 
   }
 
   try {
-    // iPadOS is a later operating system, not a claim about Jobs's own work.
+    // iPadOS redirects to the original iPad in every mood.
     for (const startingMood of [25, 50, 75]) {
       for (const question of ['iPadOS', 'What is iPadOS?', 'Tell me about iPad OS', 'How is iPadOS different from the iPad?']) {
         const sessionId = sessionAtMood(startingMood)
         const answer = await send(question, sessionId)
         assert.ok(conversation.ipados.moodReplies[getReplyTone(startingMood)].includes(answer.reply), question)
-        assert.match(answer.reply, /2019/)
-        assert.match(answer.reply, /after my (?:lifetime|death|time at Apple)/i)
+        assert.match(answer.reply, afterHisLifetime)
         assert.equal(answer.mood, startingMood + conversation.ipados.mood)
         assert.equal(answer.followUp, followUps.ipados.question)
         const accepted = await send('yes', sessionId)
@@ -249,6 +298,104 @@ test('chat selects mood replies and preserves existing fallbacks and handling', 
       }
       const original = await send('Tell me about the original iPad', sessionAtMood(startingMood))
       assert.ok(conversation.ipad.moodReplies[getReplyTone(startingMood)].includes(original.reply))
+    }
+
+    const modernQuestions = [
+      ['Why did Apple make the Apple Watch when people already had an iPhone?', 'apple watch'],
+      ["How is watchOS different from the iPhone's software?", 'watchos'],
+      ['What do AirPods Pro do when paired with an iPhone?', 'airpods'],
+      ['Can you explain how Apple Vision Pro works?', 'vision pro'],
+      ['How does visionOS display an app window?', 'visionos'],
+      ['Why did Apple move the Mac from Intel to M1 chips?', 'apple silicon'],
+      ['What does Apple Intelligence do on the Mac?', 'apple intelligence'],
+      ['How does Apple Pay work on an iPhone?', 'apple pay'],
+      ['How is Apple Music different from buying songs on iTunes?', 'apple music'],
+      ['How does Touch ID work on iPhone SE?', 'touch id'],
+      ['What is Face ID on iPhone X?', 'face id'],
+      ['Why did Apple introduce the Apple Pencil for iPad Pro?', 'apple pencil'],
+      ['What made the iPad Pro different from the original iPad?', 'ipad pro'],
+      ['Can an AirTag help me find my keys?', 'airtag'],
+      ['Why put Siri in the HomePod?', 'homepod'],
+      ['How did Apple TV+ differ from the original Apple TV box?', 'apple tv plus'],
+      ['What do you get with an Apple Arcade subscription?', 'apple arcade'],
+      ['How does Fitness+ work with Apple Watch?', 'apple fitness plus'],
+      ['When did the first iPhone get Apple Maps?', 'apple maps'],
+      ['Why did Apple introduce the Swift programming language?', 'swift programming'],
+      ['What is the Dynamic Island on the iPhone 14 Pro?', 'dynamic island'],
+      ['Were you involved when Apple launched the iPhone 5?', 'modern iphone'],
+      ['Why did Apple put USB‑C on the iPhone 15?', 'iphone usb c'],
+      ['Tell me about iPhone 4S', 'iphone 4s'],
+      ['Did you ever use the iPad mini?', 'later ipad'],
+      ['What is different about the iPad Air?', 'later ipad'],
+      ['What can the Apple TV 4K do?', 'later apple tv'],
+      ['What do you think of the Mac Studio?', 'mac studio'],
+      ['When did iCloud launch?', 'icloud']
+    ]
+    for (const [question, topic] of modernQuestions) {
+      for (const mood of [25, 50, 75]) {
+        const sessionId = sessionAtMood(mood)
+        const answer = await send(question, sessionId)
+        assert.ok(conversation[topic].moodReplies[getReplyTone(mood)].includes(answer.reply),
+          [question, mood, answer.reply].join(' | '))
+        assert.match(answer.reply, afterHisLifetime)
+        assert.equal(answer.mood, mood + conversation[topic].mood)
+        assert.equal(answer.followUp, followUps[topic].question)
+        const why = await send('why?', sessionId)
+        assert.ok(why.reply.endsWith(followUps[topic].question), why.reply)
+        assert.equal(why.mood, answer.mood)
+        const accepted = await send('yes', sessionId)
+        const linked = conversation[followUps[topic].next]
+        assert.ok(linked.moodReplies[getReplyTone(answer.mood)].includes(accepted.reply), question)
+        assert.equal(accepted.mood, answer.mood)
+      }
+    }
+
+    // Rephrasing or repeating a later product question keeps its related historical offer.
+    for (const [topic, target] of Object.entries(historicalRedirectTargets)) {
+      const question = conversation[topic].keywords[0]
+      for (const startingMood of [25, 50, 75]) {
+        for (const secondQuestion of ['Tell me about ' + question, question]) {
+          const sessionId = sessionAtMood(startingMood)
+          const first = await send(question, sessionId)
+          assert.equal(first.followUp, followUps[topic].question, topic)
+
+          const second = await send(secondQuestion, sessionId)
+          const description = [topic, startingMood, secondQuestion].join(' | ')
+          assert.ok(conversation[topic].moodReplies[getReplyTone(first.mood)].includes(second.reply), description)
+          assert.equal(second.followUp, first.followUp, description)
+          const moodChange = secondQuestion === question ? -5 : conversation[topic].mood
+          assert.equal(second.mood, first.mood + moodChange, description)
+
+          const accepted = await send('yes', sessionId)
+          assert.ok(conversation[target].moodReplies[getReplyTone(second.mood)].includes(accepted.reply), description)
+          assert.equal(accepted.mood, second.mood, description)
+        }
+      }
+    }
+
+    for (const [question, topic] of [
+      ['Tell me about the original Apple TV', 'apple tv'],
+      ['What is the Apple TV subscription?', 'apple tv plus'],
+      ['When did you announce the first iPhone?', 'iphone launch'],
+      ['Tell me about Siri', 'siri'],
+      ['What did iTunes do?', 'itunes'],
+      ['Can you tell me about artificial intelligence?', 'artificial intelligence'],
+      ['Any news about a secret product from Apple?', 'unannounced products']
+    ]) {
+      const answer = await send(question, sessionAtMood(50))
+      assert.ok(conversation[topic].moodReplies.neutral.includes(answer.reply),
+        [question, topic, answer.reply].join(' | '))
+    }
+
+    for (const [question, topic, correction] of [
+      ['What do you think of aipods?', 'airpods', 'airpods'],
+      ['How does watchso work?', 'watchos', 'watchos'],
+      ['Tell me about apple hompeod', 'homepod', 'homepod']
+    ]) {
+      const answer = await send(question, sessionAtMood(50))
+      assert.ok(answer.reply.includes('"' + correction + '"'), [question, answer.reply].join(' | '))
+      assert.ok(conversation[topic].moodReplies.neutral.some(reply => answer.reply.endsWith(reply)), question)
+      assert.equal(answer.followUp, followUps[topic].question)
     }
 
     // Steve initiates a follow-up after an ordinary answer, and "yes" accepts it.
@@ -663,7 +810,7 @@ test('chat selects mood replies and preserves existing fallbacks and handling', 
       ['wozniak', 'wozniak'], ['macintosh', 'macintosh'], ['next computer', 'next'],
       ['pixar', 'pixar'], ['focus', 'focus'], ['ipod', 'ipod'],
       ['innovation', 'innovation'], ['failure', 'failure'], ['joke', 'joke'],
-      ['chatgpt', 'artificial intelligence'], ['apple watch', 'unannounced products'],
+      ['chatgpt', 'artificial intelligence'], ['apple car', 'unannounced products'],
       ['favorite product', 'favorite product'], ['birthday', 'birth'],
       ['adoption', 'adoption'], ['biological parents', 'biological parents'],
       ['mona simpson', 'mona simpson'], ['paul jobs', 'paul jobs'],

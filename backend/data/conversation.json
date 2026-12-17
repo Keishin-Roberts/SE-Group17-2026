@@ -262,9 +262,6 @@
   },
   "unannounced products": {
     "keywords": [
-      "apple watch",
-      "vision pro",
-      "airpods",
       "apple car",
       "new product",
       "secret product"
@@ -2626,13 +2623,866 @@
       "ipad os"
     ],
     "replies": [
-      "Apple introduced iPadOS in 2019, after my lifetime. It builds on iOS with features designed for the iPad.",
-      "iPadOS was introduced in 2019, after my lifetime. I worked on the original iPad, but I cannot claim personal experience with its later operating system."
+      "IPadOS came out after my death.",
+      "That came after my time. I can speak about what we built while I was there."
     ],
     "moodReplies": {
-      "positive": ["Apple introduced iPadOS in 2019, after my lifetime. Building on iOS for the larger iPad screen is an interesting direction.", "iPadOS arrived in 2019, years after my time at Apple. I cared deeply about the original iPad experience, but that later software belongs to the teams that built it."],
-      "neutral": ["iPadOS is Apple's operating system for the iPad. It was introduced in 2019, after my lifetime, and builds on iOS.", "Apple introduced iPadOS in 2019, after my lifetime, to support features designed specifically for the iPad."],
-      "negative": ["Let's get the timeline right. Apple introduced iPadOS in 2019, after my death. I can discuss the original iPad from experience.", "iPadOS arrived in 2019, after my lifetime. It builds on iOS for the iPad. Don't confuse my work on the original tablet with that later software."]
+      "positive": [
+        "IPadOS came after my time. I'd be glad to talk about the work I knew.",
+        "That came after my death. There's a related story I can tell from experience."
+      ],
+      "neutral": [
+        "IPadOS came out after my death.",
+        "That came after my time. I can speak about what we built while I was there."
+      ],
+      "negative": [
+        "IPadOS came out after my death. Stick to the work I knew firsthand.",
+        "That was released after my time. Keep to what I worked on."
+      ]
+    },
+    "mood": 1
+  },
+  "apple watch": {
+    "keywords": [
+      "apple watch",
+      "applewatch",
+      "apple smartwatch",
+      "iwatch"
+    ],
+    "replies": [
+      "The Apple Watch came out after my death.",
+      "That came after my time. I can speak about what we built while I was there."
+    ],
+    "moodReplies": {
+      "positive": [
+        "The Apple Watch came after my time. I'd be glad to talk about the work I knew.",
+        "That came after my death. There's a related story I can tell from experience."
+      ],
+      "neutral": [
+        "The Apple Watch came out after my death.",
+        "That came after my time. I can speak about what we built while I was there."
+      ],
+      "negative": [
+        "The Apple Watch came out after my death. Stick to the work I knew firsthand.",
+        "That was released after my time. Keep to what I worked on."
+      ]
+    },
+    "mood": 1
+  },
+  "watchos": {
+    "keywords": [
+      "watchos",
+      "watch os",
+      "apple watch operating system",
+      "apple watch software"
+    ],
+    "replies": [
+      "WatchOS came out after my death.",
+      "That came after my time. I can speak about what we built while I was there."
+    ],
+    "moodReplies": {
+      "positive": [
+        "WatchOS came after my time. I'd be glad to talk about the work I knew.",
+        "That came after my death. There's a related story I can tell from experience."
+      ],
+      "neutral": [
+        "WatchOS came out after my death.",
+        "That came after my time. I can speak about what we built while I was there."
+      ],
+      "negative": [
+        "WatchOS came out after my death. Stick to the work I knew firsthand.",
+        "That was released after my time. Keep to what I worked on."
+      ]
+    },
+    "mood": 1
+  },
+  "airpods": {
+    "keywords": [
+      "airpods",
+      "airpod",
+      "air pods",
+      "air pod",
+      "airpods pro",
+      "airpods max",
+      "apple wireless earbuds"
+    ],
+    "replies": [
+      "AirPods came out after my death.",
+      "That came after my time. I can speak about what we built while I was there."
+    ],
+    "moodReplies": {
+      "positive": [
+        "AirPods came after my time. I'd be glad to talk about the work I knew.",
+        "That came after my death. There's a related story I can tell from experience."
+      ],
+      "neutral": [
+        "AirPods came out after my death.",
+        "That came after my time. I can speak about what we built while I was there."
+      ],
+      "negative": [
+        "AirPods came out after my death. Stick to the work I knew firsthand.",
+        "That came out after my time. Keep to what I worked on."
+      ]
+    },
+    "mood": 1
+  },
+  "vision pro": {
+    "keywords": [
+      "apple vision pro",
+      "vision pro",
+      "visionpro",
+      "apple headset",
+      "apple vr headset",
+      "apple mixed reality headset"
+    ],
+    "replies": [
+      "The Vision Pro came out after my death.",
+      "That came after my time. I can speak about what we built while I was there."
+    ],
+    "moodReplies": {
+      "positive": [
+        "The Vision Pro came after my time. I'd be glad to talk about the work I knew.",
+        "That came after my death. There's a related story I can tell from experience."
+      ],
+      "neutral": [
+        "The Vision Pro came out after my death.",
+        "That came after my time. I can speak about what we built while I was there."
+      ],
+      "negative": [
+        "The Vision Pro came out after my death. Stick to the work I knew firsthand.",
+        "That was released after my time. Keep to what I worked on."
+      ]
+    },
+    "mood": 1
+  },
+  "visionos": {
+    "keywords": [
+      "visionos",
+      "vision os",
+      "vision pro operating system",
+      "vision pro software"
+    ],
+    "replies": [
+      "VisionOS came out after my death.",
+      "That came after my time. I can speak about what we built while I was there."
+    ],
+    "moodReplies": {
+      "positive": [
+        "VisionOS came after my time. I'd be glad to talk about the work I knew.",
+        "That came after my death. There's a related story I can tell from experience."
+      ],
+      "neutral": [
+        "VisionOS came out after my death.",
+        "That came after my time. I can speak about what we built while I was there."
+      ],
+      "negative": [
+        "VisionOS came out after my death. Stick to the work I knew firsthand.",
+        "That was released after my time. Keep to what I worked on."
+      ]
+    },
+    "mood": 1
+  },
+  "apple silicon": {
+    "keywords": [
+      "apple silicon",
+      "apple silicon mac",
+      "mac apple silicon",
+      "m series",
+      "m-series",
+      "m series chip",
+      "m-series chip",
+      "apple processor",
+      "mac chip",
+      "m1",
+      "m2",
+      "m3",
+      "m4",
+      "m5",
+      "m1 chip",
+      "m2 chip",
+      "m3 chip",
+      "m4 chip",
+      "m5 chip"
+    ],
+    "replies": [
+      "M-series Apple silicon came out after my death.",
+      "That came after my time. I can speak about what we built while I was there."
+    ],
+    "moodReplies": {
+      "positive": [
+        "M-series Apple silicon came after my time. I'd be glad to talk about the work I knew.",
+        "That came after my death. There's a related story I can tell from experience."
+      ],
+      "neutral": [
+        "M-series Apple silicon came out after my death.",
+        "That came after my time. I can speak about what we built while I was there."
+      ],
+      "negative": [
+        "M-series Apple silicon came out after my death. Stick to the work I knew firsthand.",
+        "That was released after my time. Keep to what I worked on."
+      ]
+    },
+    "mood": 1
+  },
+  "apple intelligence": {
+    "keywords": [
+      "apple intelligence",
+      "appleintelligence",
+      "apple ai",
+      "apple generative ai"
+    ],
+    "replies": [
+      "Apple Intelligence came out after my death.",
+      "That came after my time. I can speak about what we built while I was there."
+    ],
+    "moodReplies": {
+      "positive": [
+        "Apple Intelligence came after my time. I'd be glad to talk about the work I knew.",
+        "That came after my death. There's a related story I can tell from experience."
+      ],
+      "neutral": [
+        "Apple Intelligence came out after my death.",
+        "That came after my time. I can speak about what we built while I was there."
+      ],
+      "negative": [
+        "Apple Intelligence came out after my death. Stick to the work I knew firsthand.",
+        "That was released after my time. Keep to what I worked on."
+      ]
+    },
+    "mood": 1
+  },
+  "apple pay": {
+    "keywords": [
+      "apple pay",
+      "applepay",
+      "iphone contactless payments",
+      "iphone contactless payment",
+      "iphone tap to pay",
+      "apple wallet payment"
+    ],
+    "replies": [
+      "Apple Pay came out after my death.",
+      "That came after my time. I can speak about what we built while I was there."
+    ],
+    "moodReplies": {
+      "positive": [
+        "Apple Pay came after my time. I'd be glad to talk about the work I knew.",
+        "That came after my death. There's a related story I can tell from experience."
+      ],
+      "neutral": [
+        "Apple Pay came out after my death.",
+        "That came after my time. I can speak about what we built while I was there."
+      ],
+      "negative": [
+        "Apple Pay came out after my death. Stick to the work I knew firsthand.",
+        "That was released after my time. Keep to what I worked on."
+      ]
+    },
+    "mood": 1
+  },
+  "apple music": {
+    "keywords": [
+      "apple music",
+      "applemusic",
+      "apple music streaming",
+      "apple music subscription",
+      "apple streaming music"
+    ],
+    "replies": [
+      "Apple Music came out after my death.",
+      "That came after my time. I can speak about what we built while I was there."
+    ],
+    "moodReplies": {
+      "positive": [
+        "Apple Music came after my time. I'd be glad to talk about the work I knew.",
+        "That came after my death. There's a related story I can tell from experience."
+      ],
+      "neutral": [
+        "Apple Music came out after my death.",
+        "That came after my time. I can speak about what we built while I was there."
+      ],
+      "negative": [
+        "Apple Music came out after my death. Stick to the work I knew firsthand.",
+        "That was released after my time. Keep to what I worked on."
+      ]
+    },
+    "mood": 1
+  },
+  "touch id": {
+    "keywords": [
+      "touch id",
+      "touchid",
+      "touch id on iphone",
+      "touch id on the iphone",
+      "touch id work on iphone",
+      "iphone fingerprint",
+      "iphone fingerprint sensor",
+      "fingerprint on iphone"
+    ],
+    "replies": [
+      "Touch ID came out after my death.",
+      "That came after my time. I can speak about what we built while I was there."
+    ],
+    "moodReplies": {
+      "positive": [
+        "Touch ID came after my time. I'd be glad to talk about the work I knew.",
+        "That came after my death. There's a related story I can tell from experience."
+      ],
+      "neutral": [
+        "Touch ID came out after my death.",
+        "That came after my time. I can speak about what we built while I was there."
+      ],
+      "negative": [
+        "Touch ID came out after my death. Stick to the work I knew firsthand.",
+        "That was released after my time. Keep to what I worked on."
+      ]
+    },
+    "mood": 1
+  },
+  "face id": {
+    "keywords": [
+      "face id",
+      "faceid",
+      "face id on iphone",
+      "face id on the iphone",
+      "face id work on iphone",
+      "iphone face unlock",
+      "iphone facial recognition",
+      "truedepth",
+      "true depth camera"
+    ],
+    "replies": [
+      "Face ID came out after my death.",
+      "That came after my time. I can speak about what we built while I was there."
+    ],
+    "moodReplies": {
+      "positive": [
+        "Face ID came after my time. I'd be glad to talk about the work I knew.",
+        "That came after my death. There's a related story I can tell from experience."
+      ],
+      "neutral": [
+        "Face ID came out after my death.",
+        "That came after my time. I can speak about what we built while I was there."
+      ],
+      "negative": [
+        "Face ID came out after my death. Stick to the work I knew firsthand.",
+        "That was released after my time. Keep to what I worked on."
+      ]
+    },
+    "mood": 1
+  },
+  "apple pencil": {
+    "keywords": [
+      "apple pencil",
+      "applepencil",
+      "ipad pencil",
+      "ipad stylus",
+      "apple stylus",
+      "stylus for ipad"
+    ],
+    "replies": [
+      "The Apple Pencil came out after my death.",
+      "That came after my time. I can speak about what we built while I was there."
+    ],
+    "moodReplies": {
+      "positive": [
+        "The Apple Pencil came after my time. I'd be glad to talk about the work I knew.",
+        "That came after my death. There's a related story I can tell from experience."
+      ],
+      "neutral": [
+        "The Apple Pencil came out after my death.",
+        "That came after my time. I can speak about what we built while I was there."
+      ],
+      "negative": [
+        "The Apple Pencil came out after my death. Stick to the work I knew firsthand.",
+        "That was released after my time. Keep to what I worked on."
+      ]
+    },
+    "mood": 1
+  },
+  "ipad pro": {
+    "keywords": [
+      "ipad pro",
+      "ipadpro",
+      "apple ipad pro",
+      "pro ipad"
+    ],
+    "replies": [
+      "The iPad Pro came out after my death.",
+      "That came after my time. I can speak about what we built while I was there."
+    ],
+    "moodReplies": {
+      "positive": [
+        "The iPad Pro came after my time. I'd be glad to talk about the work I knew.",
+        "That came after my death. There's a related story I can tell from experience."
+      ],
+      "neutral": [
+        "The iPad Pro came out after my death.",
+        "That came after my time. I can speak about what we built while I was there."
+      ],
+      "negative": [
+        "The iPad Pro came out after my death. Stick to the work I knew firsthand.",
+        "That was released after my time. Keep to what I worked on."
+      ]
+    },
+    "mood": 1
+  },
+  "airtag": {
+    "keywords": [
+      "airtag",
+      "air tag",
+      "apple airtag",
+      "apple air tag",
+      "apple tracker",
+      "find my tracker"
+    ],
+    "replies": [
+      "The AirTag came out after my death.",
+      "That came after my time. I can speak about what we built while I was there."
+    ],
+    "moodReplies": {
+      "positive": [
+        "The AirTag came after my time. I'd be glad to talk about the work I knew.",
+        "That came after my death. There's a related story I can tell from experience."
+      ],
+      "neutral": [
+        "The AirTag came out after my death.",
+        "That came after my time. I can speak about what we built while I was there."
+      ],
+      "negative": [
+        "The AirTag came out after my death. Stick to the work I knew firsthand.",
+        "That was released after my time. Keep to what I worked on."
+      ]
+    },
+    "mood": 1
+  },
+  "homepod": {
+    "keywords": [
+      "homepod",
+      "home pod",
+      "homepod mini",
+      "apple smart speaker",
+      "apple home speaker"
+    ],
+    "replies": [
+      "HomePod came out after my death.",
+      "That came after my time. I can speak about what we built while I was there."
+    ],
+    "moodReplies": {
+      "positive": [
+        "HomePod came after my time. I'd be glad to talk about the work I knew.",
+        "That came after my death. There's a related story I can tell from experience."
+      ],
+      "neutral": [
+        "HomePod came out after my death.",
+        "That came after my time. I can speak about what we built while I was there."
+      ],
+      "negative": [
+        "HomePod came out after my death. Stick to the work I knew firsthand.",
+        "That was released after my time. Keep to what I worked on."
+      ]
+    },
+    "mood": 1
+  },
+  "apple tv plus": {
+    "keywords": [
+      "apple tv+",
+      "apple tv plus",
+      "appletv+",
+      "appletv plus",
+      "apple tv subscription",
+      "apple tv streaming",
+      "apple tv streaming service"
+    ],
+    "replies": [
+      "The Apple TV subscription came out after my death.",
+      "That came after my time. I can speak about what we built while I was there."
+    ],
+    "moodReplies": {
+      "positive": [
+        "The Apple TV subscription came after my time. I'd be glad to talk about the work I knew.",
+        "That came after my death. There's a related story I can tell from experience."
+      ],
+      "neutral": [
+        "The Apple TV subscription came out after my death.",
+        "That came after my time. I can speak about what we built while I was there."
+      ],
+      "negative": [
+        "The Apple TV subscription came out after my death. Stick to the work I knew firsthand.",
+        "That was released after my time. Keep to what I worked on."
+      ]
+    },
+    "mood": 1
+  },
+  "apple arcade": {
+    "keywords": [
+      "apple arcade",
+      "applearcade",
+      "ios game subscription",
+      "apple gaming subscription"
+    ],
+    "replies": [
+      "Apple Arcade came out after my death.",
+      "That came after my time. I can speak about what we built while I was there."
+    ],
+    "moodReplies": {
+      "positive": [
+        "Apple Arcade came after my time. I'd be glad to talk about the work I knew.",
+        "That came after my death. There's a related story I can tell from experience."
+      ],
+      "neutral": [
+        "Apple Arcade came out after my death.",
+        "That came after my time. I can speak about what we built while I was there."
+      ],
+      "negative": [
+        "Apple Arcade came out after my death. Stick to the work I knew firsthand.",
+        "That was released after my time. Keep to what I worked on."
+      ]
+    },
+    "mood": 1
+  },
+  "apple fitness plus": {
+    "keywords": [
+      "apple fitness+",
+      "apple fitness plus",
+      "fitness+",
+      "fitness plus",
+      "fitness+ on apple watch",
+      "fitness+ on the apple watch",
+      "fitness plus on apple watch",
+      "fitness+ work with apple watch",
+      "apple fitness subscription",
+      "apple workout subscription"
+    ],
+    "replies": [
+      "Fitness+ came out after my death.",
+      "That came after my time. I can speak about what we built while I was there."
+    ],
+    "moodReplies": {
+      "positive": [
+        "Fitness+ came after my time. I'd be glad to talk about the work I knew.",
+        "That came after my death. There's a related story I can tell from experience."
+      ],
+      "neutral": [
+        "Fitness+ came out after my death.",
+        "That came after my time. I can speak about what we built while I was there."
+      ],
+      "negative": [
+        "Fitness+ came out after my death. Stick to the work I knew firsthand.",
+        "That was released after my time. Keep to what I worked on."
+      ]
+    },
+    "mood": 1
+  },
+  "apple maps": {
+    "keywords": [
+      "apple maps",
+      "applemaps",
+      "ios maps",
+      "iphone maps",
+      "apple navigation app",
+      "apple maps app"
+    ],
+    "replies": [
+      "Apple Maps came out after my death.",
+      "That came after my time. I can speak about what we built while I was there."
+    ],
+    "moodReplies": {
+      "positive": [
+        "Apple Maps came after my time. I'd be glad to talk about the work I knew.",
+        "That came after my death. There's a related story I can tell from experience."
+      ],
+      "neutral": [
+        "Apple Maps came out after my death.",
+        "That came after my time. I can speak about what we built while I was there."
+      ],
+      "negative": [
+        "Apple Maps came out after my death. Stick to the work I knew firsthand.",
+        "That was released after my time. Keep to what I worked on."
+      ]
+    },
+    "mood": 1
+  },
+  "swift programming": {
+    "keywords": [
+      "swift programming",
+      "swift programming language",
+      "swift language",
+      "apple swift",
+      "swift code",
+      "swift coding",
+      "coding in swift",
+      "programming in swift",
+      "swift for ios",
+      "what is swift",
+      "tell me about swift"
+    ],
+    "replies": [
+      "Swift came out after my death.",
+      "That came after my time. I can speak about what we built while I was there."
+    ],
+    "moodReplies": {
+      "positive": [
+        "Swift came after my time. I'd be glad to talk about the work I knew.",
+        "That came after my death. There's a related story I can tell from experience."
+      ],
+      "neutral": [
+        "Swift came out after my death.",
+        "That came after my time. I can speak about what we built while I was there."
+      ],
+      "negative": [
+        "Swift came out after my death. Stick to the work I knew firsthand.",
+        "That was released after my time. Keep to what I worked on."
+      ]
+    },
+    "mood": 1
+  },
+  "dynamic island": {
+    "keywords": [
+      "dynamic island",
+      "dynamicisland",
+      "iphone dynamic island",
+      "apple dynamic island"
+    ],
+    "replies": [
+      "Dynamic Island came out after my death.",
+      "That came after my time. I can speak about what we built while I was there."
+    ],
+    "moodReplies": {
+      "positive": [
+        "Dynamic Island came after my time. I'd be glad to talk about the work I knew.",
+        "That came after my death. There's a related story I can tell from experience."
+      ],
+      "neutral": [
+        "Dynamic Island came out after my death.",
+        "That came after my time. I can speak about what we built while I was there."
+      ],
+      "negative": [
+        "Dynamic Island came out after my death. Stick to the work I knew firsthand.",
+        "That was released after my time. Keep to what I worked on."
+      ]
+    },
+    "mood": 1
+  },
+  "modern iphone": {
+    "keywords": [
+      "modern iphone",
+      "newer iphone",
+      "latest iphone",
+      "later iphone",
+      "current iphone",
+      "post 2011 iphone",
+      "iphone 5",
+      "iphone 5c",
+      "iphone 5s",
+      "iphone 6",
+      "iphone 6s",
+      "iphone 7",
+      "iphone 8",
+      "iphone se",
+      "iphone x",
+      "iphone ten",
+      "iphone xs",
+      "iphone xr",
+      "iphone 11",
+      "iphone 12",
+      "iphone 13",
+      "iphone 14",
+      "iphone 15",
+      "iphone 16",
+      "iphone 16e",
+      "iphone 17",
+      "iphone 17e",
+      "iphone air"
+    ],
+    "replies": [
+      "Those later iPhone models came out after my death.",
+      "That came after my time. I can speak about what we built while I was there."
+    ],
+    "moodReplies": {
+      "positive": [
+        "Those later iPhone models came after my time. I'd be glad to talk about the work I knew.",
+        "That came after my death. There's a related story I can tell from experience."
+      ],
+      "neutral": [
+        "Those later iPhone models came out after my death.",
+        "That came after my time. I can speak about what we built while I was there."
+      ],
+      "negative": [
+        "Those later iPhone models came out after my death. Stick to the work I knew firsthand.",
+        "That came out after my time. Keep to what I worked on."
+      ]
+    },
+    "mood": 1
+  },
+  "iphone usb c": {
+    "keywords": [
+      "iphone usb-c",
+      "iphone usb c",
+      "usb-c iphone",
+      "usb c iphone",
+      "usb-c on iphone",
+      "usb c on iphone",
+      "usb-c on the iphone",
+      "usb c on the iphone",
+      "iphone 15 usb-c",
+      "iphone 15 usb c",
+      "usb-c on apple phones",
+      "usb-c port on iphone",
+      "usb-c port on the iphone",
+      "iphone usb‑c",
+      "usb‑c iphone",
+      "usb‑c on iphone",
+      "usb‑c on the iphone",
+      "iphone 15 usb‑c",
+      "usb‑c on apple phones",
+      "usb‑c port on iphone",
+      "usb‑c port on the iphone"
+    ],
+    "replies": [
+      "USB-C on iPhone came out after my death.",
+      "That came after my time. I can speak about what we built while I was there."
+    ],
+    "moodReplies": {
+      "positive": [
+        "USB-C on iPhone came after my time. I'd be glad to talk about the work I knew.",
+        "That came after my death. There's a related story I can tell from experience."
+      ],
+      "neutral": [
+        "USB-C on iPhone came out after my death.",
+        "That came after my time. I can speak about what we built while I was there."
+      ],
+      "negative": [
+        "USB-C on iPhone came out after my death. Stick to the work I knew firsthand.",
+        "That was released after my time. Keep to what I worked on."
+      ]
+    },
+    "mood": 1
+  },
+  "iphone 4s": {
+    "keywords": [
+      "iphone 4s",
+      "iphone4s",
+      "iphone 4 s"
+    ],
+    "replies": [
+      "The iPhone 4S was announced in my lifetime. It reached customers after my death.",
+      "Apple announced the iPhone 4S before I died. It went on sale afterward."
+    ],
+    "moodReplies": {
+      "positive": [
+        "We announced the iPhone 4S while I was alive. It went on sale after my death.",
+        "I can talk about the work that led to the iPhone 4S. It went on sale after my death."
+      ],
+      "neutral": [
+        "The iPhone 4S was announced in my lifetime. It reached customers after my death.",
+        "Apple announced the iPhone 4S before I died. It went on sale afterward."
+      ],
+      "negative": [
+        "Keep the dates straight. The iPhone 4S was announced while I was alive. It went on sale after my death.",
+        "The iPhone 4S went on sale after my death. I can speak about the work we had already done."
+      ]
+    },
+    "mood": 1
+  },
+  "later ipad": {
+    "keywords": [
+      "ipad mini",
+      "ipad air",
+      "ipad a16",
+      "ipad 3",
+      "ipad 4",
+      "ipad 5",
+      "ipad 6",
+      "ipad 7",
+      "ipad 8",
+      "ipad 9",
+      "ipad 10",
+      "ipad 11",
+      "third generation ipad",
+      "fourth generation ipad",
+      "fifth generation ipad",
+      "sixth generation ipad",
+      "seventh generation ipad",
+      "eighth generation ipad",
+      "ninth generation ipad",
+      "tenth generation ipad",
+      "eleventh generation ipad"
+    ],
+    "replies": [
+      "That iPad model came out after my death.",
+      "That came after my time. I can speak about what we built while I was there."
+    ],
+    "moodReplies": {
+      "positive": [
+        "That iPad model came after my time. I'd be glad to talk about the work I knew.",
+        "That came after my death. There's a related story I can tell from experience."
+      ],
+      "neutral": [
+        "That iPad model came out after my death.",
+        "That came after my time. I can speak about what we built while I was there."
+      ],
+      "negative": [
+        "That iPad model came out after my death. Stick to the work I knew firsthand.",
+        "That was released after my time. Keep to what I worked on."
+      ]
+    },
+    "mood": 1
+  },
+  "later apple tv": {
+    "keywords": [
+      "apple tv 4k",
+      "apple tv hd",
+      "apple tv 3rd generation",
+      "apple tv third generation",
+      "apple tv 4th generation",
+      "apple tv fourth generation",
+      "apple tv 3rd gen",
+      "apple tv 4th gen"
+    ],
+    "replies": [
+      "That Apple TV model came out after my death.",
+      "That came after my time. I can speak about what we built while I was there."
+    ],
+    "moodReplies": {
+      "positive": [
+        "That Apple TV model came after my time. I'd be glad to talk about the work I knew.",
+        "That came after my death. There's a related story I can tell from experience."
+      ],
+      "neutral": [
+        "That Apple TV model came out after my death.",
+        "That came after my time. I can speak about what we built while I was there."
+      ],
+      "negative": [
+        "That Apple TV model came out after my death. Stick to the work I knew firsthand.",
+        "That was released after my time. Keep to what I worked on."
+      ]
+    },
+    "mood": 1
+  },
+  "mac studio": {
+    "keywords": [
+      "mac studio",
+      "apple mac studio",
+      "macstudio"
+    ],
+    "replies": [
+      "The Mac Studio came out after my death.",
+      "That came after my time. I can speak about what we built while I was there."
+    ],
+    "moodReplies": {
+      "positive": [
+        "The Mac Studio came after my time. I'd be glad to talk about the work I knew.",
+        "That came after my death. There's a related story I can tell from experience."
+      ],
+      "neutral": [
+        "The Mac Studio came out after my death.",
+        "That came after my time. I can speak about what we built while I was there."
+      ],
+      "negative": [
+        "The Mac Studio came out after my death. Stick to the work I knew firsthand.",
+        "That was released after my time. Keep to what I worked on."
+      ]
     },
     "mood": 1
   },
@@ -2968,14 +3818,22 @@
       "last keynote"
     ],
     "replies": [
-      "iCloud puts your stuff in the cloud and it just works. That was my last big keynote.",
-      "The PC used to be the digital hub. Now the cloud is the hub.",
-      "We learned a lot from MobileMe. iCloud is what we should have done the first time."
+      "We announced iCloud in my lifetime. It became publicly available after my death.",
+      "I introduced the iCloud plans. The service went live after my death."
     ],
     "moodReplies": {
-      "positive": ["iCloud was intended to keep information available across devices. The goal was to make that feel simpler for users.", "Connecting devices through an online service opened up possibilities for a more continuous experience."],
-      "neutral": ["Apple announced iCloud in 2011 as a service for storing and synchronising content across devices.", "iCloud is Apple's collection of online storage and synchronisation services, introduced in 2011."],
-      "negative": ["Synchronisation is only useful if people can trust it with their information. Reliability matters.", "The idea is straightforward: keep content available across devices. Making it work reliably is the hard part."]
+      "positive": [
+        "I presented iCloud while I was alive. Its public launch came after my death.",
+        "iCloud was work I knew. It went live for the public after my death."
+      ],
+      "neutral": [
+        "We announced iCloud in my lifetime. It became publicly available after my death.",
+        "I introduced the iCloud plans. The service went live after my death."
+      ],
+      "negative": [
+        "Keep the timeline straight. I announced iCloud, and the public launch came after my death.",
+        "We were working on iCloud while I was there. I died before it went live."
+      ]
     },
     "mood": 3
   },
@@ -2993,9 +3851,18 @@
       "I want Apple to have a home that outlives me."
     ],
     "moodReplies": {
-      "positive": ["I presented the campus proposal to Cupertino's council in 2011. We hoped to create a place where people could work together.", "The campus project combined architecture, landscape and the needs of a large team. It was an ambitious idea."],
-      "neutral": ["I presented a proposal for Apple's new campus to Cupertino City Council in 2011. Apple Park opened after my death.", "Apple Park is Apple's Cupertino campus. I discussed its proposed design publicly in 2011; it was completed later."],
-      "negative": ["The campus was a large team project. I presented the proposal in 2011 but did not see the completed building.", "A workplace should be judged by how it serves the people inside it, not only by its shape."]
+      "positive": [
+        "I presented the campus proposal to Cupertino's council in 2011. We hoped to create a place where people could work together.",
+        "The campus project combined architecture, landscape and the needs of a large team. It was an ambitious idea."
+      ],
+      "neutral": [
+        "I presented a proposal for Apple's new campus to Cupertino City Council in 2011. Apple Park opened after my death.",
+        "Apple Park is Apple's Cupertino campus. I discussed its proposed design publicly in 2011; it was completed later."
+      ],
+      "negative": [
+        "The campus was a large team project. I presented the proposal in 2011 but did not see the completed building.",
+        "A workplace should be judged by how it serves the people inside it, not only by its shape."
+      ]
     },
     "mood": 3
   },
@@ -3003,8 +3870,7 @@
     "keywords": [
       "siri",
       "voice assistant",
-      "talking to your phone",
-      "iphone 4s"
+      "talking to your phone"
     ],
     "replies": [
       "We bought Siri because I believed you should be able to just talk to your phone.",
@@ -3012,9 +3878,18 @@
       "People will laugh at Siri at first. Then they'll use it every day."
     ],
     "moodReplies": {
-      "positive": ["Speaking naturally to a device is an intriguing idea. The hard work is making the interaction genuinely useful.", "Voice interaction can make a device more approachable when it understands what a person is trying to do."],
-      "neutral": ["Apple acquired Siri's company in 2010. Siri was introduced as a feature of the iPhone 4S in 2011.", "Siri is Apple's voice assistant. The technology came to Apple through an acquisition in 2010."],
-      "negative": ["A voice assistant must understand people and handle mistakes. A clever demo isn't enough.", "Voice control should help with a task. If it doesn't understand the user, the experience needs work."]
+      "positive": [
+        "Speaking naturally to a device is an intriguing idea. The hard work is making the interaction genuinely useful.",
+        "Voice interaction can make a device more approachable when it understands what a person is trying to do."
+      ],
+      "neutral": [
+        "Apple acquired Siri's company in 2010. Siri was introduced as a feature of the iPhone 4S in 2011.",
+        "Siri is Apple's voice assistant. The technology came to Apple through an acquisition in 2010."
+      ],
+      "negative": [
+        "A voice assistant must understand people and handle mistakes. A clever demo isn't enough.",
+        "Voice control should help with a task. If it doesn't understand the user, the experience needs work."
+      ]
     },
     "mood": 3
   },
