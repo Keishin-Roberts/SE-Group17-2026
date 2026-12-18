@@ -4,7 +4,10 @@ const {
   drawIdea, hasInactivityWarning, setInactivityWarning
 } = require('../mood')
 const { getReplyTone } = require('../chat-policy')
-const { pickRandom, pickTopicReply, shortReply, withFollowUp, hasHistoricalRedirect } = require('../chat-replies')
+const {
+  pickRandom, pickTopicReply, shortReply, correctShortReply, clarifyShortReply,
+  withFollowUp, hasHistoricalRedirect, isSocialTopic
+} = require('../chat-replies')
 const { findClosestKeyword } = require('../spelling')
 const { matchIntent, wantsIdea } = require('../intent-matcher')
 
@@ -169,6 +172,19 @@ function makeComplaint(keyword, mood) {
   return `${pickRandom(typoPrompts[getReplyTone(mood)])} "${keyword}".`
 }
 
+function ideaContinuation(text, ideaArea) {
+  // A short request for another idea keeps the current deck.
+  const anotherIdea = /^(?:please )?(?:(?:give|show|tell) me )?(?:another|a different|one more|more) ideas?(?: please)?$/.test(text)
+  const anotherFromContext = ideaArea &&
+    /^(?:please )?(?:(?:give|show|tell) me )?(?:another(?: one)?|a different one|one more)(?: please)?$/.test(text)
+  return anotherIdea || anotherFromContext ? ideaArea || 'all' : null
+}
+
+function sendShortTurn(res, turn, sessionId, mood) {
+  setLastTurn(turn, sessionId)
+  return res.json({ reply: turn.reply, followUp: turn.followUp, mood })
+}
+
 /**
  * POST /api/chat
  * Body: { message: "Tell me about the iPhone", sessionId: "..." }
@@ -207,17 +223,9 @@ router.post('/', (req, res) => {
   // Short answers use the current tone without a typo, repeat or unknown-topic penalty.
   const previous = getLastTurn(sessionId)
   const currentMood = getMood(sessionId)
-  // "Another one" after an idea means another idea from the same area.
-  // It must not hijack a complete question or a request naming a different area.
-  const anotherIdea = /^(?:please )?(?:(?:give|show|tell) me )?(?:another|a different|one more|more) ideas?(?: please)?$/.test(repeatText)
-  const anotherFromContext = previous.ideaArea &&
-    /^(?:please )?(?:(?:give|show|tell) me )?(?:another(?: one)?|a different one|one more)(?: please)?$/.test(repeatText)
-  const continuationArea = anotherIdea || anotherFromContext ? previous.ideaArea || 'all' : null
+  let continuationArea = ideaContinuation(repeatText, previous.ideaArea)
   const turn = continuationArea ? null : shortReply(userMessage, currentMood, previous)
-  if (turn) {
-    setLastTurn(turn, sessionId)
-    return res.json({ reply: turn.reply, followUp: turn.followUp, mood: currentMood })
-  }
+  if (turn) return sendShortTurn(res, turn, sessionId, currentMood)
 
   // Prefer a question's topic over an accompanying greeting.
   // Within either group, the longest keyword is the most specific match.
@@ -238,7 +246,7 @@ router.post('/', (req, res) => {
   if (intent) topic = intent
 
   // Idea testing is different from asking Steve to generate an idea.
-  const isIdeaRequest = continuationArea !== null ||
+  let isIdeaRequest = continuationArea !== null ||
     (wantsIdea(userMessage) && topic !== IDEA_FEEDBACK_TOPIC && intent !== 'prototype')
 
   // Check typos when nothing matched, or when a broad single-word match might
@@ -253,6 +261,29 @@ router.post('/', (req, res) => {
     if (candidate && (topic === null || (!intent && isMoreSpecific))) {
       typo = candidate
       topic = topicOfKeyword[candidate.keyword]
+    }
+  }
+
+  // A social keyword inside a phrase (such as "sorry") can be less specific
+  // than the whole reply, but factual topics and idea requests keep priority.
+  const partialSocial = isSocialTopic(topic) && userMessage !== matchedKeyword
+  if ((topic === null || partialSocial) && !isIdeaRequest) {
+    const correction = correctShortReply(userMessage)
+    if (correction?.ambiguous && topic === null) {
+      return sendShortTurn(res, clarifyShortReply(currentMood, previous), sessionId, currentMood)
+    }
+    if (correction?.phrase) {
+      continuationArea = ideaContinuation(correction.phrase, previous.ideaArea)
+      isIdeaRequest = continuationArea !== null
+      if (!isIdeaRequest) {
+        const correctedTurn = shortReply(correction.phrase, currentMood, previous)
+        if (correctedTurn) return sendShortTurn(res, correctedTurn, sessionId, currentMood)
+      }
+    }
+    if (topic === null && !isIdeaRequest && (previous.offeredTopic || previous.topicChoices)) {
+      // An unrecognised input should not consume an offer the user has not answered.
+      const mood = changeMood(defaultResponse.mood, sessionId)
+      return sendShortTurn(res, clarifyShortReply(currentMood, previous), sessionId, mood)
     }
   }
 

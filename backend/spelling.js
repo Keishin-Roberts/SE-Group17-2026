@@ -52,7 +52,7 @@ function levenshtein(firstWord, secondWord) {
 // The big list in data/realWords.json is made by scripts/build-real-words.js,
 // the short list below is for common words that the dictionary misses.
 const realWords = new Set([
-  'hell', 'cello',
+  'hell', 'cello', 'her',
   'apply', 'ample',
   'garbage',
   'deign', 'resign',
@@ -125,4 +125,59 @@ function findClosestKeyword(message, keywords) {
   return closest
 }
 
-module.exports = { levenshtein, allowedMistakes, findClosestKeyword }
+// On very short replies, allow one repeated letter ("yess", "nno").
+// Substitutions such as "ye" or "np" are too easy to misread as consent.
+function repeatsLetter(typed, expected) {
+  return typed.length === expected.length + 1 && [...typed].some((letter, index) =>
+    letter === typed[index - 1] && typed.slice(0, index) + typed.slice(index + 1) === expected
+  )
+}
+
+function correctableWord(typed, expected, inPhrase) {
+  if (expected.length <= 3) return repeatsLetter(typed, expected)
+  if (!inPhrase && typed.length <= 3) return false
+  // "wich" is in the dictionary, but "wich one" is a common typo for "which one".
+  if (realWords.has(typed) && !(inPhrase && typed === 'wich' && expected === 'which')) return false
+  return Math.abs(typed.length - expected.length) <= 1 && levenshtein(typed, expected) === 1
+}
+
+// Whole-phrase matching keeps a short reply from swallowing part of a question.
+// Multiple aliases for the same meaning do not make a match ambiguous.
+function findClosestPhrase(message, candidates) {
+  if (!/^[a-z0-9]+(?: [a-z0-9]+)*$/.test(message)) return null
+
+  const typedWords = message.split(' ')
+  let best = null
+  let bestDistance = Infinity
+  let ambiguous = false
+
+  for (const candidate of candidates) {
+    if (typedWords.length !== candidate.words.length) continue
+
+    let distance = 0
+    for (const [index, typed] of typedWords.entries()) {
+      const expected = candidate.words[index]
+      if (typed === expected) continue
+      if (!correctableWord(typed, expected, typedWords.length > 1)) {
+        distance = Infinity
+        break
+      }
+      distance++
+      if (distance > 2 || distance > bestDistance) break
+    }
+
+    if (distance === 0 || distance > 2 || distance > bestDistance) continue
+    if (distance < bestDistance) {
+      best = candidate
+      bestDistance = distance
+      ambiguous = false
+    } else if (candidate.meaning !== best.meaning) {
+      ambiguous = true
+    }
+  }
+
+  if (ambiguous) return { ambiguous: true }
+  return best ? { phrase: best.phrase } : null
+}
+
+module.exports = { levenshtein, allowedMistakes, findClosestKeyword, findClosestPhrase }

@@ -9,7 +9,7 @@ const ideas = require('./data/ideas.json')
 const inactivity = require('./data/inactivity.json')
 const { matchIntent } = require('./intent-matcher')
 const { getReplyTone } = require('./chat-policy')
-const { shortReply, withFollowUp } = require('./chat-replies')
+const { shortReply, correctShortReply, withFollowUp } = require('./chat-replies')
 const shortReplies = require('./data/short-replies.json')
 const followUps = require('./data/follow-ups.json')
 
@@ -154,6 +154,28 @@ test('short answers have a tone at each mood and cannot take over longer questio
   }
   for (const text of ['Um, what did you build at Pixar?', 'Which topic did you and Woz work on?', 'Could you give me an example of iPhone design?']) {
     assert.equal(shortReply(text, 50, menu), null)
+  }
+})
+
+test('conversational spelling correction requires a close, unambiguous whole phrase', () => {
+  const examples = [
+    ['wich one', 'which one'],
+    ['yess', 'yes'],
+    ['tell me mor', 'tell me more'],
+    ['seccond one', 'second one'],
+    ['i dont undestand', 'i dont understand'],
+    ['Well, wich one, please?', 'which one'],
+    ['wich onne', 'which one'],
+    ['optoin two', 'option two'],
+    ['nnno thanks', null],
+    ['nno', 'no']
+  ]
+  for (const [input, expected] of examples) {
+    assert.deepEqual(correctShortReply(input), expected ? { phrase: expected } : null, input)
+  }
+  assert.deepEqual(correctShortReply('nore'), { ambiguous: true })
+  for (const input of ['y', 'ye', 'np', 'yes', 'no', 'yess, but tell me about Pixar', 'tell me mor about AirPods', 'whos pixar', 'i am her']) {
+    assert.equal(correctShortReply(input), null, input)
   }
 })
 
@@ -444,6 +466,94 @@ test('chat selects mood replies and preserves existing fallbacks and handling', 
       assert.ok(answer.reply.includes('"' + correction + '"'), [question, answer.reply].join(' | '))
       assert.ok(conversation[topic].moodReplies.neutral.some(reply => answer.reply.endsWith(reply)), question)
       assert.equal(answer.followUp, followUps[topic].question)
+    }
+
+    // Conversational corrections follow the same session rules as exact replies.
+    for (const mood of [25, 50, 75]) {
+      const macMenu = sessionAtMood(mood)
+      const greeting = await send('hi', macMenu)
+      const suggested = await send('wich one', macMenu)
+      assert.equal(suggested.mood, greeting.mood)
+      assert.equal(getLastTurn(macMenu).offeredTopic, 'macintosh')
+      const mac = await send('yess', macMenu)
+      assert.equal(getLastTurn(macMenu).topic, 'macintosh')
+      assert.equal(mac.mood, suggested.mood)
+
+      const greetingMenu = sessionAtMood(mood)
+      const greetingTwo = await send('hi', greetingMenu)
+      const appleChoice = await send('seccond one', greetingMenu)
+      assert.equal(getLastTurn(greetingMenu).topic, 'apple')
+      assert.equal(appleChoice.mood, greetingTwo.mood)
+
+      const fallbackMenu = sessionAtMood(mood)
+      const fallback = await send('zzzzzzzzzzzz', fallbackMenu)
+      const iphoneChoice = await send('optoin two', fallbackMenu)
+      assert.equal(getLastTurn(fallbackMenu).topic, 'iphone')
+      assert.equal(iphoneChoice.mood, fallback.mood)
+
+      const first = sessionAtMood(mood)
+      const second = sessionAtMood(mood)
+      const [airpods, pixar] = await Promise.all([send('AirPods', first), send('Pixar', second)])
+      const confused = await send('i dont undestand', first)
+      assert.ok(shortReplies.confused[getReplyTone(airpods.mood)].includes(confused.reply))
+      assert.equal(confused.followUp, airpods.followUp)
+      assert.equal(confused.mood, airpods.mood)
+      const uncertain = await send('nore', first)
+      assert.ok(shortReplies.confused[getReplyTone(airpods.mood)].includes(uncertain.reply))
+      assert.equal(uncertain.followUp, airpods.followUp)
+      assert.equal(uncertain.mood, airpods.mood)
+
+      // An unclear, very short input never accepts or rejects an outstanding offer.
+      const unknown = await send('np', first)
+      assert.equal(unknown.followUp, airpods.followUp)
+      assert.equal(getLastTurn(first).offeredTopic, 'ipod')
+      const warning = await send('@', second)
+      assert.equal(warning.mood, pixar.mood)
+      const resumed = await send('sorry for the delya', second)
+      assert.ok(shortReplies.resume[getReplyTone(pixar.mood)].includes(resumed.reply))
+      assert.equal(getLastTurn(second).offeredTopic, 'toy story')
+      assert.equal(resumed.mood, pixar.mood)
+      const [ipod, toyStory] = await Promise.all([send('tell me mor', first), send('yess', second)])
+      assert.equal(getLastTurn(first).topic, 'ipod')
+      assert.equal(getLastTurn(second).topic, 'toy story')
+      assert.equal(ipod.mood, unknown.mood)
+      assert.equal(toyStory.mood, pixar.mood)
+
+      const declined = sessionAtMood(mood)
+      const offer = await send('AirPods', declined)
+      const no = await send('nno', declined)
+      assert.ok(shortReplies.no[getReplyTone(offer.mood)].includes(no.reply))
+      assert.equal(no.mood, offer.mood)
+      assert.equal(getLastTurn(declined).offeredTopic, undefined)
+      const noOffer = await send('yess', declined)
+      assert.ok(shortReplies.yes[getReplyTone(offer.mood)].includes(noOffer.reply))
+      assert.equal(getLastTurn(declined).topic, undefined)
+
+      const politeDecline = sessionAtMood(mood)
+      const politeOffer = await send('AirPods', politeDecline)
+      const noThanks = await send('no thankss', politeDecline)
+      assert.ok(shortReplies.no[getReplyTone(politeOffer.mood)].includes(noThanks.reply))
+      assert.equal(getLastTurn(politeDecline).offeredTopic, undefined)
+      assert.equal(noThanks.mood, politeOffer.mood)
+
+      const question = sessionAtMood(mood)
+      await send('AirPods', question)
+      const pixarQuestion = await send('yess, but tell me about Pixar', question)
+      assert.equal(getLastTurn(question).topic, 'pixar')
+      assert.equal(pixarQuestion.followUp, followUps.pixar.question)
+
+      const misspelledTopic = sessionAtMood(mood)
+      const factual = await send('Tell me about Pixr', misspelledTopic)
+      assert.equal(getLastTurn(misspelledTopic).topic, 'pixar')
+      assert.match(factual.reply, /"pixar"/)
+
+      const ideaSession = sessionAtMood(mood)
+      const idea = await send('Give me an app idea', ideaSession)
+      const ideaArea = getLastTurn(ideaSession).ideaArea
+      assert.ok(ideaArea)
+      const another = await send('anothr one', ideaSession)
+      assert.equal(getLastTurn(ideaSession).ideaArea, ideaArea)
+      assert.notEqual(another.reply.replace(/^[^:]+:\s*/, ''), idea.reply.replace(/^[^:]+:\s*/, ''))
     }
 
     // Steve initiates a follow-up after an ordinary answer, and "yes" accepts it.

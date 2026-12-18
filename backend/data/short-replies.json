@@ -53,6 +53,12 @@
     "neutral": ["We can explore the Macintosh, Apple or design.", "Give me a topic: the Macintosh, Apple or design."],
     "negative": ["Be specific. Pick the Macintosh, Apple or design.", "Name the subject first: the Macintosh, Apple or design."]
   },
+  "confused": {
+    "phrases": ["i don't understand", "i do not understand", "don't understand", "i'm confused", "i am confused", "i don't get it", "i do not get it", "that doesn't make sense"],
+    "positive": ["Let's try that again. Tell me which part was unclear.", "Happy to explain. Pick the part you want to revisit."],
+    "neutral": ["Tell me which part you'd like me to explain.", "Say which part you mean and we can go over it."],
+    "negative": ["Be specific. Tell me which part is unclear.", "Point to the part you want explained."]
+  },
   "resume": {
     "phrases": ["i'm here", "i am here", "i'm still here", "i am still here", "still here", "i'm back", "i am back", "sorry i was thinking", "sorry for the delay", "i was thinking", "just thinking", "give me a moment", "one moment", "hold on", "wait", "hang on", "just a second", "one second", "a minute", "give me a second"],
     "positive": ["Take a moment. We can continue when you're ready.", "Good. We can pick up the conversation."],

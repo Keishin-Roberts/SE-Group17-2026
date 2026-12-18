@@ -2,6 +2,7 @@ const conversation = require('./data/conversation.json')
 const shortReplies = require('./data/short-replies.json')
 const followUps = require('./data/follow-ups.json')
 const { getReplyTone } = require('./chat-policy')
+const { findClosestPhrase } = require('./spelling')
 
 function pickRandom(list) {
   return list[Math.floor(Math.random() * list.length)]
@@ -26,6 +27,10 @@ for (const [intent, group] of Object.entries(shortReplies)) {
   for (const phrase of group.phrases) intentByPhrase.set(normalise(phrase), intent)
 }
 
+function withoutFillers(text) {
+  return text.replace(/^(?:well|um|uh|erm|hmm) /, '').replace(/ (?:please|mate|then)$/, '')
+}
+
 /**
  * Allow casual fillers and common subject-selection paraphrases, while
  * requiring the entire remaining message to be a conversational request.
@@ -33,7 +38,7 @@ for (const [intent, group] of Object.entries(shortReplies)) {
 function getShortIntent(text) {
   const direct = intentByPhrase.get(text)
   if (direct) return direct
-  const brief = text.replace(/^(?:well|um|uh|erm|hmm) /, '').replace(/ (?:please|mate|then)$/, '')
+  const brief = withoutFillers(text)
   const known = intentByPhrase.get(brief)
   if (known) return known
   if (/^(?:which|what) (?:one|subject|topic|option|part|of those(?: subjects| topics| options)?) (?:should (?:i|we) (?:choose|pick|discuss|talk about)|(?:do|would) you (?:suggest|recommend|pick|choose))$/.test(brief) ||
@@ -53,6 +58,10 @@ const introductions = {
 }
 
 const socialTopics = new Set(['greeting', 'how are you', 'goodbye', 'thanks', 'sorry', 'compliment', 'insult', 'joke'])
+
+function isSocialTopic(topic) {
+  return socialTopics.has(topic)
+}
 
 // These are the ordered lists offered in greetings, guidance and recovery messages.
 const subjectMenus = [
@@ -80,6 +89,40 @@ function getChoiceIndex(text) {
   return 2
 }
 
+const ordinalPhrases = ['first', 'second', 'third', 'last'].flatMap(word =>
+  [word, word + ' one', 'the ' + word, 'the ' + word + ' one', 'option ' + word])
+for (const [index, name] of ['one', 'two', 'three'].entries()) {
+  ordinalPhrases.push('option ' + name, 'option ' + (index + 1), 'number ' + name, 'number ' + (index + 1))
+}
+const correctionPhrases = [
+  ...intentByPhrase,
+  ...ordinalPhrases.map(phrase => [phrase, getChoiceIndex(phrase)])
+].map(([phrase, meaning]) => ({ phrase, meaning, words: phrase.split(' ') }))
+
+function correctShortReply(text) {
+  const normalised = normalise(text)
+  const brief = withoutFillers(normalised)
+  return findClosestPhrase(normalised, correctionPhrases) ||
+    (brief !== normalised ? findClosestPhrase(brief, correctionPhrases) : null)
+}
+
+// Keep the session's current offer or ordered menu available during clarification.
+function clarifyShortReply(mood, previous) {
+  const linked = followUps[previous.topic]
+  const question = previous.offeredTopic
+    ? previous.followUp || (linked?.next === previous.offeredTopic ? linked.question : undefined)
+    : undefined
+  return {
+    topic: previous.topic,
+    reply: pickRandom(shortReplies.confused[getReplyTone(mood)]),
+    followUp: question,
+    offeredTopic: previous.offeredTopic,
+    topicChoices: previous.reply || previous.topicChoices ? getSubjectChoices(previous) : undefined,
+    detailGiven: previous.detailGiven,
+    ideaArea: previous.ideaArea
+  }
+}
+
 const openQuestions = {
   positive: ["Say 'tell me more' to explore this further, or pick the Macintosh, Apple or design.", "Let's keep exploring. Say 'tell me more' or choose the Macintosh, Apple or design."],
   neutral: ["Say 'tell me more' to stay on this subject, or choose the Macintosh, Apple or design.", "We can continue with this subject or switch to the Macintosh, Apple or design."],
@@ -97,7 +140,7 @@ function hasHistoricalRedirect(topic) {
  */
 function withFollowUp(turn, mood, previous = {}) {
   const { topic, reply } = turn
-  if (!topic || socialTopics.has(topic) || quietTopics.has(topic) || reply.includes('?')) {
+  if (!topic || isSocialTopic(topic) || quietTopics.has(topic) || reply.includes('?')) {
     return turn
   }
 
@@ -123,10 +166,11 @@ function shortReply(text, mood, previous) {
     return withFollowUp({ topic, reply: pickTopicReply(conversation[topic], mood) }, mood, previous)
   }
   if (choiceIndex !== null && !choices && /\b(one|option|subject|topic|first|second|third|last)\b/.test(normalised)) {
-    return { reply: pickRandom(shortReplies.more[tone]) }
+    return clarifyShortReply(mood, previous)
   }
   const intent = getShortIntent(normalised)
   if (!intent) return null
+  if (intent === 'confused') return clarifyShortReply(mood, previous)
 
   const options = shortReplies[intent][tone]
   const alternatives = options.filter(line => line !== previous.reply)
@@ -138,6 +182,9 @@ function shortReply(text, mood, previous) {
   if (intent === 'resume') {
     // Acknowledging a pause is not consent to an outstanding offer.
     return { topic, reply, offeredTopic: previous.offeredTopic, topicChoices: choices, detailGiven: previous.detailGiven, ideaArea: previous.ideaArea }
+  }
+  if (intent === 'unsure' && previous.offeredTopic && !choices && followUp?.next !== previous.offeredTopic) {
+    return clarifyShortReply(mood, previous)
   }
   if (intent === 'unsure' && choices) {
     const offered = choices[0]
@@ -173,7 +220,7 @@ function shortReply(text, mood, previous) {
     return { topic, reply: lead[tone] + ' ' + followUp.question, offeredTopic: followUp.next, detailGiven: previous.detailGiven }
   }
 
-  if (['why', 'really', 'more', 'yes'].includes(intent) && topic && !socialTopics.has(topic)) {
+  if (['why', 'really', 'more', 'yes'].includes(intent) && topic && !isSocialTopic(topic)) {
     if (followUp?.detail && !previous.detailGiven) {
       return withFollowUp({
         topic,
@@ -199,4 +246,7 @@ function shortReply(text, mood, previous) {
   return { topic, reply, detailGiven: previous.detailGiven }
 }
 
-module.exports = { pickRandom, pickTopicReply, shortReply, withFollowUp, hasHistoricalRedirect }
+module.exports = {
+  pickRandom, pickTopicReply, shortReply, correctShortReply, clarifyShortReply,
+  withFollowUp, hasHistoricalRedirect, isSocialTopic
+}
