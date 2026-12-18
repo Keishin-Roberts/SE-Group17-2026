@@ -12,6 +12,8 @@ const { getReplyTone } = require('./chat-policy')
 const { shortReply, correctShortReply, withFollowUp } = require('./chat-replies')
 const shortReplies = require('./data/short-replies.json')
 const followUps = require('./data/follow-ups.json')
+const productNames = require('./data/apple-product-names.json')
+const { getProductChoices, pickProductChoice } = require('./apple-products')
 
 const historicalRedirectTargets = {
   "ipados": "ipad",
@@ -43,6 +45,43 @@ const historicalRedirectTargets = {
   "later apple tv": "apple tv",
   "mac studio": "macintosh",
   "icloud": "mobileme",
+  "later ios": "ios",
+  "macos": "mac os x",
+  "tvos": "apple tv",
+  "carplay": "iphone",
+  "apple one": "itunes",
+  "apple news": "ipad",
+  "apple card": "privacy",
+  "apple cash": "privacy",
+  "apple wallet": "app store",
+  "icloud plus": "mobileme",
+  "find my app": "find my iphone",
+  "apple health app": "iphone",
+  "homekit": "app store",
+  "apple books": "ibooks",
+  "apple podcasts": "itunes",
+  "imac pro": "imac",
+  "later macbook": "macbook air",
+  "apple displays": "retina display",
+  "iphone magsafe": "magsafe",
+  "lightning connector": "iphone",
+  "airplay 2": "airplay",
+  "apple tv app": "apple tv",
+  "facetime shareplay": "facetime",
+  "apple games": "app store",
+  "apple creator studio": "ilife",
+  "siri ai": "siri",
+  "apple invites": "mobileme",
+  "ios 5": "ios",
+  "imessage": "iphone",
+  "beats": "ipod",
+  "airdrop ios": "airdrop",
+  "later thunderbolt": "thunderbolt",
+  "iphone satellite": "iphone",
+  "screen time": "design",
+  "continuity": "macintosh",
+  "final cut ipad": "final cut pro",
+  "later logic pro": "logic pro",
 }
 const afterHisLifetime = /after my (?:time|death)|before I died\. It went on sale afterward|I died before it went live/i
 
@@ -249,6 +288,17 @@ test('idea areas contain usable entries and have no duplicate area keywords', ()
   assert.ok(ideaOwners.size >= 1000, `Expected at least 1,000 distinct ideas; found ${ideaOwners.size}`)
 })
 
+test('every Apple product topic has a case-insensitive comparison name users can select', () => {
+  for (const topic of Object.keys(productNames)) {
+    const other = topic === 'airtag' ? 'iPhone' : 'AirTag'
+    const choices = conversation[topic].keywords
+      .map(keyword => getProductChoices(keyword.toUpperCase() + ' versus ' + other))
+      .find(products => products?.[0].topic === topic)
+    assert.ok(choices, topic)
+    assert.equal(pickProductChoice(choices[0].label.toLowerCase(), choices)?.topic, topic)
+  }
+})
+
 test('historical replies include key facts at every mood', () => {
   const facts = [
     ['founding apple', [/1976/, /woz/i, /(?:ronald|ron) wayne/i]],
@@ -264,6 +314,7 @@ test('historical replies include key facts at every mood', () => {
     ['favorite product', [/mac/i, /iphone/i]],
     ['calligraphy', [/art of forming letters/i, /mac/i]],
     ['ipod', [/2001/]],
+    ['ios', [/\biOS\b/, /\biPhone OS\b/, /2010/]],
     ['iphone launch', [/9 january 2007/i, /29 june 2007/i]],
     ['app store', [/2008/]]
   ]
@@ -306,9 +357,227 @@ test('chat selects mood replies and preserves existing fallbacks and handling', 
   }
 
   try {
+    const iosQuestions = [
+      'ios',
+      'What is iOS?',
+      'Tell me about iPhone OS',
+      "How did you design the iPhone’s operating system?",
+      'What was the iPhone operating system called?',
+      'Why did Apple create iOS?',
+      'What does iOS do on an iPhone?'
+    ]
+    for (const mood of [25, 50, 75]) {
+      for (const question of iosQuestions) {
+        const sessionId = sessionAtMood(mood)
+        const answer = await send(question, sessionId)
+        assert.equal(getLastTurn(sessionId).topic, 'ios', question)
+        assert.ok(conversation.ios.moodReplies[getReplyTone(mood)].includes(answer.reply), question)
+        assert.equal(answer.mood, mood + conversation.ios.mood, question)
+        assert.equal(answer.followUp, followUps.ios.question, question)
+        const accepted = await send('yes', sessionId)
+        assert.equal(getLastTurn(sessionId).topic, 'iphone', question)
+        assert.ok(conversation.iphone.moodReplies[getReplyTone(answer.mood)].includes(accepted.reply), question)
+        assert.equal(accepted.mood, answer.mood, question)
+      }
+    }
+
+    const appleQuestions = [
+      ['IPHONE', 'iphone'],
+      ['iphone', 'iphone'],
+      ['IpHoNe', 'iphone'],
+      ['IOS', 'ios'],
+      ['What operating system did the original iPhone use?', 'ios'],
+      ['Tell me about the iPhone software your team created', 'ios'],
+      ['Was iPhone OS 3 part of your work?', 'ios'],
+      ['What do you think of IOS 17 on the iPhone?', 'later ios'],
+      ['Tell me about iOS27.3', 'later ios'],
+      ['Did you get to see iOS 5 ship on iPhone 4S?', 'ios 5'],
+      ['What made iMessage part of iOS 5?', 'imessage'],
+      ['How did iPhone 3G improve on the first iPhone?', 'iphone 3g'],
+      ['Why was iPhone3GS faster?', 'iphone 3gs'],
+      ['Why did the iPhone 4 come with FaceTime?', 'facetime'],
+      ['What changed with iPhone 4?', 'iphone 4'],
+      ['What was new about iPAd2?', 'ipad 2'],
+      ['Which new iPhone17 models were yours?', 'modern iphone'],
+      ['What do you think of the iPhone Duo?', 'modern iphone'],
+      ['Tell me about the iPhone 18 Pro Max', 'modern iphone'],
+      ['Tell me about your first MacBook Pro', 'macbook pro'],
+      ['What was the point of the Mac Mini?', 'mac mini'],
+      ['Tell me about the Mac Pro workstation', 'mac pro'],
+      ['How did the iBook use Apple AirPort?', 'airport networking'],
+      ['Tell me about your iBook laptop', 'ibook laptop'],
+      ['What was special about iPod Touch?', 'ipod touch'],
+      ['Tell me about the iPod nano', 'ipod nano'],
+      ['Why did the iPod Shuffle have no screen?', 'ipod shuffle'],
+      ['Why did people buy the iPod classic?', 'ipod classic'],
+      ['Why make a Safari browser?', 'safari'],
+      ['Why did Apple develop the Keynote app?', 'iwork'],
+      ['Why did you make GarageBand part of iLife?', 'ilife'],
+      ['How did the Apple AirPort base station help?', 'airport networking'],
+      ['Can you explain Time Machine on the Mac?', 'time machine'],
+      ['Why make the AirPort Time Capsule?', 'time capsule'],
+      ['What is Apple Xcode?', 'xcode'],
+      ['How did the original iBooks store fit into the iPad?', 'ibooks'],
+      ['Explain the original Apple AirPlay', 'airplay'],
+      ['How did MagSafe on the MacBook Pro work?', 'magsafe'],
+      ['What did Thunderbolt do for the original MacBook Pro?', 'thunderbolt'],
+      ['Why did Apple change the Mac OS X name to macOS?', 'macos'],
+      ['How is macOS 27 Golden Gate different?', 'macos'],
+      ['Tell me about MacOS X Snow Leopard', 'mac os x'],
+      ['Did you design tvOS for Apple TV?', 'tvos'],
+      ['Does CarPlay work with the iPhone?', 'carplay'],
+      ['What do you think of Apple One?', 'apple one'],
+      ['What was the Apple One computer?', 'apple 1'],
+      ['Did you build the Apple One with Woz?', 'apple 1'],
+      ['Tell me about Apple I', 'apple 1'],
+      ['What is Apple News+?', 'apple news'],
+      ['Why did Apple make the Apple Card?', 'apple card'],
+      ['How is Apple Cash meant to work in Wallet?', 'apple cash'],
+      ['Tell me about the Apple Wallet app', 'apple wallet'],
+      ['Does iCloud+ use the same service as iCloud?', 'icloud plus'],
+      ['What is the Apple Find My app?', 'find my app'],
+      ['Explain Find My iPhone through MobileMe', 'find my iphone'],
+      ['Why make the Apple Health app for iPhone?', 'apple health app'],
+      ['What did HomeKit change?', 'homekit'],
+      ['What did the Apple Books app do?', 'apple books'],
+      ['Tell me about the Apple Podcasts app', 'apple podcasts'],
+      ['Did you design the iMac Pro?', 'imac pro'],
+      ['What about the MacBook Neo?', 'later macbook'],
+      ['What do you think about Studio Display XDR?', 'apple displays'],
+      ['What do you think of MagSafe on iPhone 12?', 'iphone magsafe'],
+      ['Why did Apple use a Lightning connector on the iPhone 5?', 'lightning connector'],
+      ['How did AirPlay 2 work on the Apple TV?', 'airplay 2'],
+      ['How does the Apple TV app differ from the box?', 'apple tv app'],
+      ['How does SharePlay work in FaceTime?', 'facetime shareplay'],
+      ['Did you make the Apple Games app?', 'apple games'],
+      ['What is Apple Creator Studio?', 'apple creator studio'],
+      ['Tell me what you think of Siri AI', 'siri ai'],
+      ['What is Apple Invites?', 'apple invites'],
+      ['Tell me about the iPod mini', 'ipod mini'],
+      ['Why did you design the Power Mac G5?', 'power mac'],
+      ['What made the PowerBook G4 special?', 'powerbook'],
+      ['Tell me about Xserve', 'xserve'],
+      ['Did you work on the original Apple Cinema Display?', 'apple cinema display'],
+      ['When did the Mac first get AirDrop?', 'airdrop'],
+      ['What did Game Center do on iOS?', 'game center'],
+      ['Why did Apple buy Beats by Dre?', 'beats'],
+      ['How does AirDrop on the iPhone work?', 'airdrop ios'],
+      ['Tell me about Thunderbolt 5 on MacBook Pro', 'later thunderbolt'],
+      ['What is Emergency SOS via satellite on the iPhone?', 'iphone satellite'],
+      ['How do I use Screen Time on iPhone?', 'screen time'],
+      ['How does iPhone Mirroring work on a Mac?', 'continuity'],
+      ['Tell me about the A4 chip in the original iPad', 'apple a4'],
+      ['What did the A5 chip change on iPad 2?', 'apple a5'],
+      ['What operating system did the original Macintosh use?', 'classic mac os'],
+      ['What operating system did the Mac use?', 'mac os x'],
+      ['Did you make Final Cut Pro for Mac?', 'final cut pro'],
+      ['How did you make Final Cut Pro for iPad?', 'final cut ipad'],
+      ['Why did Logic Pro run on the Mac?', 'logic pro'],
+      ['Did Logic Pro X exist in your time?', 'later logic pro'],
+      ['How did Apple Aperture handle photography?', 'aperture']
+    ]
+    for (const [question, topic] of appleQuestions) {
+      for (const mood of [25, 50, 75]) {
+        const sessionId = sessionAtMood(mood)
+        const answer = await send(question, sessionId)
+        assert.equal(getLastTurn(sessionId).topic, topic, question)
+        const entry = conversation[topic]
+        assert.ok(entry.moodReplies[getReplyTone(mood)].includes(answer.reply), question)
+        assert.equal(answer.mood, mood + entry.mood, question)
+        assert.equal(answer.followUp, followUps[topic].question, question)
+        if (followUps[topic].historicalRedirect) assert.match(answer.reply, afterHisLifetime, question)
+      }
+    }
+
+    const comparisons = [
+      ['IPHONE and IPAD and MACBOOK PRO', ['iPhone', 'iPad', 'MacBook Pro']],
+      ['What are the differences between iPhone and iPad?', ['iPhone', 'iPad']],
+      ['Which is better, iPad or iPhone?', ['iPad', 'iPhone']],
+      ['Could you suggest which is better, iPhone or iPad?', ['iPhone', 'iPad']],
+      ['MacBook Prro versus iPad', ['MacBook Pro', 'iPad']],
+      ['Tell me about iPhone, iPad, MacBook Pro, and Apple Watch.', ['iPhone', 'iPad', 'MacBook Pro']],
+      ['Compare Aipods and Apple Watxh', ['AirPods', 'Apple Watch']],
+      ['iphnoe vs. iapd', ['iPhone', 'iPad']],
+      ['Put Apple TV+ against Apple TV', ['Apple TV streaming service', 'Apple TV box']],
+      ['Compare Apple fitnes plus and Apple Arcade', ['Apple Fitness+', 'Apple Arcade']],
+      ['Which would you pick, AirPods Pro or AirPods?', ['AirPods Pro', 'AirPods']],
+      ['How do iPhone 16 Pro and iPhone16 stack up?', ['iPhone 16 Pro', 'iPhone 16']],
+      ['iPhone16promax / iPhone 16', ['iPhone 16 Pro Max', 'iPhone 16']],
+      ['Which one is better, Apple Watch or Apple Watch Ultra?', ['Apple Watch', 'Apple Watch Ultra']],
+      ['How is Apple Books different from iBooks?', ['Apple Books', 'iBooks']],
+      ['How is Apple Music different from buying songs on iTunes?', ['Apple Music', 'iTunes']],
+      ['How did Apple TV+ differ from the original Apple TV box?', ['Apple TV streaming service', 'Apple TV box']],
+      ['How is iPadOS different from the iPad?', ['iPadOS', 'iPad']],
+      ['How is iPadOS different from iOS?', ['iPadOS', 'iOS']],
+      ['How is watchOS different from the iPhone’s software?', ['watchOS', 'iPhone']],
+      ['M1 chip vs M2 chip', ['M1 chip', 'M2 chip']]
+    ]
+    for (const [question, labels] of comparisons) {
+      for (const mood of [25, 50, 75]) {
+        const sessionId = sessionAtMood(mood)
+        const answer = await send(question, sessionId)
+        assert.deepEqual(getLastTurn(sessionId).productChoices?.map(product => product.label), labels, question)
+        assert.equal(answer.mood, mood, question)
+        assert.equal(answer.followUp, undefined, question)
+        assert.equal(answer.reply, 'We can talk about ' + new Intl.ListFormat('en-GB', { type: 'disjunction' }).format(labels) + '. ' + {
+          negative: 'Pick one to start with.',
+          neutral: 'Which one should we talk about first?',
+          positive: 'Which one would you like to start with?'
+        }[getReplyTone(mood)], question)
+      }
+    }
+
+    for (const [choice, topic] of [['IAPD', 'ipad'], ['seccond one', 'ipad'], ['last one', 'ipad'], ['the iPhone', 'iphone']]) {
+      const sessionId = sessionAtMood(50)
+      await send('compare iPhone and iPad', sessionId)
+      for (const clarification of ['yes', 'which one?', 'third one']) {
+        const response = await send(clarification, sessionId)
+        assert.deepEqual(getLastTurn(sessionId).productChoices.map(product => product.label), ['iPhone', 'iPad'], clarification)
+        assert.equal(response.mood, 50)
+      }
+      const answer = await send(choice, sessionId)
+      assert.equal(getLastTurn(sessionId).topic, topic, choice)
+      assert.equal(getLastTurn(sessionId).productChoices, undefined, choice)
+      assert.ok(conversation[topic].moodReplies.neutral.includes(answer.reply), choice)
+      assert.equal(answer.followUp, followUps[topic].question, choice)
+      assert.equal(answer.mood, 50, choice)
+    }
+
+    const deviceChoices = sessionAtMood(50)
+    const anotherSession = sessionAtMood(50)
+    await send('iPhone 16, iPhone 17 and MacBook Pro', deviceChoices)
+    await send('Apple TV+ vs. iPadOS', anotherSession)
+    const ambiguous = await send('iPhone', deviceChoices)
+    assert.match(ambiguous.reply, /iPhone 16, iPhone 17 or MacBook Pro/)
+    await send('iPhone 17', deviceChoices)
+    assert.equal(getLastTurn(deviceChoices).topic, 'modern iphone')
+    await send('the second one', anotherSession)
+    assert.equal(getLastTurn(anotherSession).topic, 'ipados')
+
+    const displayNames = sessionAtMood(50)
+    await send('Apple TV+ versus Apple TV', displayNames)
+    await send('Apple TV box', displayNames)
+    assert.equal(getLastTurn(displayNames).topic, 'apple tv')
+
+    for (const [question, topic] of [
+      ['IPHONE or iphone', 'iphone'],
+      ['Does Apple Pencil pair with iPad Pro?', 'apple pencil'],
+      ['Tell me about the iPhone and how to use it', 'iphone'],
+      ['Tell me about M1 motorway and road signs', null],
+      ['MacBook Prro', 'macbook pro'],
+      ['What about Appel Watxh?', 'apple watch'],
+      ['APPLEWATCHULTRA', 'apple watch'],
+      ['Apple TV streeming app', 'apple tv app']
+    ]) {
+      const sessionId = sessionAtMood(50)
+      await send(question, sessionId)
+      assert.equal(getLastTurn(sessionId).productChoices, undefined, question)
+      assert.equal(getLastTurn(sessionId).topic, topic, question)
+    }
+
     // iPadOS redirects to the original iPad in every mood.
     for (const startingMood of [25, 50, 75]) {
-      for (const question of ['iPadOS', 'What is iPadOS?', 'Tell me about iPad OS', 'How is iPadOS different from the iPad?']) {
+      for (const question of ['iPadOS', 'What is iPadOS?', 'Tell me about iPad OS', 'What is iPadOS used for on my iPad?']) {
         const sessionId = sessionAtMood(startingMood)
         const answer = await send(question, sessionId)
         assert.ok(conversation.ipados.moodReplies[getReplyTone(startingMood)].includes(answer.reply), question)
@@ -325,21 +594,21 @@ test('chat selects mood replies and preserves existing fallbacks and handling', 
 
     const modernQuestions = [
       ['Why did Apple make the Apple Watch when people already had an iPhone?', 'apple watch'],
-      ["How is watchOS different from the iPhone's software?", 'watchos'],
+      ['What does watchOS do on the Apple Watch?', 'watchos'],
       ['What do AirPods Pro do when paired with an iPhone?', 'airpods'],
       ['Can you explain how Apple Vision Pro works?', 'vision pro'],
       ['How does visionOS display an app window?', 'visionos'],
       ['Why did Apple move the Mac from Intel to M1 chips?', 'apple silicon'],
       ['What does Apple Intelligence do on the Mac?', 'apple intelligence'],
       ['How does Apple Pay work on an iPhone?', 'apple pay'],
-      ['How is Apple Music different from buying songs on iTunes?', 'apple music'],
+      ['When did Apple Music let you stream songs?', 'apple music'],
       ['How does Touch ID work on iPhone SE?', 'touch id'],
       ['What is Face ID on iPhone X?', 'face id'],
       ['Why did Apple introduce the Apple Pencil for iPad Pro?', 'apple pencil'],
-      ['What made the iPad Pro different from the original iPad?', 'ipad pro'],
+      ['When did Apple introduce the iPad Pro?', 'ipad pro'],
       ['Can an AirTag help me find my keys?', 'airtag'],
       ['Why put Siri in the HomePod?', 'homepod'],
-      ['How did Apple TV+ differ from the original Apple TV box?', 'apple tv plus'],
+      ['What shows can I watch on Apple TV+?', 'apple tv plus'],
       ['What do you get with an Apple Arcade subscription?', 'apple arcade'],
       ['How does Fitness+ work with Apple Watch?', 'apple fitness plus'],
       ['When did the first iPhone get Apple Maps?', 'apple maps'],
@@ -380,6 +649,10 @@ test('chat selects mood replies and preserves existing fallbacks and handling', 
       ['Did you design the MacBook Air M2?', 'apple silicon'],
       ['What was your role in the M1 Mac transition?', 'apple silicon'],
       ['What did watchOS add to the Apple Watch?', 'watchos'],
+      ['Tell me about iPadOS running on iPad', 'ipados'],
+      ['How is Android different from iOS?', 'android'],
+      ['What about iOS Maps?', 'apple maps'],
+      ['What about Swift for iOS?', 'swift programming'],
       ['What does visionOS do on Vision Pro?', 'visionos'],
       ['Can I use Face ID to unlock an iPhone 15 Pro?', 'face id'],
       ['How does Touch ID work on the iPhone SE?', 'touch id'],
@@ -782,9 +1055,11 @@ test('chat selects mood replies and preserves existing fallbacks and handling', 
         assert.ok(entry.moodReplies.neutral.includes(reply), `Keyword ${JSON.stringify(keyword)} should select ${topic}; got ${JSON.stringify(reply)}`)
       }
       // Check every topic's response group and mood update at both boundaries.
-      for (const [mood, tone] of [[49, 'negative'], [50, 'neutral'], [60, 'positive']]) {
+      const keyword = entry.keywords[0]
+      const mixedCase = Array.from(keyword, (letter, index) => index % 2 ? letter : letter.toUpperCase()).join('')
+      for (const [mood, tone, input] of [[49, 'negative', keyword.toUpperCase()], [50, 'neutral', keyword], [60, 'positive', mixedCase]]) {
         const sessionId = sessionAtMood(mood)
-        const data = await send(entry.keywords[0], sessionId)
+        const data = await send(input, sessionId)
         const reply = data.reply
         assert.ok(entry.moodReplies[tone].includes(reply), `${topic}, mood ${mood}: ${reply}`)
         assert.equal(data.mood, Math.max(0, Math.min(100, mood + entry.mood)), `${topic}: updated mood`)

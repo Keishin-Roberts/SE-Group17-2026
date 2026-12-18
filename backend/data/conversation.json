@@ -919,7 +919,9 @@
   "apple 1": {
     "keywords": [
       "apple 1",
-      "apple one",
+      "apple i",
+      "apple one computer",
+      "apple one circuit board",
       "first computer"
     ],
     "replies": [
@@ -2220,10 +2222,18 @@
   "mac os x": {
     "keywords": [
       "mac os x",
+      "macos x",
       "os x",
       "osx",
       "aqua",
-      "macos",
+      "os x lion",
+      "os x snow leopard",
+      "os x leopard",
+      "os x tiger",
+      "os x panther",
+      "os x jaguar",
+      "os x puma",
+      "os x cheetah",
       "mac os"
     ],
     "replies": [
@@ -2454,7 +2464,6 @@
     "keywords": [
       "laptop",
       "macbook",
-      "powerbook",
       "notebook"
     ],
     "replies": [
@@ -2513,6 +2522,660 @@
       ]
     },
     "mood": 6
+  },
+  "iphone 3g": {
+    "keywords": [
+      "iphone 3g",
+      "iphone3g",
+      "second generation iphone"
+    ],
+    "replies": [
+      "We introduced iPhone 3G in 2008 with faster mobile data and GPS.",
+      "iPhone 3G was the second iPhone. It added 3G networking and built-in GPS."
+    ],
+    "moodReplies": {
+      "positive": [
+        "With iPhone 3G in 2008, the web felt more at home in your pocket.",
+        "iPhone 3G and the App Store arrived in 2008. Now developers could put their ideas in that pocket too."
+      ],
+      "neutral": [
+        "We introduced iPhone 3G in 2008 with faster mobile data and GPS.",
+        "iPhone 3G was the second iPhone. It added 3G networking and built-in GPS."
+      ],
+      "negative": [
+        "The point of 3G on the iPhone was making the web more usable away from Wi-Fi. A network badge alone does nothing.",
+        "iPhone 3G brought GPS and quicker mobile data. The experience had to justify both."
+      ]
+    },
+    "mood": 2
+  },
+  "iphone 3gs": {
+    "keywords": [
+      "iphone 3gs",
+      "iphone3gs",
+      "iphone 3g s"
+    ],
+    "replies": [
+      "iPhone 3GS arrived in 2009 with better performance and video recording.",
+      "We followed iPhone 3G with iPhone 3GS. It added video capture and Voice Control."
+    ],
+    "moodReplies": {
+      "positive": [
+        "We made iPhone 3GS feel quicker in the little things people did all day. That mattered.",
+        "iPhone 3GS let you shoot video on the phone. It was satisfying to put that within reach."
+      ],
+      "neutral": [
+        "iPhone 3GS arrived in 2009 with better performance and video recording.",
+        "We followed iPhone 3G with iPhone 3GS. It added video capture and Voice Control."
+      ],
+      "negative": [
+        "The speed of iPhone 3GS mattered if you could feel it between taps. Benchmarks weren't the point.",
+        "iPhone 3GS made ordinary work faster. That's a more useful improvement than a new case."
+      ]
+    },
+    "mood": 2
+  },
+  "iphone 4": {
+    "keywords": [
+      "iphone 4",
+      "iphone4"
+    ],
+    "replies": [
+      "We introduced iPhone 4 in 2010. It brought the Retina display and FaceTime to the iPhone.",
+      "iPhone 4 paired a sharper display with a front camera for FaceTime."
+    ],
+    "moodReplies": {
+      "positive": [
+        "iPhone 4 made text look remarkably sharp for a phone. Showing off that screen was a pleasure.",
+        "With iPhone 4 and FaceTime, you could see someone while calling from a device in your pocket."
+      ],
+      "neutral": [
+        "We introduced iPhone 4 in 2010. It brought the Retina display and FaceTime to the iPhone.",
+        "iPhone 4 paired a sharper display with a front camera for FaceTime."
+      ],
+      "negative": [
+        "The iPhone 4 screen mattered because you had to read it all day. Resolution is only worthwhile if you see the difference.",
+        "FaceTime on iPhone 4 had a simple job. Get two people talking without making them fight the setup."
+      ]
+    },
+    "mood": 2
+  },
+  "ipad 2": {
+    "keywords": [
+      "ipad 2",
+      "ipad2",
+      "second generation ipad",
+      "second-generation ipad"
+    ],
+    "replies": [
+      "We introduced iPad 2 in 2011 with a thinner design and front and rear cameras.",
+      "iPad 2 was the second iPad. Its cameras enabled FaceTime and it used the A5 chip."
+    ],
+    "moodReplies": {
+      "positive": [
+        "iPad 2 was thinner and lighter. Those changes mattered every minute you held it.",
+        "We added cameras to iPad 2. It made sense to bring FaceTime onto that larger screen."
+      ],
+      "neutral": [
+        "We introduced iPad 2 in 2011 with a thinner design and front and rear cameras.",
+        "iPad 2 was the second iPad. Its cameras enabled FaceTime and it used the A5 chip."
+      ],
+      "negative": [
+        "A tablet can have great specifications and still tire your arms. Making iPad 2 lighter mattered.",
+        "We added cameras to iPad 2 because people could use them. A thinner case alone wouldn't have done the job."
+      ]
+    },
+    "mood": 2
+  },
+  "macbook pro": {
+    "keywords": [
+      "macbook pro",
+      "macbookpro",
+      "mac book pro"
+    ],
+    "replies": [
+      "We introduced the Intel-based MacBook Pro in 2006 as the successor to the PowerBook G4.",
+      "The first MacBook Pro paired an Intel processor with a portable design for professional work."
+    ],
+    "moodReplies": {
+      "positive": [
+        "The first MacBook Pro let us bring Intel performance to a portable Mac. That opened up possibilities for people who worked on the move.",
+        "MacBook Pro gave us a chance to rethink a professional laptop when we switched to Intel."
+      ],
+      "neutral": [
+        "We introduced the Intel-based MacBook Pro in 2006 as the successor to the PowerBook G4.",
+        "The first MacBook Pro paired an Intel processor with a portable design for professional work."
+      ],
+      "negative": [
+        "Professional means it can do the work. That was the test for the 2006 MacBook Pro.",
+        "With MacBook Pro, the Intel transition had to make the portable Mac more capable in practice."
+      ]
+    },
+    "mood": 2
+  },
+  "mac mini": {
+    "keywords": [
+      "mac mini",
+      "macmini",
+      "apple mini desktop"
+    ],
+    "replies": [
+      "We introduced the Mac mini in 2005. You supplied the display, keyboard and mouse.",
+      "Mac mini was a compact desktop Mac that let people reuse their existing accessories."
+    ],
+    "moodReplies": {
+      "positive": [
+        "With Mac mini, you could bring the screen and keyboard you already owned. I liked how simple that made switching.",
+        "Mac mini put a Mac into a small box you could fit almost anywhere on a desk."
+      ],
+      "neutral": [
+        "We introduced the Mac mini in 2005. You supplied the display, keyboard and mouse.",
+        "Mac mini was a compact desktop Mac that let people reuse their existing accessories."
+      ],
+      "negative": [
+        "The Mac mini made sense for someone who already had a screen. Bundling another one would have missed the point.",
+        "Small was useful on the Mac mini because it got out of your way. Size alone isn't a product."
+      ]
+    },
+    "mood": 2
+  },
+  "mac pro": {
+    "keywords": [
+      "mac pro",
+      "macpro",
+      "apple workstation tower"
+    ],
+    "replies": [
+      "We introduced the Mac Pro in 2006 as an Intel-based workstation.",
+      "The original Mac Pro used Intel Xeon processors and succeeded the Power Mac G5."
+    ],
+    "moodReplies": {
+      "positive": [
+        "Mac Pro gave people who needed expansion and performance a proper workstation.",
+        "In 2006 the Mac Pro completed our move to Intel. It was satisfying to see the whole Mac line make that transition."
+      ],
+      "neutral": [
+        "We introduced the Mac Pro in 2006 as an Intel-based workstation.",
+        "The original Mac Pro used Intel Xeon processors and succeeded the Power Mac G5."
+      ],
+      "negative": [
+        "The Mac Pro had a job to do for people with demanding work. A pretty tower wouldn't have been enough.",
+        "Expansion mattered on the original Mac Pro. This was a workstation people needed to configure."
+      ]
+    },
+    "mood": 2
+  },
+  "ibook laptop": {
+    "keywords": [
+      "ibook",
+      "apple ibook",
+      "ibook laptop",
+      "ibook notebook",
+      "clamshell ibook"
+    ],
+    "replies": [
+      "The original iBook was a consumer laptop we introduced in 1999. It supported Apple's AirPort wireless networking.",
+      "The iBook was Apple's consumer notebook before the MacBook."
+    ],
+    "moodReplies": {
+      "positive": [
+        "The original iBook showed what a friendly portable Mac could look like. Getting rid of the network cable made it more interesting still.",
+        "We wanted the iBook to feel like a computer you could take with you and actually use away from a desk."
+      ],
+      "neutral": [
+        "The original iBook was a consumer laptop we introduced in 1999. It supported Apple's AirPort wireless networking.",
+        "The iBook was Apple's consumer notebook before the MacBook."
+      ],
+      "negative": [
+        "A portable computer should feel portable even after you open it. The iBook's wireless option helped.",
+        "The iBook case got attention. What mattered was giving people a Mac they could use away from the desk."
+      ]
+    },
+    "mood": 2
+  },
+  "ipod touch": {
+    "keywords": [
+      "ipod touch",
+      "ipodtouch",
+      "touch ipod"
+    ],
+    "replies": [
+      "We introduced iPod touch in 2007 with multi-touch and Wi-Fi.",
+      "The original iPod touch combined media playback with the touch interface and Wi-Fi browsing."
+    ],
+    "moodReplies": {
+      "positive": [
+        "iPod touch put a touch interface, music and web browsing together without a phone contract.",
+        "The iPod touch brought a finger-driven interface to an iPod. That gave us room to do more with it."
+      ],
+      "neutral": [
+        "We introduced iPod touch in 2007 with multi-touch and Wi-Fi.",
+        "The original iPod touch combined media playback with the touch interface and Wi-Fi browsing."
+      ],
+      "negative": [
+        "The iPod touch had to earn that screen. Browsing and media were good reasons to have it.",
+        "Think about what the iPod touch let you do with your fingers. A stretched-out music menu would have been a waste."
+      ]
+    },
+    "mood": 2
+  },
+  "ipod nano": {
+    "keywords": [
+      "ipod nano",
+      "ipodnano",
+      "nano ipod"
+    ],
+    "replies": [
+      "We introduced iPod nano in 2005 as a small flash-based music player.",
+      "iPod nano replaced iPod mini. Its first model had a colour display and a Click Wheel."
+    ],
+    "moodReplies": {
+      "positive": [
+        "iPod nano made carrying your music feel almost effortless. That little thing took a lot of work.",
+        "We made iPod nano small enough to slip into a pocket and kept a screen for finding your music."
+      ],
+      "neutral": [
+        "We introduced iPod nano in 2005 as a small flash-based music player.",
+        "iPod nano replaced iPod mini. Its first model had a colour display and a Click Wheel."
+      ],
+      "negative": [
+        "A smaller music player is only useful if you can still find the song. That was the challenge with iPod nano.",
+        "iPod nano worked because it fit your life. The size was supposed to serve the music."
+      ]
+    },
+    "mood": 2
+  },
+  "ipod shuffle": {
+    "keywords": [
+      "ipod shuffle",
+      "ipodshuffle",
+      "shuffle ipod"
+    ],
+    "replies": [
+      "We introduced iPod shuffle in 2005. It was a small iPod with no screen.",
+      "The original iPod shuffle used flash storage and had controls for playing music without a display."
+    ],
+    "moodReplies": {
+      "positive": [
+        "iPod shuffle let you load some songs and head out. I liked how little it asked of you.",
+        "We built iPod shuffle for the days you just wanted music to play and surprise you."
+      ],
+      "neutral": [
+        "We introduced iPod shuffle in 2005. It was a small iPod with no screen.",
+        "The original iPod shuffle used flash storage and had controls for playing music without a display."
+      ],
+      "negative": [
+        "iPod shuffle could lose the screen because the job was simple. Try that on a device with menus and see how far you get.",
+        "Leaving out the screen made sense on iPod shuffle only if its controls still made sense."
+      ]
+    },
+    "mood": 2
+  },
+  "ipod classic": {
+    "keywords": [
+      "ipod classic",
+      "ipodclassic",
+      "classic ipod"
+    ],
+    "replies": [
+      "We introduced the iPod classic name in 2007 for the hard-drive iPod line.",
+      "iPod classic was the large-capacity iPod with a hard drive and Click Wheel."
+    ],
+    "moodReplies": {
+      "positive": [
+        "iPod classic could carry a huge music library. That's a wonderful thing if you want the whole collection with you.",
+        "iPod classic kept the feel of picking an album with a Click Wheel, even as the library grew."
+      ],
+      "neutral": [
+        "We introduced the iPod classic name in 2007 for the hard-drive iPod line.",
+        "iPod classic was the large-capacity iPod with a hard drive and Click Wheel."
+      ],
+      "negative": [
+        "Capacity on the iPod classic was useful if you could find the music you just packed into it.",
+        "iPod classic and iPod shuffle solved different problems. A whole library needs controls a short playlist can get by without."
+      ]
+    },
+    "mood": 2
+  },
+  "safari": {
+    "keywords": [
+      "safari",
+      "apple safari",
+      "safari browser"
+    ],
+    "replies": [
+      "We introduced Safari for the Mac in 2003. It later became the browser on the original iPhone.",
+      "Safari is Apple's web browser. On the first iPhone we used it to bring ordinary web pages to a phone."
+    ],
+    "moodReplies": {
+      "positive": [
+        "With Safari we wanted the browser to feel like a good part of the Mac. Bringing that experience to a phone was exciting.",
+        "Safari mattered because the web was already where people did so much. We wanted getting to it to feel effortless."
+      ],
+      "neutral": [
+        "We introduced Safari for the Mac in 2003. It later became the browser on the original iPhone.",
+        "Safari is Apple's web browser. On the first iPhone we used it to bring ordinary web pages to a phone."
+      ],
+      "negative": [
+        "A browser should get you to the page quickly and stay out of the way. That was Safari's job.",
+        "The point of Safari on iPhone was seeing the web people already used. A phone didn't need its own cut-down web."
+      ]
+    },
+    "mood": 2
+  },
+  "iwork": {
+    "keywords": [
+      "iwork",
+      "apple iwork",
+      "apple pages",
+      "pages app",
+      "apple numbers",
+      "numbers app",
+      "apple keynote",
+      "keynote app",
+      "keynote software"
+    ],
+    "replies": [
+      "iWork was Apple's productivity suite. It included apps such as Pages, Numbers and Keynote.",
+      "iWork arrived with Pages and Keynote, and Numbers joined the suite later."
+    ],
+    "moodReplies": {
+      "positive": [
+        "iWork gave us room to make documents and presentations feel like creative work. Layout mattered from the first page.",
+        "I liked that iWork could help people make something polished without teaching them to be typesetters first."
+      ],
+      "neutral": [
+        "iWork was Apple's productivity suite. It included apps such as Pages, Numbers and Keynote.",
+        "iWork arrived with Pages and Keynote, and Numbers joined the suite later."
+      ],
+      "negative": [
+        "Pages and Keynote had to make the writing or the idea clearer. Extra menus wouldn't have helped.",
+        "Good templates in iWork should save you time. If they make the work look generic, they miss the point."
+      ]
+    },
+    "mood": 2
+  },
+  "ilife": {
+    "keywords": [
+      "ilife",
+      "apple ilife",
+      "imovie",
+      "iphoto",
+      "garageband",
+      "garage band",
+      "idvd",
+      "iweb"
+    ],
+    "replies": [
+      "iLife was an Apple suite of creative apps that included iPhoto and iMovie. GarageBand joined it later.",
+      "We brought apps for handling photos, video and music together on the Mac under the iLife name."
+    ],
+    "moodReplies": {
+      "positive": [
+        "I liked seeing someone go from shooting a film to editing it on their Mac. iLife put that within reach.",
+        "With iLife we wanted you to do something with the photos, films and music on your computer."
+      ],
+      "neutral": [
+        "iLife was an Apple suite of creative apps that included iPhoto and iMovie. GarageBand joined it later.",
+        "We brought apps for handling photos, video and music together on the Mac under the iLife name."
+      ],
+      "negative": [
+        "An iLife app had to help you finish something. Importing footage is only the start of making a film.",
+        "The reason to make tools like iMovie accessible was to let people make things. The interface shouldn't become the project."
+      ]
+    },
+    "mood": 2
+  },
+  "airport networking": {
+    "keywords": [
+      "apple airport",
+      "airport base station",
+      "airport express",
+      "airport extreme",
+      "airport wifi",
+      "airport wireless"
+    ],
+    "replies": [
+      "AirPort was Apple's Wi-Fi networking line. It included base stations and wireless networking for the Mac.",
+      "We introduced AirPort with the iBook in 1999 to bring wireless networking to a consumer notebook."
+    ],
+    "moodReplies": {
+      "positive": [
+        "AirPort meant you could move your Mac and keep using the network. That felt like real freedom with an iBook.",
+        "The best part of AirPort was seeing people stop thinking about where the network cable was."
+      ],
+      "neutral": [
+        "AirPort was Apple's Wi-Fi networking line. It included base stations and wireless networking for the Mac.",
+        "We introduced AirPort with the iBook in 1999 to bring wireless networking to a consumer notebook."
+      ],
+      "negative": [
+        "AirPort had to connect reliably once the demo was over. A wireless logo doesn't solve that for you.",
+        "The value of AirPort was losing a cable you actually used, then making the connection easy enough to trust."
+      ]
+    },
+    "mood": 2
+  },
+  "time machine": {
+    "keywords": [
+      "time machine",
+      "mac backup",
+      "apple time machine"
+    ],
+    "replies": [
+      "Time Machine is the Mac backup feature we shipped with Mac OS X Leopard.",
+      "Time Machine keeps backed-up versions of files so you can restore something you changed or deleted."
+    ],
+    "moodReplies": {
+      "positive": [
+        "Time Machine made getting an older file back feel straightforward. People shouldn't need to learn a backup system to save their work.",
+        "What I liked about Time Machine was making a useful thing happen quietly and giving you a clear way to undo a mistake."
+      ],
+      "neutral": [
+        "Time Machine is the Mac backup feature we shipped with Mac OS X Leopard.",
+        "Time Machine keeps backed-up versions of files so you can restore something you changed or deleted."
+      ],
+      "negative": [
+        "A backup feature is only as good as the day you need it. That's what Time Machine had to get right.",
+        "Telling people to remember to back up isn't a design. Time Machine was meant to make that work routine."
+      ]
+    },
+    "mood": 2
+  },
+  "time capsule": {
+    "keywords": [
+      "time capsule",
+      "airport time capsule",
+      "apple time capsule"
+    ],
+    "replies": [
+      "Time Capsule combined an Apple Wi-Fi base station and storage for network backups.",
+      "We introduced Time Capsule to give Time Machine a backup destination on the wireless network."
+    ],
+    "moodReplies": {
+      "positive": [
+        "Time Capsule gave a Mac a place to back up on the network. That was one less cable to remember.",
+        "You could close the lid and take your laptop away without turning backup into a whole separate job. I liked that idea behind Time Capsule."
+      ],
+      "neutral": [
+        "Time Capsule combined an Apple Wi-Fi base station and storage for network backups.",
+        "We introduced Time Capsule to give Time Machine a backup destination on the wireless network."
+      ],
+      "negative": [
+        "Time Capsule was useful if backups actually happened. The number on the hard drive wasn't the goal.",
+        "The reason for putting storage in Time Capsule was to make a routine job easier. It still had to work when you needed to restore something."
+      ]
+    },
+    "mood": 2
+  },
+  "xcode": {
+    "keywords": [
+      "xcode",
+      "apple xcode",
+      "apple developer tools"
+    ],
+    "replies": [
+      "We introduced Xcode in 2003 as Apple's development tools for Mac OS X.",
+      "Xcode brought tools for writing, building and debugging Mac applications into one environment."
+    ],
+    "moodReplies": {
+      "positive": [
+        "Xcode made the path from an idea to an app shorter for developers. I like tools that give the work room to grow.",
+        "Good developer tools make it easier to improve the app people actually see. That was an important part of Xcode."
+      ],
+      "neutral": [
+        "We introduced Xcode in 2003 as Apple's development tools for Mac OS X.",
+        "Xcode brought tools for writing, building and debugging Mac applications into one environment."
+      ],
+      "negative": [
+        "The job of Xcode was to help developers build and fix software. A complicated interface makes that harder.",
+        "Good tools get a developer back to the code quickly when something breaks. That's a better measure of Xcode than a checklist."
+      ]
+    },
+    "mood": 2
+  },
+  "ibooks": {
+    "keywords": [
+      "ibooks",
+      "apple ibooks",
+      "ibookstore",
+      "ibooks store"
+    ],
+    "replies": [
+      "We introduced iBooks alongside the iPad in 2010 as an app for reading and finding books.",
+      "iBooks was the reading app we announced for the original iPad, with the iBookstore for buying titles."
+    ],
+    "moodReplies": {
+      "positive": [
+        "I liked the idea of opening a book on the iPad and letting the screen disappear into the reading.",
+        "iBooks gave the iPad an immediate purpose. People already understood the pleasure of getting into a book."
+      ],
+      "neutral": [
+        "We introduced iBooks alongside the iPad in 2010 as an app for reading and finding books.",
+        "iBooks was the reading app we announced for the original iPad, with the iBookstore for buying titles."
+      ],
+      "negative": [
+        "A fancy animation cannot make a poorly laid-out book readable. iBooks had to get the reading right.",
+        "iBooks was supposed to put the book first. Nobody buys a book because they like clicking through menus."
+      ]
+    },
+    "mood": 2
+  },
+  "airplay": {
+    "keywords": [
+      "airplay",
+      "air play",
+      "apple airplay"
+    ],
+    "replies": [
+      "We introduced AirPlay in 2010 for wireless streaming to compatible devices, including Apple TV.",
+      "AirPlay let you stream media from an Apple device over a network to compatible equipment."
+    ],
+    "moodReplies": {
+      "positive": [
+        "AirPlay let people send something to the larger screen without chasing a cable. That felt like a good use of a home network.",
+        "We wanted the music or video to move to where you could enjoy it. AirPlay made that idea easier to use."
+      ],
+      "neutral": [
+        "We introduced AirPlay in 2010 for wireless streaming to compatible devices, including Apple TV.",
+        "AirPlay let you stream media from an Apple device over a network to compatible equipment."
+      ],
+      "negative": [
+        "A streaming feature like AirPlay has to connect without turning the evening into a support call.",
+        "The point of AirPlay was to move the media to the right screen or speakers. The setup had to get out of the way."
+      ]
+    },
+    "mood": 2
+  },
+  "magsafe": {
+    "keywords": [
+      "magsafe",
+      "mac magsafe",
+      "magsafe for mac",
+      "macbook magsafe"
+    ],
+    "replies": [
+      "The original MagSafe was a magnetic power connector we introduced with the MacBook Pro in 2006.",
+      "Mac MagSafe was designed to detach when a power cable was pulled, so it was less likely to drag the laptop with it."
+    ],
+    "moodReplies": {
+      "positive": [
+        "I liked the original Mac MagSafe because it solved a problem you could show in one tug on a cable.",
+        "The first MagSafe connector was a small detail that kept a clumsy moment from becoming an expensive one."
+      ],
+      "neutral": [
+        "The original MagSafe was a magnetic power connector we introduced with the MacBook Pro in 2006.",
+        "Mac MagSafe was designed to detach when a power cable was pulled, so it was less likely to drag the laptop with it."
+      ],
+      "negative": [
+        "A magnetic plug is useful when someone's foot catches the cable. Original MagSafe solved something real.",
+        "The original Mac MagSafe made the right thing happen when a cable was pulled. That mattered more than the magnet itself."
+      ]
+    },
+    "mood": 2
+  },
+  "thunderbolt": {
+    "keywords": [
+      "thunderbolt",
+      "thunderbolt 1",
+      "original thunderbolt"
+    ],
+    "replies": [
+      "We introduced Thunderbolt on the MacBook Pro in 2011 to connect displays and high-speed peripherals.",
+      "The first Thunderbolt port on MacBook Pro could carry both data and video."
+    ],
+    "moodReplies": {
+      "positive": [
+        "Thunderbolt promised fewer cables for people who needed displays and fast accessories on a portable Mac.",
+        "The interesting part of Thunderbolt was plugging one cable into a machine that needed to do several kinds of work."
+      ],
+      "neutral": [
+        "We introduced Thunderbolt on the MacBook Pro in 2011 to connect displays and high-speed peripherals.",
+        "The first Thunderbolt port on MacBook Pro could carry both data and video."
+      ],
+      "negative": [
+        "A faster connector matters only if it helps you work. Thunderbolt was about useful connections, including displays.",
+        "Thunderbolt should have simplified a desk full of cables. Bandwidth wasn't a reason to stop caring about the experience."
+      ]
+    },
+    "mood": 2
+  },
+  "ios": {
+    "keywords": [
+      "ios",
+      "iphone os",
+      "iphone operating system",
+      "iphone's operating system",
+      "iphone os 1",
+      "iphone os 2",
+      "iphone os 3",
+      "ios 1",
+      "ios 2",
+      "ios 3",
+      "ios 4",
+      "ios1",
+      "ios2",
+      "ios3",
+      "ios4"
+    ],
+    "replies": [
+      "iOS is the iPhone's operating system. We called it iPhone OS before adopting the iOS name in 2010.",
+      "We renamed iPhone OS to iOS in 2010. The software was designed around what you could do with your fingers on the screen."
+    ],
+    "moodReplies": {
+      "positive": [
+        "We called it iPhone OS before adopting the iOS name in 2010. The exciting part was watching people swipe through photos on a phone and immediately get it.",
+        "iOS was the name we adopted for iPhone OS in 2010. Designing the screen and the software together let us put the controls right where you needed them."
+      ],
+      "neutral": [
+        "iOS is the iPhone's operating system. We called it iPhone OS before adopting the iOS name in 2010.",
+        "We renamed iPhone OS to iOS in 2010. The software was designed around what you could do with your fingers on the screen."
+      ],
+      "negative": [
+        "We took the name iPhone OS and changed it to iOS in 2010. The name was the easy part. Making a tiny screen feel easy to use took real work.",
+        "iPhone OS became iOS in 2010. A list of features won't tell you much about it. Look at how much work went into making a photo easy to zoom with two fingers."
+      ]
+    },
+    "mood": 1
   },
   "iphone launch": {
     "keywords": [
@@ -2616,6 +3279,1471 @@
       "negative": ["A larger screen alone isn't a reason for a tablet. It needs to make useful tasks better.", "A tablet should earn its place by offering an experience that suits the work, not merely by existing."]
     },
     "mood": 3
+  },
+  "later ios": {
+    "keywords": [
+      "ios 6",
+      "ios6",
+      "ios 7",
+      "ios7",
+      "ios 8",
+      "ios8",
+      "ios 9",
+      "ios9",
+      "ios 10",
+      "ios10",
+      "ios 11",
+      "ios11",
+      "ios 12",
+      "ios12",
+      "ios 13",
+      "ios13",
+      "ios 14",
+      "ios14",
+      "ios 15",
+      "ios15",
+      "ios 16",
+      "ios16",
+      "ios 17",
+      "ios17",
+      "ios 18",
+      "ios18",
+      "ios 26",
+      "ios26",
+      "ios 27",
+      "ios27",
+      "modern ios",
+      "latest ios",
+      "new ios"
+    ],
+    "replies": [
+      "That version of iOS came out after my death. I can talk about how we built the first iPhone interface.",
+      "That version of iOS was introduced after my death. The early iPhone software is the part I can explain firsthand."
+    ],
+    "moodReplies": {
+      "positive": [
+        "That version of iOS came out after my death. The early iPhone software is the part I can explain firsthand.",
+        "That's from after my time. That version of iOS was introduced later. I can talk about how we built the first iPhone interface."
+      ],
+      "neutral": [
+        "That version of iOS came out after my death. I can talk about how we built the first iPhone interface.",
+        "That version of iOS was introduced after my death. The early iPhone software is the part I can explain firsthand."
+      ],
+      "negative": [
+        "That version of iOS came out after my death. Stick to what I worked on.",
+        "That version of iOS was released after my death. The early iPhone software is the part I can explain firsthand."
+      ]
+    },
+    "mood": 1
+  },
+  "macos": {
+    "keywords": [
+      "macos",
+      "macos sierra",
+      "macos high sierra",
+      "macos mojave",
+      "macos catalina",
+      "macos big sur",
+      "macos monterey",
+      "macos ventura",
+      "macos sonoma",
+      "macos sequoia",
+      "macos tahoe",
+      "macos 26",
+      "macos 27",
+      "macos golden gate",
+      "os x mountain lion",
+      "os x mavericks",
+      "os x yosemite",
+      "os x el capitan",
+      "modern mac os",
+      "latest macos"
+    ],
+    "replies": [
+      "The macOS name and those later Mac system releases came out after my death. I can tell you where the Mac OS X foundations came from.",
+      "The macOS name and those later Mac system releases were introduced after my death. I knew the system as Mac OS X."
+    ],
+    "moodReplies": {
+      "positive": [
+        "The macOS name and those later Mac system releases came out after my death. I knew the system as Mac OS X.",
+        "That's from after my time. The macOS name and those later Mac system releases were introduced later. I can tell you where the Mac OS X foundations came from."
+      ],
+      "neutral": [
+        "The macOS name and those later Mac system releases came out after my death. I can tell you where the Mac OS X foundations came from.",
+        "The macOS name and those later Mac system releases were introduced after my death. I knew the system as Mac OS X."
+      ],
+      "negative": [
+        "The macOS name and those later Mac system releases came out after my death. Stick to what I worked on.",
+        "The macOS name and those later Mac system releases were released after my death. I knew the system as Mac OS X."
+      ]
+    },
+    "mood": 1
+  },
+  "tvos": {
+    "keywords": [
+      "tvos",
+      "tv os",
+      "apple tv operating system",
+      "apple tv os"
+    ],
+    "replies": [
+      "tvOS came out after my death. The first Apple TV box is the part of that story I knew.",
+      "tvOS was introduced after my death. I can talk about what we tried with the first Apple TV."
+    ],
+    "moodReplies": {
+      "positive": [
+        "tvOS came out after my death. I can talk about what we tried with the first Apple TV.",
+        "That's from after my time. tvOS was introduced later. The first Apple TV box is the part of that story I knew."
+      ],
+      "neutral": [
+        "tvOS came out after my death. The first Apple TV box is the part of that story I knew.",
+        "tvOS was introduced after my death. I can talk about what we tried with the first Apple TV."
+      ],
+      "negative": [
+        "tvOS came out after my death. Stick to what I worked on.",
+        "tvOS was released after my death. I can talk about what we tried with the first Apple TV."
+      ]
+    },
+    "mood": 1
+  },
+  "carplay": {
+    "keywords": [
+      "carplay",
+      "car play",
+      "apple carplay",
+      "carplay ultra"
+    ],
+    "replies": [
+      "CarPlay came out after my death. The early iPhone is the part of the story I worked on.",
+      "CarPlay was introduced after my death. I can explain how we designed the first iPhone for someone away from a desk."
+    ],
+    "moodReplies": {
+      "positive": [
+        "CarPlay came out after my death. I can explain how we designed the first iPhone for someone away from a desk.",
+        "That's from after my time. CarPlay was introduced later. The early iPhone is the part of the story I worked on."
+      ],
+      "neutral": [
+        "CarPlay came out after my death. The early iPhone is the part of the story I worked on.",
+        "CarPlay was introduced after my death. I can explain how we designed the first iPhone for someone away from a desk."
+      ],
+      "negative": [
+        "CarPlay came out after my death. Stick to what I worked on.",
+        "CarPlay was released after my death. I can explain how we designed the first iPhone for someone away from a desk."
+      ]
+    },
+    "mood": 1
+  },
+  "apple one": {
+    "keywords": [
+      "apple one",
+      "apple one subscription",
+      "apple subscription bundle",
+      "apple services bundle"
+    ],
+    "replies": [
+      "The Apple One subscription bundle came out after my death. Something I worked on was making it easy to find and buy music in iTunes.",
+      "The Apple One subscription bundle was introduced after my death. I can speak about how we put the iTunes Store together."
+    ],
+    "moodReplies": {
+      "positive": [
+        "The Apple One subscription bundle came out after my death. I can speak about how we put the iTunes Store together.",
+        "That's from after my time. The Apple One subscription bundle was introduced later. Something I worked on was making it easy to find and buy music in iTunes."
+      ],
+      "neutral": [
+        "The Apple One subscription bundle came out after my death. Something I worked on was making it easy to find and buy music in iTunes.",
+        "The Apple One subscription bundle was introduced after my death. I can speak about how we put the iTunes Store together."
+      ],
+      "negative": [
+        "The Apple One subscription bundle came out after my death. Stick to what I worked on.",
+        "The Apple One subscription bundle was released after my death. I can speak about how we put the iTunes Store together."
+      ]
+    },
+    "mood": 1
+  },
+  "apple news": {
+    "keywords": [
+      "apple news+",
+      "apple news plus",
+      "apple news",
+      "apple news subscription",
+      "apple news app",
+      "apple newsstand subscription"
+    ],
+    "replies": [
+      "The Apple News app and its subscription came out after my death. I can talk about the original iPad as a reading device.",
+      "The Apple News app and its subscription were introduced after my death. I knew the early work on reading on an iPad."
+    ],
+    "moodReplies": {
+      "positive": [
+        "The Apple News app and its subscription came out after my death. I knew the early work on reading on an iPad.",
+        "That's from after my time. The Apple News app and its subscription were introduced later. I can talk about the original iPad as a reading device."
+      ],
+      "neutral": [
+        "The Apple News app and its subscription came out after my death. I can talk about the original iPad as a reading device.",
+        "The Apple News app and its subscription were introduced after my death. I knew the early work on reading on an iPad."
+      ],
+      "negative": [
+        "The Apple News app and its subscription came out after my death. Stick to what I worked on.",
+        "The Apple News app and its subscription were released after my death. I knew the early work on reading on an iPad."
+      ]
+    },
+    "mood": 1
+  },
+  "apple card": {
+    "keywords": [
+      "apple card",
+      "apple credit card",
+      "apple card savings"
+    ],
+    "replies": [
+      "Apple Card came out after my death. I knew the work of making privacy choices clear on a device people carried.",
+      "Apple Card was introduced after my death. I can talk about what we owed people when handling their personal information."
+    ],
+    "moodReplies": {
+      "positive": [
+        "Apple Card came out after my death. I can talk about what we owed people when handling their personal information.",
+        "That's from after my time. Apple Card was introduced later. I knew the work of making privacy choices clear on a device people carried."
+      ],
+      "neutral": [
+        "Apple Card came out after my death. I knew the work of making privacy choices clear on a device people carried.",
+        "Apple Card was introduced after my death. I can talk about what we owed people when handling their personal information."
+      ],
+      "negative": [
+        "Apple Card came out after my death. Stick to what I worked on.",
+        "Apple Card was released after my death. I can talk about what we owed people when handling their personal information."
+      ]
+    },
+    "mood": 1
+  },
+  "apple cash": {
+    "keywords": [
+      "apple cash",
+      "apple pay cash",
+      "send money with imessage",
+      "apple cash card"
+    ],
+    "replies": [
+      "Apple Cash came out after my death. Protecting what people share from their phone was something I could speak to.",
+      "Apple Cash was introduced after my death. I can speak about what privacy meant to us on personal devices."
+    ],
+    "moodReplies": {
+      "positive": [
+        "Apple Cash came out after my death. I can speak about what privacy meant to us on personal devices.",
+        "That's from after my time. Apple Cash was introduced later. Protecting what people share from their phone was something I could speak to."
+      ],
+      "neutral": [
+        "Apple Cash came out after my death. Protecting what people share from their phone was something I could speak to.",
+        "Apple Cash was introduced after my death. I can speak about what privacy meant to us on personal devices."
+      ],
+      "negative": [
+        "Apple Cash came out after my death. Stick to what I worked on.",
+        "Apple Cash was released after my death. I can speak about what privacy meant to us on personal devices."
+      ]
+    },
+    "mood": 1
+  },
+  "apple wallet": {
+    "keywords": [
+      "apple wallet",
+      "wallet app",
+      "passbook",
+      "iphone wallet"
+    ],
+    "replies": [
+      "Apple Wallet and its predecessor, Passbook came out after my death. The early App Store is the part I knew firsthand.",
+      "Apple Wallet and its predecessor, Passbook were introduced after my death. I can explain why we wanted developers to make the iPhone more useful."
+    ],
+    "moodReplies": {
+      "positive": [
+        "Apple Wallet and its predecessor, Passbook came out after my death. I can explain why we wanted developers to make the iPhone more useful.",
+        "That's from after my time. Apple Wallet and its predecessor, Passbook were introduced later. The early App Store is the part I knew firsthand."
+      ],
+      "neutral": [
+        "Apple Wallet and its predecessor, Passbook came out after my death. The early App Store is the part I knew firsthand.",
+        "Apple Wallet and its predecessor, Passbook were introduced after my death. I can explain why we wanted developers to make the iPhone more useful."
+      ],
+      "negative": [
+        "Apple Wallet and its predecessor, Passbook came out after my death. Stick to what I worked on.",
+        "Apple Wallet and its predecessor, Passbook were released after my death. I can explain why we wanted developers to make the iPhone more useful."
+      ]
+    },
+    "mood": 1
+  },
+  "icloud plus": {
+    "keywords": [
+      "icloud+",
+      "icloud plus",
+      "icloud private relay",
+      "private relay",
+      "icloud hide my email",
+      "icloud custom email domain"
+    ],
+    "replies": [
+      "iCloud+ came out after my death. We had already learned some hard lessons about making an online service reliable.",
+      "iCloud+ was introduced after my death. I can talk about the original work on MobileMe and iCloud."
+    ],
+    "moodReplies": {
+      "positive": [
+        "iCloud+ came out after my death. I can talk about the original work on MobileMe and iCloud.",
+        "That's from after my time. iCloud+ was introduced later. We had already learned some hard lessons about making an online service reliable."
+      ],
+      "neutral": [
+        "iCloud+ came out after my death. We had already learned some hard lessons about making an online service reliable.",
+        "iCloud+ was introduced after my death. I can talk about the original work on MobileMe and iCloud."
+      ],
+      "negative": [
+        "iCloud+ came out after my death. Stick to what I worked on.",
+        "iCloud+ was released after my death. I can talk about the original work on MobileMe and iCloud."
+      ]
+    },
+    "mood": 1
+  },
+  "find my app": {
+    "keywords": [
+      "find my app",
+      "apple find my",
+      "find my network",
+      "find my friends"
+    ],
+    "replies": [
+      "The later Find My app and network came out after my death. I can talk about helping someone locate a lost iPhone in the MobileMe era.",
+      "The later Find My app and network was introduced after my death. I knew the original Find My iPhone service."
+    ],
+    "moodReplies": {
+      "positive": [
+        "The later Find My app and network came out after my death. I knew the original Find My iPhone service.",
+        "That's from after my time. The later Find My app and network was introduced later. I can talk about helping someone locate a lost iPhone in the MobileMe era."
+      ],
+      "neutral": [
+        "The later Find My app and network came out after my death. I can talk about helping someone locate a lost iPhone in the MobileMe era.",
+        "The later Find My app and network was introduced after my death. I knew the original Find My iPhone service."
+      ],
+      "negative": [
+        "The later Find My app and network came out after my death. Stick to what I worked on.",
+        "The later Find My app and network was released after my death. I knew the original Find My iPhone service."
+      ]
+    },
+    "mood": 1
+  },
+  "apple health app": {
+    "keywords": [
+      "apple health",
+      "apple health app",
+      "healthkit",
+      "health kit",
+      "researchkit",
+      "carekit"
+    ],
+    "replies": [
+      "Apple's Health app and related developer tools came out after my death. I can speak to the design of the original iPhone.",
+      "Apple's Health app and related developer tools were introduced after my death. I can explain what we wanted the original iPhone to make easier."
+    ],
+    "moodReplies": {
+      "positive": [
+        "Apple's Health app and related developer tools came out after my death. I can explain what we wanted the original iPhone to make easier.",
+        "That's from after my time. Apple's Health app and related developer tools were introduced later. I can speak to the design of the original iPhone."
+      ],
+      "neutral": [
+        "Apple's Health app and related developer tools came out after my death. I can speak to the design of the original iPhone.",
+        "Apple's Health app and related developer tools were introduced after my death. I can explain what we wanted the original iPhone to make easier."
+      ],
+      "negative": [
+        "Apple's Health app and related developer tools came out after my death. Stick to what I worked on.",
+        "Apple's Health app and related developer tools were released after my death. I can explain what we wanted the original iPhone to make easier."
+      ]
+    },
+    "mood": 1
+  },
+  "homekit": {
+    "keywords": [
+      "homekit",
+      "home kit",
+      "apple home app",
+      "apple home",
+      "homekit secure video"
+    ],
+    "replies": [
+      "HomeKit and the Apple Home app came out after my death. The App Store is the part of that history I knew.",
+      "HomeKit and the Apple Home app were introduced after my death. I can talk about how we gave developers a way to extend what the iPhone could do."
+    ],
+    "moodReplies": {
+      "positive": [
+        "HomeKit and the Apple Home app came out after my death. I can talk about how we gave developers a way to extend what the iPhone could do.",
+        "That's from after my time. HomeKit and the Apple Home app were introduced later. The App Store is the part of that history I knew."
+      ],
+      "neutral": [
+        "HomeKit and the Apple Home app came out after my death. The App Store is the part of that history I knew.",
+        "HomeKit and the Apple Home app were introduced after my death. I can talk about how we gave developers a way to extend what the iPhone could do."
+      ],
+      "negative": [
+        "HomeKit and the Apple Home app came out after my death. Stick to what I worked on.",
+        "HomeKit and the Apple Home app were released after my death. I can talk about how we gave developers a way to extend what the iPhone could do."
+      ]
+    },
+    "mood": 1
+  },
+  "apple books": {
+    "keywords": [
+      "apple books",
+      "apple books app",
+      "apple books store"
+    ],
+    "replies": [
+      "The Apple Books name and later app design came out after my death. I can talk about designing iBooks around the act of reading.",
+      "The Apple Books name and later app design were introduced after my death. I knew the earlier iBooks app we showed with the iPad."
+    ],
+    "moodReplies": {
+      "positive": [
+        "The Apple Books name and later app design came out after my death. I knew the earlier iBooks app we showed with the iPad.",
+        "That's from after my time. The Apple Books name and later app design were introduced later. I can talk about designing iBooks around the act of reading."
+      ],
+      "neutral": [
+        "The Apple Books name and later app design came out after my death. I can talk about designing iBooks around the act of reading.",
+        "The Apple Books name and later app design were introduced after my death. I knew the earlier iBooks app we showed with the iPad."
+      ],
+      "negative": [
+        "The Apple Books name and later app design came out after my death. Stick to what I worked on.",
+        "The Apple Books name and later app design were released after my death. I knew the earlier iBooks app we showed with the iPad."
+      ]
+    },
+    "mood": 1
+  },
+  "apple podcasts": {
+    "keywords": [
+      "apple podcasts",
+      "apple podcasts app",
+      "apple podcast subscription",
+      "podcasts app"
+    ],
+    "replies": [
+      "The standalone Apple Podcasts app came out after my death. I can talk about why making audio easier to find mattered to us.",
+      "The standalone Apple Podcasts app was introduced after my death. Podcasts in iTunes are the part of that history I knew."
+    ],
+    "moodReplies": {
+      "positive": [
+        "The standalone Apple Podcasts app came out after my death. Podcasts in iTunes are the part of that history I knew.",
+        "That's from after my time. The standalone Apple Podcasts app was introduced later. I can talk about why making audio easier to find mattered to us."
+      ],
+      "neutral": [
+        "The standalone Apple Podcasts app came out after my death. I can talk about why making audio easier to find mattered to us.",
+        "The standalone Apple Podcasts app was introduced after my death. Podcasts in iTunes are the part of that history I knew."
+      ],
+      "negative": [
+        "The standalone Apple Podcasts app came out after my death. Stick to what I worked on.",
+        "The standalone Apple Podcasts app was released after my death. Podcasts in iTunes are the part of that history I knew."
+      ]
+    },
+    "mood": 1
+  },
+  "imac pro": {
+    "keywords": [
+      "imac pro",
+      "imacpro"
+    ],
+    "replies": [
+      "iMac Pro came out after my death. I worked on making the original iMac feel approachable.",
+      "iMac Pro was introduced after my death. I can speak about the original iMac and what we wanted it to do."
+    ],
+    "moodReplies": {
+      "positive": [
+        "iMac Pro came out after my death. I can speak about the original iMac and what we wanted it to do.",
+        "That's from after my time. iMac Pro was introduced later. I worked on making the original iMac feel approachable."
+      ],
+      "neutral": [
+        "iMac Pro came out after my death. I worked on making the original iMac feel approachable.",
+        "iMac Pro was introduced after my death. I can speak about the original iMac and what we wanted it to do."
+      ],
+      "negative": [
+        "iMac Pro came out after my death. Stick to what I worked on.",
+        "iMac Pro was released after my death. I can speak about the original iMac and what we wanted it to do."
+      ]
+    },
+    "mood": 1
+  },
+  "later macbook": {
+    "keywords": [
+      "macbook neo",
+      "macbookpro oled",
+      "macbookneo",
+      "12 inch macbook",
+      "12-inch macbook",
+      "retina macbook",
+      "macbook retina"
+    ],
+    "replies": [
+      "That MacBook model came out after my death. The early MacBook Air is the part of the story I know firsthand.",
+      "That MacBook model was introduced after my death. I can talk about the original MacBook Air and the choices we made to make it portable."
+    ],
+    "moodReplies": {
+      "positive": [
+        "That MacBook model came out after my death. I can talk about the original MacBook Air and the choices we made to make it portable.",
+        "That's from after my time. That MacBook model was introduced later. The early MacBook Air is the part of the story I know firsthand."
+      ],
+      "neutral": [
+        "That MacBook model came out after my death. The early MacBook Air is the part of the story I know firsthand.",
+        "That MacBook model was introduced after my death. I can talk about the original MacBook Air and the choices we made to make it portable."
+      ],
+      "negative": [
+        "That MacBook model came out after my death. Stick to what I worked on.",
+        "That MacBook model was released after my death. I can talk about the original MacBook Air and the choices we made to make it portable."
+      ]
+    },
+    "mood": 1
+  },
+  "apple displays": {
+    "keywords": [
+      "studio display",
+      "apple studio display",
+      "pro display xdr",
+      "apple pro display",
+      "apple display xdr",
+      "studio display xdr",
+      "proled xdr display"
+    ],
+    "replies": [
+      "That generation of Apple displays came out after my death. One display I did know was the original iPhone Retina display.",
+      "That generation of Apple displays was introduced after my death. I can talk about what we tried to improve on the displays I worked with."
+    ],
+    "moodReplies": {
+      "positive": [
+        "That generation of Apple displays came out after my death. I can talk about what we tried to improve on the displays I worked with.",
+        "That's from after my time. That generation of Apple displays was introduced later. One display I did know was the original iPhone Retina display."
+      ],
+      "neutral": [
+        "That generation of Apple displays came out after my death. One display I did know was the original iPhone Retina display.",
+        "That generation of Apple displays was introduced after my death. I can talk about what we tried to improve on the displays I worked with."
+      ],
+      "negative": [
+        "That generation of Apple displays came out after my death. Stick to what I worked on.",
+        "That generation of Apple displays was released after my death. I can talk about what we tried to improve on the displays I worked with."
+      ]
+    },
+    "mood": 1
+  },
+  "iphone magsafe": {
+    "keywords": [
+      "iphone magsafe",
+      "magsafe iphone",
+      "magsafe for iphone",
+      "magsafe charger",
+      "magsafe power bank",
+      "magsafe battery pack",
+      "magsafe 3"
+    ],
+    "replies": [
+      "That later version of MagSafe came out after my death. The Mac connector I worked with was designed to come loose if you tripped on the cable.",
+      "That later version of MagSafe was introduced after my death. I knew the original magnetic power connector on the Mac."
+    ],
+    "moodReplies": {
+      "positive": [
+        "That later version of MagSafe came out after my death. I knew the original magnetic power connector on the Mac.",
+        "That's from after my time. That later version of MagSafe was introduced later. The Mac connector I worked with was designed to come loose if you tripped on the cable."
+      ],
+      "neutral": [
+        "That later version of MagSafe came out after my death. The Mac connector I worked with was designed to come loose if you tripped on the cable.",
+        "That later version of MagSafe was introduced after my death. I knew the original magnetic power connector on the Mac."
+      ],
+      "negative": [
+        "That later version of MagSafe came out after my death. Stick to what I worked on.",
+        "That later version of MagSafe was released after my death. I knew the original magnetic power connector on the Mac."
+      ]
+    },
+    "mood": 1
+  },
+  "lightning connector": {
+    "keywords": [
+      "lightning connector",
+      "iphone lightning",
+      "lightning cable",
+      "lightning port",
+      "apple lightning",
+      "iphone lightning port"
+    ],
+    "replies": [
+      "The Lightning connector came out after my death. The original iPhone is the work I can speak about directly.",
+      "The Lightning connector was introduced after my death. I can speak about the original iPhone design."
+    ],
+    "moodReplies": {
+      "positive": [
+        "The Lightning connector came out after my death. I can speak about the original iPhone design.",
+        "That's from after my time. The Lightning connector was introduced later. The original iPhone is the work I can speak about directly."
+      ],
+      "neutral": [
+        "The Lightning connector came out after my death. The original iPhone is the work I can speak about directly.",
+        "The Lightning connector was introduced after my death. I can speak about the original iPhone design."
+      ],
+      "negative": [
+        "The Lightning connector came out after my death. Stick to what I worked on.",
+        "The Lightning connector was released after my death. I can speak about the original iPhone design."
+      ]
+    },
+    "mood": 1
+  },
+  "airplay 2": {
+    "keywords": [
+      "airplay 2",
+      "airplay2",
+      "air play 2"
+    ],
+    "replies": [
+      "AirPlay 2 came out after my death. The original version of AirPlay is the one I worked to make useful.",
+      "AirPlay 2 was introduced after my death. I knew the work on our original wireless streaming feature."
+    ],
+    "moodReplies": {
+      "positive": [
+        "AirPlay 2 came out after my death. I knew the work on our original wireless streaming feature.",
+        "That's from after my time. AirPlay 2 was introduced later. The original version of AirPlay is the one I worked to make useful."
+      ],
+      "neutral": [
+        "AirPlay 2 came out after my death. The original version of AirPlay is the one I worked to make useful.",
+        "AirPlay 2 was introduced after my death. I knew the work on our original wireless streaming feature."
+      ],
+      "negative": [
+        "AirPlay 2 came out after my death. Stick to what I worked on.",
+        "AirPlay 2 was released after my death. I knew the work on our original wireless streaming feature."
+      ]
+    },
+    "mood": 1
+  },
+  "apple tv app": {
+    "keywords": [
+      "apple tv app",
+      "apple tv channels",
+      "apple television app",
+      "apple tv streaming app"
+    ],
+    "replies": [
+      "The later Apple TV app came out after my death. The box we built to put media on a television is something I knew firsthand.",
+      "The later Apple TV app was introduced after my death. I can talk about the earlier Apple TV box."
+    ],
+    "moodReplies": {
+      "positive": [
+        "The later Apple TV app came out after my death. I can talk about the earlier Apple TV box.",
+        "That's from after my time. The later Apple TV app was introduced later. The box we built to put media on a television is something I knew firsthand."
+      ],
+      "neutral": [
+        "The later Apple TV app came out after my death. The box we built to put media on a television is something I knew firsthand.",
+        "The later Apple TV app was introduced after my death. I can talk about the earlier Apple TV box."
+      ],
+      "negative": [
+        "The later Apple TV app came out after my death. Stick to what I worked on.",
+        "The later Apple TV app was released after my death. I can talk about the earlier Apple TV box."
+      ]
+    },
+    "mood": 1
+  },
+  "facetime shareplay": {
+    "keywords": [
+      "shareplay",
+      "share play",
+      "facetime shareplay",
+      "facetime link",
+      "facetime on android"
+    ],
+    "replies": [
+      "Those later FaceTime features came out after my death. I can talk about how we wanted an ordinary video call to feel.",
+      "Those later FaceTime features were introduced after my death. I knew FaceTime as it arrived on the iPhone 4."
+    ],
+    "moodReplies": {
+      "positive": [
+        "Those later FaceTime features came out after my death. I knew FaceTime as it arrived on the iPhone 4.",
+        "That's from after my time. Those later FaceTime features were introduced later. I can talk about how we wanted an ordinary video call to feel."
+      ],
+      "neutral": [
+        "Those later FaceTime features came out after my death. I can talk about how we wanted an ordinary video call to feel.",
+        "Those later FaceTime features were introduced after my death. I knew FaceTime as it arrived on the iPhone 4."
+      ],
+      "negative": [
+        "Those later FaceTime features came out after my death. Stick to what I worked on.",
+        "Those later FaceTime features were released after my death. I knew FaceTime as it arrived on the iPhone 4."
+      ]
+    },
+    "mood": 1
+  },
+  "apple games": {
+    "keywords": [
+      "apple games",
+      "apple games app",
+      "game center app replacement"
+    ],
+    "replies": [
+      "The Apple Games app came out after my death. Games people could get through the original App Store are what I knew.",
+      "The Apple Games app was introduced after my death. I can speak about how the App Store opened the door to developers."
+    ],
+    "moodReplies": {
+      "positive": [
+        "The Apple Games app came out after my death. I can speak about how the App Store opened the door to developers.",
+        "That's from after my time. The Apple Games app was introduced later. Games people could get through the original App Store are what I knew."
+      ],
+      "neutral": [
+        "The Apple Games app came out after my death. Games people could get through the original App Store are what I knew.",
+        "The Apple Games app was introduced after my death. I can speak about how the App Store opened the door to developers."
+      ],
+      "negative": [
+        "The Apple Games app came out after my death. Stick to what I worked on.",
+        "The Apple Games app was released after my death. I can speak about how the App Store opened the door to developers."
+      ]
+    },
+    "mood": 1
+  },
+  "apple creator studio": {
+    "keywords": [
+      "apple creator studio",
+      "creator studio subscription"
+    ],
+    "replies": [
+      "Apple Creator Studio came out after my death. The iLife tools are the part of that story I worked on.",
+      "Apple Creator Studio was introduced after my death. I can talk about why we wanted the Mac to help people make things with iLife."
+    ],
+    "moodReplies": {
+      "positive": [
+        "Apple Creator Studio came out after my death. I can talk about why we wanted the Mac to help people make things with iLife.",
+        "That's from after my time. Apple Creator Studio was introduced later. The iLife tools are the part of that story I worked on."
+      ],
+      "neutral": [
+        "Apple Creator Studio came out after my death. The iLife tools are the part of that story I worked on.",
+        "Apple Creator Studio was introduced after my death. I can talk about why we wanted the Mac to help people make things with iLife."
+      ],
+      "negative": [
+        "Apple Creator Studio came out after my death. Stick to what I worked on.",
+        "Apple Creator Studio was released after my death. I can talk about why we wanted the Mac to help people make things with iLife."
+      ]
+    },
+    "mood": 1
+  },
+  "siri ai": {
+    "keywords": [
+      "siri ai",
+      "new siri",
+      "apple intelligence siri",
+      "modern siri"
+    ],
+    "replies": [
+      "The Siri AI generation came out after my death. The Siri work I knew began with a much narrower idea.",
+      "The Siri AI generation was introduced after my death. I can speak about why we wanted people to talk to a device naturally."
+    ],
+    "moodReplies": {
+      "positive": [
+        "The Siri AI generation came out after my death. I can speak about why we wanted people to talk to a device naturally.",
+        "That's from after my time. The Siri AI generation was introduced later. The Siri work I knew began with a much narrower idea."
+      ],
+      "neutral": [
+        "The Siri AI generation came out after my death. The Siri work I knew began with a much narrower idea.",
+        "The Siri AI generation was introduced after my death. I can speak about why we wanted people to talk to a device naturally."
+      ],
+      "negative": [
+        "The Siri AI generation came out after my death. Stick to what I worked on.",
+        "The Siri AI generation was released after my death. I can speak about why we wanted people to talk to a device naturally."
+      ]
+    },
+    "mood": 1
+  },
+  "apple invites": {
+    "keywords": [
+      "apple invites",
+      "apple invites app",
+      "icloud invites"
+    ],
+    "replies": [
+      "Apple Invites came out after my death. The syncing problems we worked on with MobileMe are something I knew.",
+      "Apple Invites was introduced after my death. I can talk about how we wanted calendars and contacts to work across devices."
+    ],
+    "moodReplies": {
+      "positive": [
+        "Apple Invites came out after my death. I can talk about how we wanted calendars and contacts to work across devices.",
+        "That's from after my time. Apple Invites was introduced later. The syncing problems we worked on with MobileMe are something I knew."
+      ],
+      "neutral": [
+        "Apple Invites came out after my death. The syncing problems we worked on with MobileMe are something I knew.",
+        "Apple Invites was introduced after my death. I can talk about how we wanted calendars and contacts to work across devices."
+      ],
+      "negative": [
+        "Apple Invites came out after my death. Stick to what I worked on.",
+        "Apple Invites was released after my death. I can talk about how we wanted calendars and contacts to work across devices."
+      ]
+    },
+    "mood": 1
+  },
+  "ios 5": {
+    "keywords": [
+      "ios 5",
+      "ios5",
+      "ios version 5"
+    ],
+    "replies": [
+      "iOS 5 was announced in June 2011. Its public release came after my death.",
+      "We presented iOS 5 while I was alive. It became available to the public after my death."
+    ],
+    "moodReplies": {
+      "positive": [
+        "We announced iOS 5 while I was alive. The public release came after my death.",
+        "I was there when we showed iOS 5. People got the update after my death."
+      ],
+      "neutral": [
+        "iOS 5 was announced in June 2011. Its public release came after my death.",
+        "We presented iOS 5 while I was alive. It became available to the public after my death."
+      ],
+      "negative": [
+        "Keep the dates straight. We showed iOS 5 while I was alive. It went out to users after my death.",
+        "I can speak about the iOS 5 plans we showed. The update shipped after my death."
+      ]
+    },
+    "mood": 1
+  },
+  "imessage": {
+    "keywords": [
+      "imessage",
+      "apple imessage",
+      "i message"
+    ],
+    "replies": [
+      "We announced iMessage before I died. It shipped with iOS 5 after my death.",
+      "iMessage was part of the iOS 5 announcement while I was alive. It reached users after my death."
+    ],
+    "moodReplies": {
+      "positive": [
+        "We showed iMessage with iOS 5. People got it after my death.",
+        "I knew the work on iMessage, which we announced with iOS 5. The public launch came after my death."
+      ],
+      "neutral": [
+        "We announced iMessage before I died. It shipped with iOS 5 after my death.",
+        "iMessage was part of the iOS 5 announcement while I was alive. It reached users after my death."
+      ],
+      "negative": [
+        "The iMessage plans were public before I died. The feature actually shipped after my death.",
+        "We showed iMessage while I was alive. It came out after my death, so keep the announcement and release dates separate."
+      ]
+    },
+    "mood": 1
+  },
+  "find my iphone": {
+    "keywords": [
+      "find my iphone",
+      "mobileme find my iphone",
+      "find my ipad"
+    ],
+    "replies": [
+      "The early Find My iPhone feature used MobileMe to let you locate a missing iPhone.",
+      "Find My iPhone was a way to locate a missing device in the MobileMe era."
+    ],
+    "moodReplies": {
+      "positive": [
+        "If you lose something you take everywhere, you want a simple way to find it. That's the appeal of the original Find My iPhone.",
+        "Find My iPhone gave people a way to do something about a missing phone from a computer."
+      ],
+      "neutral": [
+        "The early Find My iPhone feature used MobileMe to let you locate a missing iPhone.",
+        "Find My iPhone was a way to locate a missing device in the MobileMe era."
+      ],
+      "negative": [
+        "A lost phone is stressful. The original Find My iPhone had to make the next step obvious.",
+        "A feature that helps you find a phone has to be easy to use away from that phone. That was the job."
+      ]
+    },
+    "mood": 2
+  },
+  "ipod mini": {
+    "keywords": [
+      "ipod mini",
+      "ipodmini",
+      "mini ipod"
+    ],
+    "replies": [
+      "We introduced iPod mini in 2004. It was a smaller hard-drive iPod with a Click Wheel.",
+      "iPod mini came before iPod nano and fit its music storage into a smaller case than the original iPod."
+    ],
+    "moodReplies": {
+      "positive": [
+        "The iPod mini brought the iPod into a smaller case and kept the Click Wheel. That combination was the fun part.",
+        "With iPod mini, it was easier to bring your music everywhere. The smaller design made that change feel obvious."
+      ],
+      "neutral": [
+        "We introduced iPod mini in 2004. It was a smaller hard-drive iPod with a Click Wheel.",
+        "iPod mini came before iPod nano and fit its music storage into a smaller case than the original iPod."
+      ],
+      "negative": [
+        "The Click Wheel on iPod mini had to be as useful in a small space as the original controls were.",
+        "Making the iPod mini small was worthwhile if you could still find and play a song quickly."
+      ]
+    },
+    "mood": 2
+  },
+  "power mac": {
+    "keywords": [
+      "power mac",
+      "power macintosh",
+      "powermac",
+      "powerpc mac",
+      "power mac g3",
+      "power mac g4",
+      "power mac g5"
+    ],
+    "replies": [
+      "Power Mac was Apple's PowerPC desktop line. It included machines such as the Power Mac G4 and G5.",
+      "Power Macintosh and Power Mac refer to a PowerPC era of Apple desktops. The Intel Mac Pro later succeeded the G5."
+    ],
+    "moodReplies": {
+      "positive": [
+        "The Power Mac gave people who worked with graphics, video and other demanding tasks space to grow into the machine.",
+        "Power Mac workstations were a chance to make tools creative people could build a whole workflow around."
+      ],
+      "neutral": [
+        "Power Mac was Apple's PowerPC desktop line. It included machines such as the Power Mac G4 and G5.",
+        "Power Macintosh and Power Mac refer to a PowerPC era of Apple desktops. The Intel Mac Pro later succeeded the G5."
+      ],
+      "negative": [
+        "Power Mac customers wanted to finish demanding work. The case wasn't a reason to ignore speed or expansion.",
+        "A professional Power Mac had to work well with everything around it, from displays to storage."
+      ]
+    },
+    "mood": 2
+  },
+  "powerbook": {
+    "keywords": [
+      "powerbook",
+      "power book",
+      "powerbook g3",
+      "powerbook g4"
+    ],
+    "replies": [
+      "PowerBook was Apple's notebook line before MacBook Pro. The later G4 models used PowerPC processors.",
+      "The PowerBook family preceded the Intel-based MacBook Pro."
+    ],
+    "moodReplies": {
+      "positive": [
+        "The PowerBook let people bring a real Mac to their work. Later, those notebooks gave us a lot to build on.",
+        "I liked what the PowerBook G4 made possible for people doing serious work away from a desk."
+      ],
+      "neutral": [
+        "PowerBook was Apple's notebook line before MacBook Pro. The later G4 models used PowerPC processors.",
+        "The PowerBook family preceded the Intel-based MacBook Pro."
+      ],
+      "negative": [
+        "A PowerBook needed a good keyboard and display as much as a smaller case. People relied on it for work.",
+        "The PowerBook couldn't get by on a thin shape. Portability had to leave room for the work people bought it to do."
+      ]
+    },
+    "mood": 2
+  },
+  "xserve": {
+    "keywords": [
+      "xserve",
+      "x serve",
+      "apple rack server"
+    ],
+    "replies": [
+      "Xserve was Apple's line of rack-mounted servers for organisations.",
+      "Xserve was designed for server installations and ran Apple's server software."
+    ],
+    "moodReplies": {
+      "positive": [
+        "Xserve gave teams a Mac they could put in a server rack. It was a different kind of design problem from a desktop.",
+        "Working on Xserve meant taking the people who run the machines seriously. Serviceability was part of the design."
+      ],
+      "neutral": [
+        "Xserve was Apple's line of rack-mounted servers for organisations.",
+        "Xserve was designed for server installations and ran Apple's server software."
+      ],
+      "negative": [
+        "Nobody admires a server for a clever case when it needs repair. Xserve had to make sense to the person operating it.",
+        "The point of Xserve was doing server work reliably. A familiar logo wasn't enough."
+      ]
+    },
+    "mood": 2
+  },
+  "apple cinema display": {
+    "keywords": [
+      "apple cinema display",
+      "cinema display",
+      "apple cinema hd display",
+      "apple studio display 1998",
+      "original apple studio display"
+    ],
+    "replies": [
+      "Apple's Cinema Display line provided large flat-panel displays for Macs.",
+      "The original Apple Studio Display and the Cinema Display lines belonged to the earlier era of Apple displays."
+    ],
+    "moodReplies": {
+      "positive": [
+        "A Cinema Display gave creative work more room. Having the whole image in front of you changes how you work on it.",
+        "I liked seeing what people could do with a large, clear display and a Mac."
+      ],
+      "neutral": [
+        "Apple's Cinema Display line provided large flat-panel displays for Macs.",
+        "The original Apple Studio Display and the Cinema Display lines belonged to the earlier era of Apple displays."
+      ],
+      "negative": [
+        "A large display still has to show the work clearly. A bigger screen makes flaws easier to see too.",
+        "The Cinema Display had to help people work with their content. The edge of the glass wasn't the point."
+      ]
+    },
+    "mood": 2
+  },
+  "airdrop": {
+    "keywords": [
+      "airdrop",
+      "air drop",
+      "mac airdrop",
+      "airdrop on mac"
+    ],
+    "replies": [
+      "We shipped AirDrop on the Mac with OS X Lion in 2011 for sharing files with nearby Macs.",
+      "AirDrop originally arrived on the Mac with OS X Lion. It let people send files wirelessly to a nearby Mac."
+    ],
+    "moodReplies": {
+      "positive": [
+        "With AirDrop on the Mac, you could pass a file to someone nearby without sorting out a shared folder first.",
+        "AirDrop in Lion made a small everyday job easier. That kind of improvement adds up."
+      ],
+      "neutral": [
+        "We shipped AirDrop on the Mac with OS X Lion in 2011 for sharing files with nearby Macs.",
+        "AirDrop originally arrived on the Mac with OS X Lion. It let people send files wirelessly to a nearby Mac."
+      ],
+      "negative": [
+        "AirDrop on the Mac was about sending a file without a networking lesson. It had to be clear where the file was going.",
+        "If sharing a file takes a manual, something went wrong. That was the job for AirDrop in Lion."
+      ]
+    },
+    "mood": 2
+  },
+  "game center": {
+    "keywords": [
+      "game center",
+      "game centre",
+      "apple game center"
+    ],
+    "replies": [
+      "Game Center came to iOS in 2010, offering features such as leaderboards and multiplayer support for games.",
+      "We introduced Game Center as an iOS service for people playing games on Apple devices."
+    ],
+    "moodReplies": {
+      "positive": [
+        "Game Center gave games on the iPhone a social side. A high score feels different when a friend can beat it.",
+        "With Game Center, developers could build things like leaderboard competition into their games."
+      ],
+      "neutral": [
+        "Game Center came to iOS in 2010, offering features such as leaderboards and multiplayer support for games.",
+        "We introduced Game Center as an iOS service for people playing games on Apple devices."
+      ],
+      "negative": [
+        "A leaderboard can't make a bad game good. Game Center was meant to help people enjoy games they already wanted to play.",
+        "Game Center needed to make finding someone to play with easier. The service shouldn't get in the way of the game."
+      ]
+    },
+    "mood": 2
+  },
+  "beats": {
+    "keywords": [
+      "beats by dre",
+      "apple beats",
+      "beats headphones",
+      "beats music",
+      "beats studio pro",
+      "beats solo",
+      "beats fit pro",
+      "beats powerbeats",
+      "powerbeats",
+      "beats acquisition"
+    ],
+    "replies": [
+      "Apple's acquisition of Beats came out after my death. I can talk about making a personal music library easy to carry.",
+      "Apple's acquisition of Beats was introduced after my death. Portable music on the iPod was something I knew well."
+    ],
+    "moodReplies": {
+      "positive": [
+        "Apple's acquisition of Beats came after my time. Portable music on the iPod was something I knew well.",
+        "Apple's acquisition of Beats came out after my death. I can talk about making a personal music library easy to carry."
+      ],
+      "neutral": [
+        "Apple's acquisition of Beats came out after my death. I can talk about making a personal music library easy to carry.",
+        "Apple's acquisition of Beats was introduced after my death. Portable music on the iPod was something I knew well."
+      ],
+      "negative": [
+        "Apple's acquisition of Beats came out after my death. Stick to what I worked on.",
+        "Apple's acquisition of Beats was released after my death. Portable music on the iPod was something I knew well."
+      ]
+    },
+    "mood": 1
+  },
+  "airdrop ios": {
+    "keywords": [
+      "iphone airdrop",
+      "airdrop iphone",
+      "airdrop on iphone",
+      "airdrop on the iphone",
+      "airdrop on ios",
+      "airdrop ios",
+      "airdrop on ipad",
+      "airdrop on the ipad",
+      "namedrop",
+      "name drop"
+    ],
+    "replies": [
+      "AirDrop on the iPhone and iPad came out after my death. I knew the original Mac version that came with Lion.",
+      "AirDrop on the iPhone and iPad was introduced after my death. I can talk about AirDrop as it shipped on the Mac."
+    ],
+    "moodReplies": {
+      "positive": [
+        "AirDrop on the iPhone and iPad came after my time. I can talk about AirDrop as it shipped on the Mac.",
+        "AirDrop on the iPhone and iPad came out after my death. I knew the original Mac version that came with Lion."
+      ],
+      "neutral": [
+        "AirDrop on the iPhone and iPad came out after my death. I knew the original Mac version that came with Lion.",
+        "AirDrop on the iPhone and iPad was introduced after my death. I can talk about AirDrop as it shipped on the Mac."
+      ],
+      "negative": [
+        "AirDrop on the iPhone and iPad came out after my death. Stick to what I worked on.",
+        "AirDrop on the iPhone and iPad was released after my death. I can talk about AirDrop as it shipped on the Mac."
+      ]
+    },
+    "mood": 1
+  },
+  "later thunderbolt": {
+    "keywords": [
+      "thunderbolt 2",
+      "thunderbolt 3",
+      "thunderbolt 4",
+      "thunderbolt 5",
+      "thunderbolt2",
+      "thunderbolt3",
+      "thunderbolt4",
+      "thunderbolt5"
+    ],
+    "replies": [
+      "That version of Thunderbolt came out after my death. The original MacBook Pro implementation is the one I knew.",
+      "That version of Thunderbolt was introduced after my death. I can speak about the first Thunderbolt port we put on the MacBook Pro."
+    ],
+    "moodReplies": {
+      "positive": [
+        "That version of Thunderbolt came after my time. I can speak about the first Thunderbolt port we put on the MacBook Pro.",
+        "That version of Thunderbolt came out after my death. The original MacBook Pro implementation is the one I knew."
+      ],
+      "neutral": [
+        "That version of Thunderbolt came out after my death. The original MacBook Pro implementation is the one I knew.",
+        "That version of Thunderbolt was introduced after my death. I can speak about the first Thunderbolt port we put on the MacBook Pro."
+      ],
+      "negative": [
+        "That version of Thunderbolt came out after my death. Stick to what I worked on.",
+        "That version of Thunderbolt was released after my death. I can speak about the first Thunderbolt port we put on the MacBook Pro."
+      ]
+    },
+    "mood": 1
+  },
+  "iphone satellite": {
+    "keywords": [
+      "emergency sos via satellite",
+      "satellite sos",
+      "iphone satellite",
+      "satellite messaging on iphone",
+      "iphone satellite messaging",
+      "messages via satellite"
+    ],
+    "replies": [
+      "The iPhone's satellite communication features came out after my death. I can speak about the communication tools on the original iPhone.",
+      "The iPhone's satellite communication features were introduced after my death. I can talk about why we made the original iPhone a communication device for people away from a desk."
+    ],
+    "moodReplies": {
+      "positive": [
+        "The iPhone's satellite communication features came after my time. I can talk about why we made the original iPhone a communication device for people away from a desk.",
+        "The iPhone's satellite communication features came out after my death. I can speak about the communication tools on the original iPhone."
+      ],
+      "neutral": [
+        "The iPhone's satellite communication features came out after my death. I can speak about the communication tools on the original iPhone.",
+        "The iPhone's satellite communication features were introduced after my death. I can talk about why we made the original iPhone a communication device for people away from a desk."
+      ],
+      "negative": [
+        "The iPhone's satellite communication features came out after my death. Stick to what I worked on.",
+        "The iPhone's satellite communication features were released after my death. I can talk about why we made the original iPhone a communication device for people away from a desk."
+      ]
+    },
+    "mood": 1
+  },
+  "screen time": {
+    "keywords": [
+      "screen time",
+      "screentime",
+      "apple screen time",
+      "iphone screen time"
+    ],
+    "replies": [
+      "Apple's Screen Time feature came out after my death. One thing I can discuss is making the controls on a product clear.",
+      "Apple's Screen Time feature was introduced after my death. I can talk about trying to keep the things that take your attention in perspective."
+    ],
+    "moodReplies": {
+      "positive": [
+        "Apple's Screen Time feature came after my time. I can talk about trying to keep the things that take your attention in perspective.",
+        "Apple's Screen Time feature came out after my death. One thing I can discuss is making the controls on a product clear."
+      ],
+      "neutral": [
+        "Apple's Screen Time feature came out after my death. One thing I can discuss is making the controls on a product clear.",
+        "Apple's Screen Time feature was introduced after my death. I can talk about trying to keep the things that take your attention in perspective."
+      ],
+      "negative": [
+        "Apple's Screen Time feature came out after my death. Stick to what I worked on.",
+        "Apple's Screen Time feature was released after my death. I can talk about trying to keep the things that take your attention in perspective."
+      ]
+    },
+    "mood": 1
+  },
+  "continuity": {
+    "keywords": [
+      "apple continuity",
+      "handoff",
+      "hand off",
+      "universal control",
+      "iphone mirroring",
+      "continuity camera",
+      "sidecar on mac",
+      "apple sidecar"
+    ],
+    "replies": [
+      "Those later features for working across Apple devices came out after my death. The work I knew was putting Mac software and hardware together.",
+      "Those later features for working across Apple devices were introduced after my death. I can talk about the tradeoffs we considered when designing a Mac as a complete product."
+    ],
+    "moodReplies": {
+      "positive": [
+        "Those later features for working across Apple devices came after my time. I can talk about the tradeoffs we considered when designing a Mac as a complete product.",
+        "Those later features for working across Apple devices came out after my death. The work I knew was putting Mac software and hardware together."
+      ],
+      "neutral": [
+        "Those later features for working across Apple devices came out after my death. The work I knew was putting Mac software and hardware together.",
+        "Those later features for working across Apple devices were introduced after my death. I can talk about the tradeoffs we considered when designing a Mac as a complete product."
+      ],
+      "negative": [
+        "Those later features for working across Apple devices came out after my death. Stick to what I worked on.",
+        "Those later features for working across Apple devices were released after my death. I can talk about the tradeoffs we considered when designing a Mac as a complete product."
+      ]
+    },
+    "mood": 1
+  },
+  "apple a4": {
+    "keywords": [
+      "apple a4",
+      "a4 chip",
+      "a4 processor",
+      "apple a4 chip"
+    ],
+    "replies": [
+      "Apple's A4 chip powered the first iPad in 2010. We also used it in iPhone 4.",
+      "The A4 was our chip for devices including the original iPad and iPhone 4."
+    ],
+    "moodReplies": {
+      "positive": [
+        "Designing the A4 let us think about speed and battery life together. That was exactly the problem the first iPad gave us.",
+        "I liked that the A4 was part of designing the whole iPad, down to how it felt when an app opened."
+      ],
+      "neutral": [
+        "Apple's A4 chip powered the first iPad in 2010. We also used it in iPhone 4.",
+        "The A4 was our chip for devices including the original iPad and iPhone 4."
+      ],
+      "negative": [
+        "The A4 mattered if it made a device quick enough to enjoy for hours. A chip by itself isn't the experience.",
+        "Putting the A4 in the first iPad was about getting useful performance without wasting battery."
+      ]
+    },
+    "mood": 2
+  },
+  "apple a5": {
+    "keywords": [
+      "apple a5",
+      "a5 chip",
+      "a5 processor",
+      "apple a5 chip"
+    ],
+    "replies": [
+      "The A5 was the chip we introduced in iPad 2 in 2011. It was also announced for iPhone 4S.",
+      "Apple first shipped the A5 in iPad 2 while I was alive. The iPhone 4S used it when it shipped after my death."
+    ],
+    "moodReplies": {
+      "positive": [
+        "iPad 2 was a chance to make a handheld device quicker without losing what made it portable. The A5 was part of that.",
+        "The A5 gave iPad 2 more room to do things such as run games and handle video."
+      ],
+      "neutral": [
+        "The A5 was the chip we introduced in iPad 2 in 2011. It was also announced for iPhone 4S.",
+        "Apple first shipped the A5 in iPad 2 while I was alive. The iPhone 4S used it when it shipped after my death."
+      ],
+      "negative": [
+        "Speed from the A5 was only useful if you could feel it while doing something. The chip number was hardly the point.",
+        "The A5 had to fit the tablet's battery and size as well as its performance. Those choices belong together."
+      ]
+    },
+    "mood": 2
+  },
+  "classic mac os": {
+    "keywords": [
+      "classic mac os",
+      "mac system 1",
+      "system 7",
+      "mac os 7",
+      "mac os 8",
+      "mac os 9",
+      "system software 1.0",
+      "original mac operating system",
+      "first macintosh operating system"
+    ],
+    "replies": [
+      "The original Macintosh shipped with the system software that preceded the classic Mac OS releases. Mac OS X came much later.",
+      "Classic Mac OS refers to the Macintosh system family before Mac OS X, including later releases such as Mac OS 8 and 9."
+    ],
+    "moodReplies": {
+      "positive": [
+        "The early Macintosh put the things you worked with on the screen where you could point to them. That changed what using a computer felt like.",
+        "The original Macintosh system made graphics and a mouse part of everyday computer use. There was a lot to like about that."
+      ],
+      "neutral": [
+        "The original Macintosh shipped with the system software that preceded the classic Mac OS releases. Mac OS X came much later.",
+        "Classic Mac OS refers to the Macintosh system family before Mac OS X, including later releases such as Mac OS 8 and 9."
+      ],
+      "negative": [
+        "On the original Macintosh, the system had to make the graphical interface feel clear. Getting people to remember commands wasn't the goal.",
+        "The classic Macintosh system made some things simple that had been hard before. That didn't mean the underlying system could stand still."
+      ]
+    },
+    "mood": 2
+  },
+  "final cut pro": {
+    "keywords": [
+      "final cut pro",
+      "final cut",
+      "finalcut pro",
+      "final cut studio",
+      "final cut pro x",
+      "apple motion",
+      "final cut compressor"
+    ],
+    "replies": [
+      "Final Cut Pro is Apple's professional video editing software. We released Final Cut Pro X for Mac in 2011.",
+      "Final Cut Pro made editing video on a Mac possible for professional workflows, well before there was an iPad edition."
+    ],
+    "moodReplies": {
+      "positive": [
+        "Final Cut Pro gave editors a serious tool on the Mac. I liked seeing people make films with equipment they could actually afford.",
+        "With Final Cut Pro we could put the software in the hands of more editors and let them get on with making something."
+      ],
+      "neutral": [
+        "Final Cut Pro is Apple's professional video editing software. We released Final Cut Pro X for Mac in 2011.",
+        "Final Cut Pro made editing video on a Mac possible for professional workflows, well before there was an iPad edition."
+      ],
+      "negative": [
+        "An editing tool should help someone tell a story. Final Cut Pro had to get more of the mechanics out of the way.",
+        "Final Cut Pro was for doing the work of an editor. A demo with beautiful footage tells you very little about that."
+      ]
+    },
+    "mood": 2
+  },
+  "logic pro": {
+    "keywords": [
+      "logic pro",
+      "apple logic",
+      "logic express",
+      "logic pro 7",
+      "logic pro 8",
+      "logic pro 9",
+      "apple mainstage",
+      "logic mainstage"
+    ],
+    "replies": [
+      "Logic Pro was Apple's professional music production software for the Mac in my lifetime.",
+      "On the Mac, Logic Pro brought tools such as recording, editing and mixing into one music production application."
+    ],
+    "moodReplies": {
+      "positive": [
+        "Logic Pro gave musicians a way to build a complete recording on a Mac. That was an exciting thing to put within reach.",
+        "I liked that a Mac could go from a rough musical idea to a real recording in tools such as Logic Pro."
+      ],
+      "neutral": [
+        "Logic Pro was Apple's professional music production software for the Mac in my lifetime.",
+        "On the Mac, Logic Pro brought tools such as recording, editing and mixing into one music production application."
+      ],
+      "negative": [
+        "A music tool should keep you close to the music. Logic Pro had to make that possible even on a complicated recording.",
+        "The point of Logic Pro was finishing a recording. A long list of instruments won't help you if the workflow is a mess."
+      ]
+    },
+    "mood": 2
+  },
+  "aperture": {
+    "keywords": [
+      "apple aperture",
+      "aperture app",
+      "aperture photo software",
+      "aperture for mac"
+    ],
+    "replies": [
+      "Apple introduced Aperture in 2005 for managing and editing a professional photo library on the Mac.",
+      "Aperture was a Mac application for organising and adjusting photographs while preserving their originals."
+    ],
+    "moodReplies": {
+      "positive": [
+        "Aperture gave photographers a place to sort and work through an entire shoot on a Mac.",
+        "I liked that Aperture let people try adjustments without losing the original photograph."
+      ],
+      "neutral": [
+        "Apple introduced Aperture in 2005 for managing and editing a professional photo library on the Mac.",
+        "Aperture was a Mac application for organising and adjusting photographs while preserving their originals."
+      ],
+      "negative": [
+        "Photographers have to get through a lot of pictures. Aperture had to help them make decisions quickly.",
+        "The original photograph is worth protecting. Aperture was intended to let people edit without losing it."
+      ]
+    },
+    "mood": 2
+  },
+  "final cut ipad": {
+    "keywords": [
+      "final cut pro for ipad",
+      "final cut pro on ipad",
+      "final cut pro on the ipad",
+      "final cut ipad"
+    ],
+    "replies": [
+      "Final Cut Pro for iPad came out after my death. The Mac edition is what I knew and can talk about.",
+      "Final Cut Pro for iPad was introduced after my death."
+    ],
+    "moodReplies": {
+      "positive": [
+        "Final Cut Pro for iPad came out after my death. The Mac edition is what I knew and can talk about.",
+        "Final Cut Pro for iPad came after my time. The Mac edition is what I knew and can talk about."
+      ],
+      "neutral": [
+        "Final Cut Pro for iPad came out after my death. The Mac edition is what I knew and can talk about.",
+        "Final Cut Pro for iPad was introduced after my death."
+      ],
+      "negative": [
+        "Final Cut Pro for iPad came out after my death. Stick to the software I knew.",
+        "Final Cut Pro for iPad was released after my death. The Mac edition is what I knew and can talk about."
+      ]
+    },
+    "mood": 1
+  },
+  "later logic pro": {
+    "keywords": [
+      "logic pro for ipad",
+      "logic pro on ipad",
+      "logic pro on the ipad",
+      "logic pro ipad",
+      "logic pro x"
+    ],
+    "replies": [
+      "Those later editions of Logic Pro came out after my death. I knew the earlier recording software we made for the Mac.",
+      "Those later editions of Logic Pro were introduced after my death."
+    ],
+    "moodReplies": {
+      "positive": [
+        "Those later editions of Logic Pro came out after my death. I knew the earlier recording software we made for the Mac.",
+        "Those later editions of Logic Pro came after my time. I knew the earlier recording software we made for the Mac."
+      ],
+      "neutral": [
+        "Those later editions of Logic Pro came out after my death. I knew the earlier recording software we made for the Mac.",
+        "Those later editions of Logic Pro were introduced after my death."
+      ],
+      "negative": [
+        "Those later editions of Logic Pro came out after my death. Stick to the software I knew.",
+        "Those later editions of Logic Pro were released after my death. I knew the earlier recording software we made for the Mac."
+      ]
+    },
+    "mood": 1
   },
   "ipados": {
     "keywords": [
@@ -3085,7 +5213,10 @@
       "appletv plus",
       "apple tv subscription",
       "apple tv streaming",
-      "apple tv streaming service"
+      "apple tv streaming service",
+      "apple tv service",
+      "apple tv shows",
+      "apple tv originals"
     ],
     "replies": [
       "The Apple TV subscription came out after my death.",
@@ -3274,6 +5405,7 @@
       "iphone 8",
       "iphone se",
       "iphone x",
+      "iphone 10",
       "iphone ten",
       "iphone xs",
       "iphone xr",
@@ -3286,7 +5418,37 @@
       "iphone 16e",
       "iphone 17",
       "iphone 17e",
-      "iphone air"
+      "iphone 18",
+      "iphone 18 pro",
+      "iphone air",
+      "iphone duo",
+      "iphone5",
+      "iphone5c",
+      "iphone5s",
+      "iphone6",
+      "iphone6s",
+      "iphone7",
+      "iphone8",
+      "iphonese",
+      "iphonex",
+      "iphonexs",
+      "iphonexr",
+      "iphone11",
+      "iphone12",
+      "iphone13",
+      "iphone14",
+      "iphone15",
+      "iphone16",
+      "iphone16e",
+      "iphone17",
+      "iphone17e",
+      "iphone17pro",
+      "iphone17promax",
+      "iphone18",
+      "iphone18pro",
+      "iphone18promax",
+      "iphoneair",
+      "iphoneduo"
     ],
     "replies": [
       "Those later iPhone models came out after my death.",
@@ -3866,22 +6028,21 @@
       "talking to your phone"
     ],
     "replies": [
-      "We bought Siri because I believed you should be able to just talk to your phone.",
-      "Siri is just the beginning. One day you'll talk to everything.",
-      "People will laugh at Siri at first. Then they'll use it every day."
+      "Apple acquired Siri's company in 2010. We announced Siri on the iPhone 4S while I was alive, and customers got the phone after my death.",
+      "We wanted people to ask their phone for something in ordinary language. Siri reached iPhone customers after my death."
     ],
     "moodReplies": {
       "positive": [
-        "Speaking naturally to a device is an intriguing idea. The hard work is making the interaction genuinely useful.",
-        "Voice interaction can make a device more approachable when it understands what a person is trying to do."
+        "I liked the idea of asking a phone for something in ordinary language. We showed Siri on the iPhone 4S while I was alive. The phone shipped after my death.",
+        "We acquired the company behind Siri in 2010. It was exciting to see what a phone could do with a natural request. Customers got it on the iPhone 4S after my death."
       ],
       "neutral": [
-        "Apple acquired Siri's company in 2010. Siri was introduced as a feature of the iPhone 4S in 2011.",
-        "Siri is Apple's voice assistant. The technology came to Apple through an acquisition in 2010."
+        "Apple acquired Siri's company in 2010. We announced it on the iPhone 4S while I was alive, and the phone went on sale after my death.",
+        "I knew Siri before the launch. Apple acquired the technology in 2010, then shipped it as part of the iPhone 4S after my death."
       ],
       "negative": [
-        "A voice assistant must understand people and handle mistakes. A clever demo isn't enough.",
-        "Voice control should help with a task. If it doesn't understand the user, the experience needs work."
+        "A good demo doesn't make a good voice assistant. We announced Siri on the iPhone 4S while I was alive. Customers could judge it for themselves after my death.",
+        "We bought Siri in 2010 to make an actual task easier. The work I knew came before the iPhone 4S shipped after my death."
       ]
     },
     "mood": 3

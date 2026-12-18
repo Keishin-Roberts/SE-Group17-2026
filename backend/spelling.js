@@ -59,6 +59,7 @@ const realWords = new Set([
   'fire', 'fires', 'fixed', 'fried', 'hired', 'tired', 'wired',
   'pod', 'pods', 'pad', 'pads',
   'phone', 'phones',
+  'work',
   'adroit',
   'healthy', 'hearth', 'heath', 'wealth',
   'than', 'think', 'tank', 'shank',
@@ -136,15 +137,17 @@ function repeatsLetter(typed, expected) {
 function correctableWord(typed, expected, inPhrase) {
   if (expected.length <= 3) return repeatsLetter(typed, expected)
   if (!inPhrase && typed.length <= 3) return false
-  // "wich" is in the dictionary, but "wich one" is a common typo for "which one".
-  if (realWords.has(typed) && !(inPhrase && typed === 'wich' && expected === 'which')) return false
+  // These dictionary entries are also common typos in a longer recognised phrase.
+  const commonPhraseTypo = inPhrase && ((typed === 'wich' && expected === 'which') ||
+    (typed === 'appel' && expected === 'apple'))
+  if (realWords.has(typed) && !commonPhraseTypo) return false
   return Math.abs(typed.length - expected.length) <= 1 && levenshtein(typed, expected) === 1
 }
 
 // Whole-phrase matching keeps a short reply from swallowing part of a question.
 // Multiple aliases for the same meaning do not make a match ambiguous.
 function findClosestPhrase(message, candidates) {
-  if (!/^[a-z0-9]+(?: [a-z0-9]+)*$/.test(message)) return null
+  if (!/^[a-z0-9]+\+?(?: [a-z0-9]+\+?)*$/.test(message)) return null
 
   const typedWords = message.split(' ')
   let best = null

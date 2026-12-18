@@ -6,10 +6,11 @@ const {
 const { getReplyTone } = require('../chat-policy')
 const {
   pickRandom, pickTopicReply, shortReply, correctShortReply, clarifyShortReply,
-  withFollowUp, hasHistoricalRedirect, isSocialTopic
+  withFollowUp, offerProductChoices, hasHistoricalRedirect, isSocialTopic
 } = require('../chat-replies')
 const { findClosestKeyword } = require('../spelling')
 const { matchIntent, wantsIdea } = require('../intent-matcher')
+const { getProductChoices, findProductMatch } = require('../apple-products')
 
 const router = express.Router()
 const MAX_MESSAGE_LENGTH = 150
@@ -249,14 +250,29 @@ router.post('/', (req, res) => {
   let isIdeaRequest = continuationArea !== null ||
     (wantsIdea(userMessage) && topic !== IDEA_FEEDBACK_TOPIC && intent !== 'prototype')
 
+  if (!isIdeaRequest) {
+    const products = getProductChoices(userMessage)
+    if (products) return sendShortTurn(res, offerProductChoices(products, currentMood), sessionId, currentMood)
+  }
+
   // Check typos when nothing matched, or when a broad single-word match might
   // be hiding a more specific misspelled keyword (for example, apple iphnoe).
+  // An exact keyword is never itself a typo for a related product or model.
   let typo = null
-  if (!isIdeaRequest && (topic === null || (matchedKeyword && !matchedKeyword.includes(' ')))) {
+  if (!isIdeaRequest && !intent) {
+    const product = findProductMatch(userMessage, isSocialTopic(topic) ? '' : matchedKeyword)
+    if (product && product.topic !== topic) {
+      if (product.corrected) typo = product
+      topic = product.topic
+      matchedKeyword = product.keyword
+    }
+  }
+  if (!typo && !isIdeaRequest && (topic === null || (matchedKeyword && !matchedKeyword.includes(' ')))) {
     const candidate = findClosestKeyword(userMessage, Object.keys(topicOfKeyword))
     const isMoreSpecific = candidate && candidate.distance === 1 &&
       !candidate.keyword.includes(' ') && candidate.keyword.length >= 5 &&
       candidate.keyword.length > matchedKeyword.length && topicOfKeyword[candidate.keyword] !== topic &&
+      !Object.hasOwn(topicOfKeyword, candidate.typedText) && candidate.typedText !== `${matchedKeyword}s` &&
       candidate.keyword !== candidate.typedText + 's' && candidate.typedText !== candidate.keyword + 's'
     if (candidate && (topic === null || (!intent && isMoreSpecific))) {
       typo = candidate
@@ -280,7 +296,7 @@ router.post('/', (req, res) => {
         if (correctedTurn) return sendShortTurn(res, correctedTurn, sessionId, currentMood)
       }
     }
-    if (topic === null && !isIdeaRequest && (previous.offeredTopic || previous.topicChoices)) {
+    if (topic === null && !isIdeaRequest && (previous.offeredTopic || previous.topicChoices || previous.productChoices)) {
       // An unrecognised input should not consume an offer the user has not answered.
       const mood = changeMood(defaultResponse.mood, sessionId)
       return sendShortTurn(res, clarifyShortReply(currentMood, previous), sessionId, mood)

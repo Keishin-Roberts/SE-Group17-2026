@@ -3,6 +3,7 @@ const shortReplies = require('./data/short-replies.json')
 const followUps = require('./data/follow-ups.json')
 const { getReplyTone } = require('./chat-policy')
 const { findClosestPhrase } = require('./spelling')
+const { pickProductChoice } = require('./apple-products')
 
 function pickRandom(list) {
   return list[Math.floor(Math.random() * list.length)]
@@ -81,9 +82,10 @@ function getSubjectChoices(previous) {
 }
 
 /** Recognise an ordinal only as a complete answer, never inside a factual question. */
-function getChoiceIndex(text) {
+function getChoiceIndex(text, count = 3) {
   const choice = text.match(/^(?:(?:yes|yeah|no|nah|ok|okay|sure) )?(?:(?:ill (?:take|choose|pick|go with)|i (?:choose|pick|want|would choose)|lets go with) )?(?:(?:the|option|number|subject|topic|option number) )?(first|second|third|last|1st|2nd|3rd|1|2|3|one|two|three)(?: (?:one|option|subject|topic))?(?: please)?$/)
   if (!choice) return null
+  if (choice[1] === 'last') return count - 1
   if (['first', '1st', '1', 'one'].includes(choice[1])) return 0
   if (['second', '2nd', '2', 'two'].includes(choice[1])) return 1
   return 2
@@ -96,7 +98,7 @@ for (const [index, name] of ['one', 'two', 'three'].entries()) {
 }
 const correctionPhrases = [
   ...intentByPhrase,
-  ...ordinalPhrases.map(phrase => [phrase, getChoiceIndex(phrase)])
+  ...ordinalPhrases.map(phrase => [phrase, phrase.includes('last') ? 'last' : getChoiceIndex(phrase)])
 ].map(([phrase, meaning]) => ({ phrase, meaning, words: phrase.split(' ') }))
 
 function correctShortReply(text) {
@@ -106,8 +108,22 @@ function correctShortReply(text) {
     (brief !== normalised ? findClosestPhrase(brief, correctionPhrases) : null)
 }
 
+const productList = new Intl.ListFormat('en-GB', { type: 'disjunction' })
+const productChoicePrompts = {
+  positive: 'Which one would you like to start with?',
+  neutral: 'Which one should we talk about first?',
+  negative: 'Pick one to start with.'
+}
+
+function offerProductChoices(productChoices, mood) {
+  const list = productList.format(productChoices.map(choice => choice.label))
+  const prompt = productChoicePrompts[getReplyTone(mood)]
+  return { reply: 'We can talk about ' + list + '. ' + prompt, productChoices }
+}
+
 // Keep the session's current offer or ordered menu available during clarification.
 function clarifyShortReply(mood, previous) {
+  if (previous.productChoices) return offerProductChoices(previous.productChoices, mood)
   const linked = followUps[previous.topic]
   const question = previous.offeredTopic
     ? previous.followUp || (linked?.next === previous.offeredTopic ? linked.question : undefined)
@@ -159,16 +175,29 @@ function withFollowUp(turn, mood, previous = {}) {
 function shortReply(text, mood, previous) {
   const normalised = normalise(text)
   const tone = getReplyTone(mood)
+  const intent = getShortIntent(normalised)
+  const products = previous.productChoices
+  if (products) {
+    const index = getChoiceIndex(normalised, products.length)
+    const product = index === null ? pickProductChoice(normalised, products) : products[index]
+    if (product?.topic) {
+      const topic = product.topic
+      return withFollowUp({ topic, reply: pickTopicReply(conversation[topic], mood) }, mood, previous)
+    }
+    if (product?.ambiguous || index !== null || ['yes', 'okay', 'more', 'why', 'confused', 'unsure', 'resume'].includes(intent)) {
+      return offerProductChoices(products, mood)
+    }
+  }
   const choices = getSubjectChoices(previous)
-  const choiceIndex = getChoiceIndex(normalised)
+  const choiceIndex = getChoiceIndex(normalised, choices?.length)
   if (choiceIndex !== null && choices) {
     const topic = choices[choiceIndex]
-    return withFollowUp({ topic, reply: pickTopicReply(conversation[topic], mood) }, mood, previous)
+    if (topic) return withFollowUp({ topic, reply: pickTopicReply(conversation[topic], mood) }, mood, previous)
+    return clarifyShortReply(mood, previous)
   }
   if (choiceIndex !== null && !choices && /\b(one|option|subject|topic|first|second|third|last)\b/.test(normalised)) {
     return clarifyShortReply(mood, previous)
   }
-  const intent = getShortIntent(normalised)
   if (!intent) return null
   if (intent === 'confused') return clarifyShortReply(mood, previous)
 
@@ -248,5 +277,5 @@ function shortReply(text, mood, previous) {
 
 module.exports = {
   pickRandom, pickTopicReply, shortReply, correctShortReply, clarifyShortReply,
-  withFollowUp, hasHistoricalRedirect, isSocialTopic
+  withFollowUp, offerProductChoices, hasHistoricalRedirect, isSocialTopic
 }

@@ -1,37 +1,61 @@
-const iphoneTopics = ['iphone', 'iphone launch', 'iphone 4s', 'modern iphone']
-const ipadTopics = ['ipad', 'ipad pro', 'later ipad']
+const iphoneTopics = ['iphone', 'iphone launch', 'iphone 3g', 'iphone 3gs', 'iphone 4', 'iphone 4s', 'modern iphone']
+const ipadTopics = ['ipad', 'ipad 2', 'ipad pro', 'later ipad']
 const mobileDevices = [...iphoneTopics, ...ipadTopics]
+const macDevices = ['macintosh', 'laptop', 'macbook pro', 'macbook air', 'mac mini', 'mac pro', 'imac']
+const iphoneSoftwareTopics = ['apple', 'ios', 'nextstep', ...mobileDevices]
 const appleFeatureRules = [
   { topic: 'watchos', devices: ['apple watch'], phrase: /\bwatch\s?os\b/ },
   { topic: 'apple fitness plus', devices: ['apple watch'], phrase: /\bfitness(?:\+(?!\w)|\s+plus\b)/ },
   { topic: 'visionos', devices: ['vision pro'], phrase: /\bvision\s?os\b/ },
+  { topic: 'tvos', devices: ['apple tv', 'later apple tv'], phrase: /\btv\s?os\b/ },
+  { topic: 'facetime', devices: mobileDevices, phrase: /\bfacetime\b/ },
   { topic: 'iphone usb c', devices: iphoneTopics, phrase: /\busb[-‑–\s]+c\b/ },
   { topic: 'face id', devices: mobileDevices, phrase: /\bface\s?id\b/ },
   { topic: 'touch id', devices: mobileDevices, phrase: /\btouch\s?id\b/ },
   { topic: 'apple pay', devices: [...mobileDevices, 'apple watch'], phrase: /\bapple\s?pay\b/ },
   { topic: 'apple tv plus', devices: ['apple tv', 'later apple tv'], phrase: /\bapple\s?tv(?:\+(?!\w)|\s+(?:plus|subscription|streaming)\b)/ },
   { topic: 'airtag', devices: mobileDevices, phrase: /\bair\s?tags?\b/ },
-  { topic: 'airpods', devices: mobileDevices, phrase: /\bair\s?pods?\b/ }
+  { topic: 'airpods', devices: mobileDevices, phrase: /\bair\s?pods?\b/ },
+  { topic: 'iphone magsafe', devices: iphoneTopics, phrase: /\bmagsafe\b/ },
+  { topic: 'magsafe', devices: macDevices, phrase: /\bmagsafe\b/ },
+  { topic: 'thunderbolt', devices: macDevices, phrase: /\bthunderbolt\b/ },
+  { topic: 'macos', devices: [...macDevices, 'mac os x'], phrase: /\bmacos\b(?!\s+x\b)/ },
+  { topic: 'ios 5', devices: iphoneSoftwareTopics, phrase: /\bios\s*(?:version\s+)?5\b/ },
+  { topic: 'later ios', devices: iphoneSoftwareTopics, phrase: /\bios\s*(?:version\s+)?(?:[6-9]|1[0-8]|2[67])\b/ },
+  { topic: 'ios', devices: ['apple', 'iphone', 'iphone launch'], phrase: /\bios\b/ }
 ]
 const chipCompatibleTopics = [
-  'apple', 'apple silicon', 'intel', 'macintosh', 'macbook air', 'laptop', 'imac',
-  'mac studio', 'ipad pro', 'later ipad'
+  'apple', 'apple silicon', 'intel', 'macintosh', 'macbook air', 'macbook pro', 'mac mini',
+  'mac pro', 'laptop', 'imac', 'mac studio', 'ipad pro', 'later ipad'
 ]
 
 function matchAppleProduct(text, matchedTopic) {
+  if (matchedTopic === 'apple one' && /\b(?:woz|wozniak|1976|circuit board)\b/.test(text) &&
+      !/\b(?:subscription|bundle)\b/.test(text)) return 'apple 1'
+
   // Prefer a named feature, service or accessory to the device it works with.
   const feature = appleFeatureRules.find(rule =>
     rule.devices.includes(matchedTopic) && rule.phrase.test(text))
   if (feature) return feature.topic
 
+  const asksAboutSoftware = /\b(?:operating system|os|software)\b/.test(text)
+  const mentionsNext = /\b(?:nextstep|next|unix|objective-c)\b/.test(text)
+  if (asksAboutSoftware && !mentionsNext) {
+    if (['iphone', 'iphone launch', 'iphone 3g', 'iphone 3gs', 'iphone 4', 'nextstep'].includes(matchedTopic) &&
+        /\biphones?\b/.test(text)) return 'ios'
+    if (['macintosh', 'nextstep'].includes(matchedTopic) && /\b(?:mac|macintosh)\b/.test(text)) {
+      return /\b(?:original|first|1984|classic)\b/.test(text) ? 'classic mac os' : 'mac os x'
+    }
+  }
+
   if (matchedTopic !== null && !chipCompatibleTopics.includes(matchedTopic)) return null
 
   // Short labels can name car models and roads. Accept a bare chip question,
   // or require Apple hardware or processor context in a longer message.
-  const chipOnly = /^(?:(?:what is|what's|tell me about|explain)\s+(?:the\s+)?)?(?:m[1-5](?:\s+(?:pro|max|ultra))?|m[-\s]series)[?.!]*$/
+  const chipOnly = /^(?:(?:what is|what's|tell me about|explain)\s+(?:the\s+)?)?(?:m[1-6](?:\s+(?:pro|max|ultra))?|m[-\s]series)[?.!]*$/
   if (chipOnly.test(text)) return 'apple silicon'
 
-  const chipName = /\b(?:m[1-5]|m[-\s]series)\b/
+  const chipName = /\b(?:m[1-6]|m[-\s]series)\b/
   const hardware = /\b(?:apple|macs?|macintosh|macbooks?|imacs?|ipads?|chips?|processors?|cpus?|silicon)\b/
   const transport = /\b(?:motorways?|highways?|freeways?|junctions?|bmw)\b/
   if (chipName.test(text) && hardware.test(text) && !transport.test(text)) return 'apple silicon'
@@ -299,6 +323,7 @@ function wantsIdea(message) {
   if (/\b(?:give|show|tell)\s+me\s+an?\s+idea\s+of\s+(?:when|how|why|what|who|where)\b/.test(text)) {
     return false
   }
+  if (/\bsuggest\s+(?:which|whether)\b/.test(text)) return false
   return /^ideas?[?.!]*$/.test(text) ||
     /^(?:an? |any )?ideas? for\b/.test(text) ||
     /\b(any ideas?|inspire me|brainstorm|suggest(?:ion)?s?|what should i (?:build|make|create|design|start))\b/.test(text) ||
