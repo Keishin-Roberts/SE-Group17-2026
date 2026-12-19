@@ -1,17 +1,17 @@
-import { useEffect, useRef } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import { getInactivityDelay } from './inactivityPolicy.js'
 
 export const WARNING_MESSAGE = '@'
 export const WITHDRAWAL_MESSAGE = '#'
 
 // A draft edit or a sent message starts a fresh inactivity cycle.
-function useInactivityTimer({ messages, draft, mood, onTimeout, ended = false }) {
+function useInactivityTimer({ messages, draft, mood, onTimeout, enabled, ended = false }) {
     const hasWarned = useRef(false)
     const timerRef = useRef(null)
     const activityVersion = useRef(0)
     const onTimeoutRef = useRef(onTimeout)
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         onTimeoutRef.current = onTimeout
     })
 
@@ -24,7 +24,11 @@ function useInactivityTimer({ messages, draft, mood, onTimeout, ended = false })
         }
     }
 
-    useEffect(() => {
+    useLayoutEffect(() => {
+        if (!enabled) {
+            hasWarned.current = false
+            return
+        }
         if (ended || messages.length === 0) return
 
         const lastMessage = [...messages].reverse().find(message => message.author !== 'system')
@@ -61,7 +65,7 @@ function useInactivityTimer({ messages, draft, mood, onTimeout, ended = false })
             timerRef.current = null
             document.removeEventListener('visibilitychange', checkOnReturn)
         }
-    }, [messages, draft, mood, ended])
+    }, [messages, draft, mood, enabled, ended])
 
     return { resetTimeoutCount }
 }

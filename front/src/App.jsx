@@ -23,11 +23,18 @@ function App() {
     const [isResetting, setIsResetting] = useState(false)
     const [resetError, setResetError] = useState('')
     const [sessionEnded, setSessionEnded] = useState(false)
+    const [inactivityEnabled, setInactivityEnabled] = useState(
+        () => localStorage.getItem('inactivityTimer') !== 'false'
+    )
     // Prevent an older background check overwriting a newer chat update.
     const moodVersion = useRef(0)
     const { sessionId, startNewSession } = ChatSession()
     const currentSession = useRef(sessionId)
     const pendingWithdrawal = useRef(null)
+
+    useEffect(() => {
+        localStorage.setItem('inactivityTimer', String(inactivityEnabled))
+    }, [inactivityEnabled])
 
     // Load every face once, so the picture does not flash when the mood changes.
     useEffect(() => {
@@ -180,7 +187,10 @@ function App() {
 
     return (
         <>
-            <Accessibility />
+            <Accessibility
+                inactivityEnabled={inactivityEnabled}
+                onInactivityChange={setInactivityEnabled}
+            />
             <MoodStatus
                 mood={mood}
                 isOnline={isOnline}
@@ -195,6 +205,7 @@ function App() {
                 ended={sessionEnded}
                 isOnline={isOnline}
                 mood={mood}
+                inactivityEnabled={inactivityEnabled}
                 onSessionEnded={handleSessionEnded}
                 onWithdrawalPending={handleWithdrawalPending}
                 onStartNewSession={handleStartNewSession}

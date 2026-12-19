@@ -9,6 +9,7 @@ const MAX_MESSAGE_LENGTH = 150
 function ChatBox(props) {
     const [draft, setDraft] = useState('')
     const [inputError, setInputError] = useState('')
+    const [hasSentMessage, setHasSentMessage] = useState(false)
     // Wait for a confirmed connection before Steve joins the conversation.
     const [messages, setMessages] = useState([])
     const historyRef = useRef(null)
@@ -18,11 +19,17 @@ function ChatBox(props) {
 
     const { sessionId } = props
 
-    // Mood determines the waiting time; typing starts a new inactivity cycle.
+    // Changing the preference also invalidates a warning already awaiting a reply.
+    useLayoutEffect(() => {
+        activityVersion.current += 1
+    }, [props.inactivityEnabled])
+
+    // Let the user set their preference before their first message starts the clock.
     const { resetTimeoutCount } = useInactivityTimer({
         messages,
         draft,
         mood: props.mood,
+        enabled: props.inactivityEnabled && hasSentMessage,
         ended: props.ended || !props.isOnline,
         onTimeout: (message) => handleSubmit(null, 'timer', message)
     })
@@ -90,6 +97,7 @@ function ChatBox(props) {
     if (!isTimer) {
         activityVersion.current += 1
         resetTimeoutCount()
+        setHasSentMessage(true)
     }
     const activityAtStart = activityVersion.current
     const isWithdrawal = isTimer && text === WITHDRAWAL_MESSAGE

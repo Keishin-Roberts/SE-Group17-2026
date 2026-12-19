@@ -5,7 +5,7 @@ import Magnifier from './accessibility-helpers/Magnifier';
 
 
 // function that displays accessibility settings and handles switches
-function Accessibility() {
+function Accessibility({ inactivityEnabled, onInactivityChange }) {
   const [isOpen, setIsOpen] = useState(false);
   const toggleRef = useRef(null);
 
@@ -87,6 +87,11 @@ function Accessibility() {
           label="Magnifier"
           checked={isMagnifier}
           onChange={setIsMagnifier}
+        />
+        <SwitchSlider
+          label="Inactivity timer"
+          checked={inactivityEnabled}
+          onChange={onInactivityChange}
         />
       </section>
     </>

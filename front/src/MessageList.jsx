@@ -59,15 +59,18 @@ function MessageList(props) {
                                         }`}
                                         role="img"
                                         aria-label={
-                                            message.isRead ? 'Read' : 'Not read'
+                                            message.isRead ? 'Read' : 'Sent'
                                         }
+                                        title={message.isRead ? 'Read' : 'Sent'}
                                     >
                                         <svg
                                             viewBox="0 0 24 16"
                                             aria-hidden="true"
                                             focusable="false"
                                         >
-                                            <path d="M2 8l4 4 9-9M10 10l2 2 9-9" />
+                                            {message.isRead
+                                                ? <path d="M2 8l4 4 9-9M10 10l2 2 9-9" />
+                                                : <path d="M5 8l4 4 9-9" />}
                                         </svg>
                                     </span>
                                 )}
