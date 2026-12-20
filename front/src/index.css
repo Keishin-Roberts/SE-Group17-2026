@@ -262,7 +262,8 @@ select{
 }
 
 .chat-form input::placeholder {
-  color: light-dark(#93a1b1, #b3b3b3);
+  color: var(--muted);
+  opacity: 1;
 }
 
 .chat-form input:focus {
@@ -291,18 +292,20 @@ select{
   color: #172536;
 }
 
-.chat-form button:hover {
+.chat-form button:hover:not([aria-disabled='true']) {
   filter: brightness(1.12);
 }
 
-.chat-form button:active {
+.chat-form button:active:not([aria-disabled='true']) {
   transform: translateY(1px);
 }
 
-.chat-form input:disabled,
-.chat-form button:disabled {
-  opacity: 0.6;
+.chat-form [aria-disabled='true'] {
   cursor: not-allowed;
+}
+
+.chat-form button[aria-disabled='true']:not(:focus-visible) {
+  opacity: 0.6;
 }
 
 .chat-input-error {
@@ -330,7 +333,7 @@ select{
   outline-offset: 2px;
 }
 
-.session-ended button:disabled {
+.session-ended button[aria-disabled='true'] {
   opacity: 0.6;
   cursor: not-allowed;
 }
@@ -592,11 +595,11 @@ select{
   cursor: pointer;
 }
 
-.mood-reset:hover:not(:disabled) {
+.mood-reset:hover:not([aria-disabled='true']) {
   background-color: light-dark(#f1f5f9, #1e293b);
 }
 
-.mood-reset:disabled {
+.mood-reset[aria-disabled='true'] {
   opacity: 0.55;
   cursor: not-allowed;
 }

@@ -23,6 +23,7 @@ function App() {
     const [isResetting, setIsResetting] = useState(false)
     const [resetError, setResetError] = useState('')
     const [sessionEnded, setSessionEnded] = useState(false)
+    const [focusComposerOnMount, setFocusComposerOnMount] = useState(false)
     const [inactivityEnabled, setInactivityEnabled] = useState(
         () => localStorage.getItem('inactivityTimer') !== 'false'
     )
@@ -76,12 +77,13 @@ function App() {
         moodVersion.current += 1
         setMood(50)
         setSessionEnded(false)
+        setFocusComposerOnMount(true)
         setResetError('')
         setIsResetting(false)
     }
 
     async function handleMoodReset() {
-        if (isResetting || sessionEnded) return
+        if (!isOnline || isResetting || sessionEnded) return
 
         setIsResetting(true)
         setResetError('')
@@ -202,6 +204,7 @@ function App() {
             <ChatBox
                 key={sessionId}
                 sessionId={sessionId}
+                focusComposerOnMount={focusComposerOnMount}
                 ended={sessionEnded}
                 isOnline={isOnline}
                 mood={mood}

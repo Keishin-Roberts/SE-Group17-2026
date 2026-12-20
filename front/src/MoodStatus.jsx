@@ -4,6 +4,7 @@ import { getMoodLevel } from './moodLevel.js'
 function MoodStatus(props) {
     const level = getMoodLevel(props.mood)
     const showMood = props.isOnline && !props.sessionEnded
+    const resetDisabled = !showMood || props.isResetting
     let colour = 'mood-offline'
     let status = 'Steve Jobs is offline'
 
@@ -25,7 +26,8 @@ function MoodStatus(props) {
                 className="mood-reset"
                 type="button"
                 onClick={props.onReset}
-                disabled={!props.isOnline || props.isResetting || props.sessionEnded}
+                aria-disabled={resetDisabled}
+                tabIndex={resetDisabled ? -1 : undefined}
             >
                 {props.isResetting ? 'Resetting...' : 'Reset mood'}
             </button>

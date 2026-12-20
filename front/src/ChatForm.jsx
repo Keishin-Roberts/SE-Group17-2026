@@ -1,5 +1,6 @@
 //display the message form using state and handlers supplied by chatbox
 function ChatForm(props) {
+    // Keep focus on the current control when the composer becomes unavailable.
     return (
         <form className="chat-form" onSubmit={props.handleSubmit}>
             <label className="visually-hidden" htmlFor="message">
@@ -11,12 +12,15 @@ function ChatForm(props) {
                 type="text"
                 placeholder="Type your question..."
                 value={props.draft}
-                disabled={props.disabled}
+                autoFocus={props.focusOnMount}
+                readOnly={props.disabled}
+                aria-disabled={props.disabled}
+                tabIndex={props.disabled ? -1 : undefined}
                 aria-invalid={Boolean(props.error)}
                 aria-describedby={props.error ? 'chat-input-error' : undefined}
                 onChange={event => props.setDraft(event.target.value)}
             />
-            <button type="submit" disabled={props.disabled}>
+            <button type="submit" aria-disabled={props.disabled} tabIndex={props.disabled ? -1 : undefined}>
                 Send
                 <svg
                     className="send-icon"

@@ -109,7 +109,7 @@ function ChatBox(props) {
         author: 'user',
         text: text,
         sentAt: new Date().toISOString(),
-        isRead: false
+        deliveryStatus: 'sending'
     }
 
     const thinkingMessage = {
@@ -176,7 +176,7 @@ function ChatBox(props) {
         if (newMessage) {
             setMessages(previous => previous.map(message =>
                 message.id === newMessage.id
-                    ? { ...message, isRead: true }
+                    ? { ...message, deliveryStatus: 'read' }
                     : message
             ))
         }
@@ -219,9 +219,13 @@ function ChatBox(props) {
     }
 
     // Replace this request's temporary thinking message.
-    setMessages(previous => previous.map(message =>
-        message.id === thinkingMessage.id ? replyMessage : message
-    ))
+    setMessages(previous => previous.map(message => {
+        if (message.id === thinkingMessage.id) return replyMessage
+        if (message.id === newMessage?.id && message.deliveryStatus === 'sending') {
+            return { ...message, deliveryStatus: 'failed' }
+        }
+        return message
+    }))
     if (sessionEndsWithReply) props.onSessionEnded(sessionId)
     if (isWithdrawal) props.onWithdrawalPending(sessionId, false)
 }
@@ -246,6 +250,7 @@ function ChatBox(props) {
                 draft={draft}
                 setDraft={handleDraftChange}
                 handleSubmit={handleSubmit}
+                focusOnMount={props.focusComposerOnMount}
                 disabled={props.ended || !props.isOnline}
                 error={inputError}
             />
@@ -254,7 +259,12 @@ function ChatBox(props) {
                 <div className="session-ended" role="status">
                     <p>Steve Jobs has left. Start a new session to continue.</p>
                     {!props.isOnline && <p>Waiting for the server to reconnect.</p>}
-                    <button type="button" onClick={props.onStartNewSession} disabled={!props.isOnline}>
+                    <button
+                        type="button"
+                        onClick={props.onStartNewSession}
+                        aria-disabled={!props.isOnline}
+                        tabIndex={props.isOnline ? undefined : -1}
+                    >
                         Start a new session
                     </button>
                 </div>

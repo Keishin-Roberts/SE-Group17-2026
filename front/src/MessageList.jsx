@@ -6,6 +6,24 @@ function formatTime(sentAt) {
     })
 }
 
+function MessageReceipt({ status }) {
+    if (status === 'failed') return <span>Send failed</span>
+
+    const isRead = status === 'read'
+    const label = isRead ? 'Read' : 'Sending'
+
+    return (
+        <span className={isRead ? 'message-ticks message-ticks-read' : 'message-ticks'}
+            role="img" aria-label={label} title={label}>
+            <svg viewBox="0 0 24 16" aria-hidden="true" focusable="false">
+                {isRead
+                    ? <path d="M2 8l4 4 9-9M10 10l2 2 9-9" />
+                    : <path d="M5 8l4 4 9-9" />}
+            </svg>
+        </span>
+    )
+}
+
 // Display messages supplied by ChatBox.
 // MessageList does not manage requests, timers, or message state.
 function MessageList(props) {
@@ -51,28 +69,7 @@ function MessageList(props) {
                                 </time>
 
                                 {message.author === 'user' && (
-                                    <span
-                                        className={`message-ticks ${
-                                            message.isRead
-                                                ? 'message-ticks-read'
-                                                : ''
-                                        }`}
-                                        role="img"
-                                        aria-label={
-                                            message.isRead ? 'Read' : 'Sent'
-                                        }
-                                        title={message.isRead ? 'Read' : 'Sent'}
-                                    >
-                                        <svg
-                                            viewBox="0 0 24 16"
-                                            aria-hidden="true"
-                                            focusable="false"
-                                        >
-                                            {message.isRead
-                                                ? <path d="M2 8l4 4 9-9M10 10l2 2 9-9" />
-                                                : <path d="M5 8l4 4 9-9" />}
-                                        </svg>
-                                    </span>
+                                    <MessageReceipt status={message.deliveryStatus} />
                                 )}
                             </span>
                         )}
