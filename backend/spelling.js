@@ -59,6 +59,7 @@ const realWords = new Set([
   'fire', 'fires', 'fixed', 'fried', 'hired', 'tired', 'wired',
   'pod', 'pods', 'pad', 'pads',
   'phone', 'phones',
+  'machine', 'machines',
   'work',
   'adroit',
   'healthy', 'hearth', 'heath', 'wealth',

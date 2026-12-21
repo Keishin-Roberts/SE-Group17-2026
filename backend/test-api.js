@@ -121,7 +121,6 @@ async function testWholeWords() {
     ['tell me about iphones', 'iphone'],
     ['thanks a lot', 'thanks'],
     ['this is it', null],
-    ['which one', null],
     ['I love my machine', null]
   ]
 
@@ -129,11 +128,23 @@ async function testWholeWords() {
     await resetMood()
     const result = await chat(message)
     const ok = topic === null
-      ? isDefaultReply(result.reply, OFF_TOPIC_MOOD)
+      ? isDefaultReply(result.reply, OFF_TOPIC_MOOD) && result.mood === OFF_TOPIC_MOOD
       : isTopicReply(result.reply, topic, 50 + conversation[topic].mood)
 
     check(`"${message}" -> ${topic || 'default reply'}`, ok, result)
   }
+}
+
+async function testTopicSuggestion() {
+  await resetMood()
+  const suggestion = await chat('which one')
+  const accepted = await chat('yes')
+  check(
+    '"which one" offers the Macintosh and "yes" accepts without changing mood',
+    /\bMacintosh\b/i.test(suggestion.reply) && suggestion.mood === 50 &&
+      isTopicReply(accepted.reply, 'macintosh', 50) && accepted.mood === 50,
+    { suggestion, accepted }
+  )
 }
 
 function testDataFile() {
@@ -347,8 +358,7 @@ async function testNoMatch() {
     'what is the weather',
     'put it on the table',
     'open the window',
-    'cancel that',
-    ''
+    'cancel that'
   ]
 
   for (const message of messages) {
@@ -361,15 +371,25 @@ async function testNoMatch() {
       result
     )
   }
+}
 
-  await resetMood()
-  const response = await fetch(API + '/chat', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: '{}'
-  })
-  const result = await response.json()
-  check('request without "message" does not crash', response.status === 200 && isDefaultReply(result.reply, OFF_TOPIC_MOOD), result)
+async function testInvalidMessages() {
+  console.log('\n--- Invalid messages ---')
+  for (const [name, body] of [['empty message', { message: '' }], ['missing message', {}]]) {
+    await resetMood()
+    const response = await fetch(API + '/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    })
+    const result = await response.json()
+    const { mood } = await (await fetch(API + '/mood')).json()
+    check(
+      name + ' returns 400 without changing mood',
+      response.status === 400 && result.error === 'Message must be a non-empty string' && mood === 50,
+      { status: response.status, result, mood }
+    )
+  }
 }
 
 async function testRepeats() {
@@ -430,11 +450,13 @@ async function main() {
     await testRoutes()
     await testEveryKeyword()
     await testWholeWords()
+    await testTopicSuggestion()
     await testMostSpecificKeyword()
     await testReplyVariants()
     await testIdeas()
     await testTypos()
     await testNoMatch()
+    await testInvalidMessages()
     await testRepeats()
     await testMoodLimits()
   } catch (error) {

@@ -2,9 +2,21 @@
 
 A conversational application of a historical figure.
 
+## Start the backend
+
+Install [Node.js and npm](https://nodejs.org/). Open a terminal in the project root (`SE-Group17-2026`), then run the following commands.
+
+```bash
+cd backend
+npm install
+npm start
+```
+
+Open [http://localhost:3000/api/health](http://localhost:3000/api/health) to check that Express is running. You should see `{"status":"ok"}`. Keep this terminal open while using the chat or running the API tests.
+
 ## Start the frontend
 
-Install [Node.js and npm](https://nodejs.org/) if you do not already have them. From the project folder, run:
+Open a second terminal in the project root and run the following commands.
 
 ```bash
 cd front
@@ -12,7 +24,29 @@ npm install
 npm run dev
 ```
 
-Open the local address shown in the terminal (usually http://localhost:5173/). Press `Ctrl+C` in the terminal to stop the development server.
+Open the local address shown in the terminal (usually http://localhost:5173/). Press `Ctrl+C` in each terminal to stop both servers.
+
+## Run the backend tests
+
+After installing the backend dependencies, run the commands below from the project root. Neither test suite needs the frontend.
+
+### Chat and session tests
+
+These tests start their own temporary servers. They check conversation logic, mood changes, input validation and inactivity.
+
+```bash
+node --test backend/chat-policy.test.js backend/chat-mood-replies.test.js backend/withdrawal.test.js
+```
+
+### API tests
+
+Start the backend on port 3000 as described above. In a separate terminal at the project root, run the following command.
+
+```bash
+node backend/test-api.js
+```
+
+The script sends requests to the running server and prints the number of passed and failed checks at the end.
 
 ## Chat behaviour for issue #7
 
@@ -32,7 +66,4 @@ These rules define the behaviour for the greeting, mood-based replies and withdr
 - **Typing and unfinished drafts.** Start the mood-based countdown after the greeting or a reply appears. Editing the draft, including pasting or deleting text, starts a fresh countdown and cancels the current warning stage. An unfinished draft can still time out if it is not edited. Suspend the countdown while Steve's reply is pending.
 - **Inactive tabs.** Time spent in a hidden tab counts. Check elapsed time when the tab becomes active if the browser delayed the timer, and handle an overdue event once.
 - **Refresh.** A page reload starts a new session with a fresh ID and mood 50. Clear the old transcript, draft and timer state. Show one greeting when the new session starts, then start its countdown.
-
-Run the mood and withdrawal policy checks from the repository root with `node --test backend/chat-policy.test.js`.
-
 
