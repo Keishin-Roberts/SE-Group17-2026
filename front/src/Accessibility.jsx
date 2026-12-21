@@ -4,7 +4,10 @@ import SwitchSlider from './accessibility-helpers/SwitchSlider';
 import Magnifier from './accessibility-helpers/Magnifier';
 
 
-// function that displays accessibility settings and handles switches
+/**
+ * Persist display preferences and let the user disable the timer.
+ * @param {{inactivityEnabled: boolean, onInactivityChange: (value: boolean) => void}} props Timer controls.
+ */
 function Accessibility({ inactivityEnabled, onInactivityChange }) {
   const [isOpen, setIsOpen] = useState(false);
   const toggleRef = useRef(null);

@@ -926,9 +926,33 @@ select{
   }
 }
 
-@media (orientation: portrait) and (min-width: 601px) and (max-width: 1200px) {
+/* Shift the centred chat only as far as needed to clear the portrait.
+   Right padding moves the centre by half its value. */
+@media (min-width: 601px) and (min-height: 601px),
+       (min-width: 1025px) and (min-height: 501px) {
+  body {
+    --face-width: min(29vw, 48dvh);
+    background-position: right 1vw top 58px, center, top right;
+    background-size: var(--face-width) auto, cover, cover;
+  }
+
+  .app-layout {
+    --overlap: calc(350px + var(--face-width) + 2vw - 50vw);
+    padding-right: clamp(16px, calc(16px + 2 * var(--overlap)), 31vw);
+  }
+}
+
+/* Tall tablets have room to stack the portrait above a full-width chat. */
+@media (orientation: portrait) and (min-width: 601px) and (min-height: 850px) and (max-width: 1200px) {
+  body {
+    --face-width: min(43vw, 34dvh);
+    background-position: right 6vw top 58px, center, top right;
+  }
+
   .app-layout {
     align-items: flex-end;
+    padding-right: 16px;
+    padding-top: calc(58px + var(--face-width));
     padding-bottom: max(24px, env(safe-area-inset-bottom));
   }
 }

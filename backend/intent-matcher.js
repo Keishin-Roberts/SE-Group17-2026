@@ -63,8 +63,12 @@ function matchAppleProduct(text, matchedTopic) {
   return null
 }
 
-// Recognise a few combinations of meaning that a single keyword cannot express.
-// Return null when the words do not provide enough context.
+/**
+ * Use context to refine a keyword match without replacing an unrelated topic.
+ * @param {string} message User text.
+ * @param {string|null} matchedTopic Existing keyword match.
+ * @returns {string|null} Recognised topic or null if the evidence is insufficient.
+ */
 function matchIntent(message, matchedTopic) {
   const text = message.toLowerCase()
   const appleProduct = matchAppleProduct(text, matchedTopic)
@@ -304,7 +308,9 @@ const intentRules = [
     }
 ]
 
-// A tied score produces no scored match; earlier matching rules are separate.
+/**
+ * Choose a unique top score among eligible rules. Ties return no match.
+ */
 function matchScoredIntent(text, matchedTopic) {
   const candidates = intentRules
     .filter(rule => (matchedTopic === null || rule.compatible.includes(matchedTopic)) && rule.required.test(text) && (!rule.must || rule.must.test(text)))
@@ -316,7 +322,9 @@ function matchScoredIntent(text, matchedTopic) {
   return candidates[0].topic
 }
 
-// The word "idea" alone in a historical question is not a request for a new idea.
+/**
+ * Distinguish a request for a new idea from a question about an existing one.
+ */
 function wantsIdea(message) {
   const text = message.toLowerCase().trim()
   // "Give me an idea of when..." asks for information, not a new idea.

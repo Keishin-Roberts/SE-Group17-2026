@@ -6,6 +6,13 @@ import useInactivityTimer, { WARNING_MESSAGE, WITHDRAWAL_MESSAGE } from './Inact
 const CHAT_REQUEST_TIMEOUT_MS = 10000
 const MAX_MESSAGE_LENGTH = 150
 
+/**
+ * Manage one transcript, draft, delivery status and inactivity cycle.
+ * @param {object} props Session state and callbacks supplied by App.
+ * @param {string} props.sessionId Identifies this chat on the server.
+ * @param {boolean} props.inactivityEnabled Start timing after the first exchange.
+ * @param {number} props.mood Current score used to choose the idle delay.
+ */
 function ChatBox(props) {
     const [draft, setDraft] = useState('')
     const [inputError, setInputError] = useState('')
@@ -75,6 +82,13 @@ function ChatBox(props) {
         history.scrollTop = history.scrollHeight
     }, [messages])
 
+    /**
+     * Send a user message or a hidden timer event and replace its pending reply.
+     * @param {import("react").FormEvent|null} event Form submission or null for a timer.
+     * @param {"user"|"timer"} [sender] Source of the request.
+     * @param {string} [timerMessage] Warning or withdrawal marker.
+     * @returns {Promise<void>} Resolves when the submission is handled.
+     */
     async function handleSubmit(event, sender = 'user', timerMessage = '') {
     if (event) event.preventDefault()
     if (props.ended || !props.isOnline) return

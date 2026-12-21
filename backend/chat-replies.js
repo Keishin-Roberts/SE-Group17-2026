@@ -9,7 +9,10 @@ function pickRandom(list) {
   return list[Math.floor(Math.random() * list.length)]
 }
 
-// Keep older topics as fallbacks. A follow-up should give a different answer.
+/**
+ * Pick a reply for the current tone, avoiding the previous text when possible.
+ * @returns {string} A response from the topic or its fallback list.
+ */
 function pickTopicReply(topic, mood, previousReply = '') {
   const replies = topic.moodReplies?.[getReplyTone(mood)]
   const pool = Array.isArray(replies) && replies.length ? replies : topic.replies
@@ -101,6 +104,9 @@ const correctionPhrases = [
   ...ordinalPhrases.map(phrase => [phrase, phrase.includes('last') ? 'last' : getChoiceIndex(phrase)])
 ].map(([phrase, meaning]) => ({ phrase, meaning, words: phrase.split(' ') }))
 
+/**
+ * Check short phrases without guessing between tied meanings.
+ */
 function correctShortReply(text) {
   const normalised = normalise(text)
   const brief = withoutFillers(normalised)
@@ -115,13 +121,18 @@ const productChoicePrompts = {
   negative: 'Pick one to start with.'
 }
 
+/**
+ * Build a prompt and remember products in display order.
+ */
 function offerProductChoices(productChoices, mood) {
   const list = productList.format(productChoices.map(choice => choice.label))
   const prompt = productChoicePrompts[getReplyTone(mood)]
   return { reply: 'We can talk about ' + list + '. ' + prompt, productChoices }
 }
 
-// Keep the session's current offer or ordered menu available during clarification.
+/**
+ * Ask for clarification while keeping the current choices available.
+ */
 function clarifyShortReply(mood, previous) {
   if (previous.productChoices) return offerProductChoices(previous.productChoices, mood)
   const linked = followUps[previous.topic]
@@ -171,7 +182,13 @@ function withFollowUp(turn, mood, previous = {}) {
   return { ...turn, followUp: pickRandom(choices) }
 }
 
-// Return the reply and only the context needed for the next turn in this session.
+/**
+ * Resolve a complete short answer against the last offer or menu.
+ * @param {string} text User message.
+ * @param {number} mood Score before this turn.
+ * @param {object} previous Last turn.
+ * @returns {object|null} Reply with context, or null to continue topic matching.
+ */
 function shortReply(text, mood, previous) {
   const normalised = normalise(text)
   const tone = getReplyTone(mood)

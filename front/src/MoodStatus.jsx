@@ -1,6 +1,9 @@
 import { getMoodLevel } from './moodLevel.js'
 
-// Display the status badge and its reset control.
+/**
+ * Show availability and allow a score reset only during an active chat.
+ * @param {object} props Connection, session and reset state from App.
+ */
 function MoodStatus(props) {
     const level = getMoodLevel(props.mood)
     const showMood = props.isOnline && !props.sessionEnded

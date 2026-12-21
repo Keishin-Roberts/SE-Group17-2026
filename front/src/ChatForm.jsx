@@ -1,4 +1,7 @@
-//display the message form using state and handlers supplied by chatbox
+/**
+ * Render the controlled message field with its validation error and send button.
+ * @param {object} props Draft, input state and event handlers from ChatBox.
+ */
 function ChatForm(props) {
     // Keep focus on the current control when the composer becomes unavailable.
     return (

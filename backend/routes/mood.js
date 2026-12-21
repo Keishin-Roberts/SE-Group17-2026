@@ -6,7 +6,7 @@ const router = express.Router()
 /**
  * GET /api/mood
  * Returns Jobs' current mood.
- * Response: { mood: 50 }
+ * Response: { mood: 50, ended: false }
  */
 router.get('/', (req, res) => {
   const sessionId = parseSessionId(req.query.sessionId)
@@ -16,7 +16,7 @@ router.get('/', (req, res) => {
 
 /**
  * POST /api/mood/reset
- * Sets the mood back to the default (50), e.g. for a "new chat" button.
+ * Reset only the score to 50. An ended chat returns 409.
  * Response: { mood: 50 }
  */
 router.post('/reset', (req, res) => {

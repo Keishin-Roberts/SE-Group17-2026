@@ -145,8 +145,9 @@ function correctableWord(typed, expected, inPhrase) {
   return Math.abs(typed.length - expected.length) <= 1 && levenshtein(typed, expected) === 1
 }
 
-// Whole-phrase matching keeps a short reply from swallowing part of a question.
-// Multiple aliases for the same meaning do not make a match ambiguous.
+/**
+ * Compare whole phrases. Equally close aliases are ambiguous only if their meanings differ.
+ */
 function findClosestPhrase(message, candidates) {
   if (!/^[a-z0-9]+\+?(?: [a-z0-9]+\+?)*$/.test(message)) return null
 

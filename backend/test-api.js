@@ -65,16 +65,23 @@ async function chat(message) {
   const response = await fetch(API + '/chat', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ message: message })
+    body: JSON.stringify({ message, sessionId })
   })
   return response.json()
 }
 
-/**
- * Sets the mood back to 50 so every test starts the same way.
- */
+// Each independent case needs fresh context as well as a neutral score.
+let sessionId
+function startSession() {
+  sessionId = crypto.randomUUID()
+}
+
 async function resetMood() {
-  const response = await fetch(API + '/mood/reset', { method: 'POST' })
+  const response = await fetch(API + '/mood/reset', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ sessionId })
+  })
   return response.json()
 }
 
@@ -84,11 +91,17 @@ async function testRoutes() {
   const health = await (await fetch(API + '/health')).json()
   check('GET /api/health returns ok', health.status === 'ok', health)
 
+  startSession()
+  await chat('apple watch')
   const reset = await resetMood()
   check('POST /api/mood/reset returns 50', reset.mood === 50, reset)
 
+  const accepted = await chat('yes')
+  check('reset keeps the iPhone offer', isTopicReply(accepted.reply, 'iphone', 50), accepted)
+
+  startSession()
   await chat('iphone')
-  const mood = await (await fetch(API + '/mood')).json()
+  const mood = await (await fetch(API + '/mood?sessionId=' + sessionId)).json()
   check('GET /api/mood shows the new mood', mood.mood === 50 + IPHONE_MOOD, mood)
 }
 
@@ -99,7 +112,7 @@ async function testEveryKeyword() {
     // Timer events follow their own warning/withdrawal protocol and are tested separately.
     if (topic === 'no-response' || topic === 'double-no-response') continue
     for (const keyword of conversation[topic].keywords) {
-      await resetMood()
+      startSession()
       const message = 'tell me about ' + keyword.toUpperCase()
       const result = await chat(message)
       const expectedMood = Math.max(0, Math.min(100, 50 + conversation[topic].mood))
@@ -125,7 +138,7 @@ async function testWholeWords() {
   ]
 
   for (const [message, topic] of cases) {
-    await resetMood()
+    startSession()
     const result = await chat(message)
     const ok = topic === null
       ? isDefaultReply(result.reply, OFF_TOPIC_MOOD) && result.mood === OFF_TOPIC_MOOD
@@ -136,7 +149,7 @@ async function testWholeWords() {
 }
 
 async function testTopicSuggestion() {
-  await resetMood()
+  startSession()
   const suggestion = await chat('which one')
   const accepted = await chat('yes')
   check(
@@ -178,7 +191,7 @@ async function testMostSpecificKeyword() {
   ]
 
   for (const [message, topic] of cases) {
-    await resetMood()
+    startSession()
     const result = await chat(message)
     check(`"${message}" -> ${topic}`, isTopicReply(result.reply, topic, 50 + conversation[topic].mood), result)
   }
@@ -235,7 +248,7 @@ async function testIdeas() {
   // Every keyword of every area gives an idea of that area
   for (const area in ideas) {
     for (const keyword of ideas[area].keywords) {
-      await resetMood()
+      startSession()
       const result = await chat('give me an idea for ' + keyword.toUpperCase())
       check(
         `"idea for ${keyword}" gives an ${area} idea`,
@@ -247,13 +260,13 @@ async function testIdeas() {
 
   // Different ways to ask
   for (const message of ['give me an idea', 'any ideas?', 'inspire me', 'I need some ideas please', 'brainstorm with me', 'what should I build']) {
-    await resetMood()
+    startSession()
     const result = await chat(message)
     check(`"${message}" gives an idea from any area`, areaOfIdeaReply(result.reply) !== null, result)
   }
 
   // Asking again and again gives new ideas, never a repeat complaint or a penalty
-  await resetMood()
+  startSession()
   let previous = ''
   let sameTwice = 0
   let lowered = 0
@@ -272,7 +285,7 @@ async function testIdeas() {
   check('25 music ideas in a row are all different', distinct.size === 25, distinct.size)
 
   // Without an area, ideas come from many areas
-  await resetMood()
+  startSession()
   const areas = new Set()
   for (let count = 0; count < 40; count++) {
     areas.add(areaOfIdeaReply((await chat('give me an idea')).reply))
@@ -280,24 +293,24 @@ async function testIdeas() {
   check('40 general ideas come from at least 10 areas', areas.size >= 10, [...areas])
 
   // The longest area keyword wins
-  await resetMood()
+  startSession()
   const result = await chat('idea for a mobile app')
   check('"idea for a mobile app" gives an app idea', isIdeaOfArea(result.reply, 'idea app', 50 + APP_IDEA_MOOD), result)
 
   // Sharing your own idea is not asking for one
   for (const message of ['I have an idea', 'what do you think of my idea', 'my startup idea is a bike shop']) {
-    await resetMood()
+    startSession()
     const reply = (await chat(message)).reply
     check(`"${message}" is feedback, not a new idea`, areaOfIdeaReply(reply) === null && !reply.startsWith("That's not what"), reply)
   }
 
   // Normal questions are not taken for idea requests
-  await resetMood()
+  startSession()
   const advice = await chat('what should I do')
   check('"what should I do" is still the advice topic', isTopicReply(advice.reply, 'advice', 50 + conversation.advice.mood), advice)
 
   // After an idea, the next normal topic is not a repeat
-  await resetMood()
+  startSession()
   await chat('iphone')
   await chat('give me an idea')
   const after = await chat('iphone')
@@ -309,7 +322,7 @@ async function testReplyVariants() {
 
   const seen = new Set()
   for (let count = 0; count < 20; count++) {
-    await resetMood()
+    startSession()
     const result = await chat('iphone')
     seen.add(result.reply)
   }
@@ -332,7 +345,7 @@ async function testTypos() {
   ]
 
   for (const [message, topic, keyword, typed] of typos) {
-    await resetMood()
+    startSession()
     const result = await chat(message)
     const expectedMood = 50 + conversation[topic].mood - TYPO_PENALTY
 
@@ -362,7 +375,7 @@ async function testNoMatch() {
   ]
 
   for (const message of messages) {
-    await resetMood()
+    startSession()
     const result = await chat(message)
 
     check(
@@ -376,14 +389,14 @@ async function testNoMatch() {
 async function testInvalidMessages() {
   console.log('\n--- Invalid messages ---')
   for (const [name, body] of [['empty message', { message: '' }], ['missing message', {}]]) {
-    await resetMood()
+    startSession()
     const response = await fetch(API + '/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body)
+      body: JSON.stringify({ ...body, sessionId })
     })
     const result = await response.json()
-    const { mood } = await (await fetch(API + '/mood')).json()
+    const { mood } = await (await fetch(API + '/mood?sessionId=' + sessionId)).json()
     check(
       name + ' returns 400 without changing mood',
       response.status === 400 && result.error === 'Message must be a non-empty string' && mood === 50,
@@ -395,7 +408,7 @@ async function testInvalidMessages() {
 async function testRepeats() {
   console.log('\n--- Same topic twice in a row: complaint and penalty ---')
 
-  await resetMood()
+  startSession()
   await chat('iphone')
   let result = await chat('iphone')
   check(
@@ -404,12 +417,12 @@ async function testRepeats() {
     result
   )
 
-  await resetMood()
+  startSession()
   await chat('iphone')
   result = await chat('iphnoe')
   check('a differently worded question about the same topic can be answered', result.mood === 50 + IPHONE_MOOD * 2 - TYPO_PENALTY && endsWithTopicReply(result.reply, 'iphone', result.mood), result)
 
-  await resetMood()
+  startSession()
   await chat('iphone')
   await chat('what is the weather')
   result = await chat('iphone')
@@ -420,15 +433,15 @@ async function testRepeats() {
   )
 
   await chat('iphone')
-  await resetMood()
+  startSession()
   result = await chat('iphone')
-  check('reset starts a new chat, so the same topic is not a repeat', result.mood === 50 + IPHONE_MOOD, result)
+  check('a fresh session does not inherit the previous topic', result.mood === 50 + IPHONE_MOOD, result)
 }
 
 async function testMoodLimits() {
   console.log('\n--- Mood stays between 0 and 100 ---')
 
-  await resetMood()
+  startSession()
   let result
   for (let count = 0; count < 20; count++) {
     result = await chat('android')
@@ -436,7 +449,7 @@ async function testMoodLimits() {
   check('many "android" messages stop at 0', result.mood === 0, result)
 
   // Different topics each time, otherwise the repeat penalty kicks in
-  await resetMood()
+  startSession()
   for (let count = 0; count < 40; count++) {
     result = await chat(count % 2 === 0 ? 'iphone' : 'pixar')
   }
@@ -464,9 +477,6 @@ async function main() {
     console.log(error.message)
     process.exit(1)
   }
-
-  // Leave the server in a clean state
-  await resetMood()
 
   console.log(`\n${passed} passed, ${failed} failed`)
   process.exit(failed === 0 ? 0 : 1)

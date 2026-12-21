@@ -3,6 +3,10 @@ import { createPortal } from 'react-dom';
 
 const zoom = 1.75;
 
+/**
+ * Mirror the app in a non-interactive lens outside the root element.
+ * @returns {import("react").ReactPortal} A magnified view that follows the pointer.
+ */
 export default function Magnifier() {
   const lensRef = useRef(null);
   const viewRef = useRef(null);

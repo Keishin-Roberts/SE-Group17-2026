@@ -8,7 +8,10 @@ const MAX_MOOD = 100
 // Each chat has its own conversation history, mood, idea decks and inactivity state.
 const sessions = new Map()
 
-// Older clients can omit the identifier. Provided IDs must be non-empty strings.
+/**
+ * Use the default for older clients that omit the ID.
+ * @returns {string|null} Session key or null for an invalid ID.
+ */
 function parseSessionId(value = 'default') {
   return typeof value === 'string' && value.trim() ? value : null
 }
@@ -41,11 +44,16 @@ function getMood(sessionId = 'default') {
   return getSession(sessionId).mood
 }
 
-// Once ended, a session cannot accept more messages or be reopened by mood reset.
+/**
+ * Check whether this session has permanently closed.
+ */
 function isSessionEnded(sessionId = 'default') {
   return getSession(sessionId).ended
 }
 
+/**
+ * Block further messages and resets for this session.
+ */
 function endSession(sessionId = 'default') {
   getSession(sessionId).ended = true
 }
@@ -60,11 +68,16 @@ function changeMood(amount, sessionId = 'default') {
   return session.mood
 }
 
-// Remember only one turn. Timer messages never replace the conversation context.
+/**
+ * Read the last conversational turn. Timer events leave it intact.
+ */
 function getLastTurn(sessionId = 'default') {
   return getSession(sessionId).lastTurn
 }
 
+/**
+ * Keep only the context needed to interpret the next reply.
+ */
 function setLastTurn(turn, sessionId = 'default') {
   getSession(sessionId).lastTurn = turn
 }
@@ -123,17 +136,12 @@ function drawIdea(key, candidates, sessionId = 'default') {
 }
 
 /**
- * Starts a fresh chat for this session: mood back to the default, no last topic and fresh decks of ideas.
+ * Restore the neutral score while keeping the conversation and timer state.
+ * @param {string} [sessionId] Active chat to update.
+ * @returns {number} The neutral score.
  */
 function resetMood(sessionId = 'default') {
-  sessions.set(sessionId, {
-    mood: DEFAULT_MOOD,
-    ended: false,
-    lastTurn: {},
-    lastIdea: null,
-    decks: {},
-    inactivityWarned: false
-  })
+  getSession(sessionId).mood = DEFAULT_MOOD
   return DEFAULT_MOOD
 }
 

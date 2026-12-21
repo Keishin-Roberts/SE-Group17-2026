@@ -24,8 +24,10 @@ function MessageReceipt({ status }) {
     )
 }
 
-// Display messages supplied by ChatBox.
-// MessageList does not manage requests, timers, or message state.
+/**
+ * Show notices, pending replies, timestamps and delivery receipts in order.
+ * @param {{message: object[], isOnline: boolean}} props Transcript and connection state.
+ */
 function MessageList(props) {
     return (
         <>

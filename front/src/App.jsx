@@ -17,6 +17,10 @@ function isValidMood(value) {
     return Number.isFinite(value) && value >= 0 && value <= 100
 }
 
+/**
+ * Keep the active chat, server status and portrait in sync.
+ * @returns {import("react").ReactElement} The chat and its controls.
+ */
 function App() {
     const [mood, setMood] = useState(50)
     const [isOnline, setIsOnline] = useState(false)
@@ -50,6 +54,11 @@ function App() {
         document.body.dataset.presence = isOnline && !sessionEnded ? 'present' : 'absent'
     }, [mood, isOnline, sessionEnded])
 
+    /**
+     * Apply a score only if it belongs to the active session.
+     * @param {number} value Server score from 0 to 100.
+     * @param {string} [sourceSession] Session that sent the request.
+     */
     function handleMoodChange(value, sourceSession = sessionId) {
         if (sourceSession !== currentSession.current || !isValidMood(value)) return
 
@@ -68,6 +77,9 @@ function App() {
         }
     }
 
+    /**
+     * Replace the ended session and focus the new message field.
+     */
     function handleStartNewSession() {
         if (!isOnline || !sessionEnded) return
 
@@ -82,6 +94,10 @@ function App() {
         setIsResetting(false)
     }
 
+    /**
+     * Reset the score without replacing the session or clearing the draft.
+     * @returns {Promise<void>} Resolves after updating the score or showing an error.
+     */
     async function handleMoodReset() {
         if (!isOnline || isResetting || sessionEnded) return
 
@@ -129,6 +145,9 @@ function App() {
         let active = true
         let controller = null
 
+        /**
+         * Poll once at a time. Ignore stale scores if a chat reply arrived first.
+         */
         async function checkStatus() {
             // Do not start another check while one is already running.
             if (controller !== null) return

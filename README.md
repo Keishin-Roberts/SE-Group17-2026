@@ -1,6 +1,6 @@
 # SE-Group17-2026
 
-A conversational application of a historical figure.
+Steve Jobs Chat is a fictional conversation built with React and Express. The server selects replies from JSON using the current message, the previous turn and the session mood.
 
 ## Start the backend
 
@@ -25,6 +25,19 @@ npm run dev
 ```
 
 Open the local address shown in the terminal (usually http://localhost:5173/). Press `Ctrl+C` in each terminal to stop both servers.
+
+## Check the frontend
+
+From the project root, run these commands after installing the frontend dependencies.
+
+```bash
+cd front
+npm test
+npm run lint
+npm run build
+```
+
+Vitest and React Testing Library run the app in jsdom with simulated network responses and timers. The tests cover the reset button, drafts, validation, keyboard focus, timer settings, withdrawal and starting over. Check layout separately in a browser. At 1024 × 768 the chat should leave the face visible on the right.
 
 ## Run the backend tests
 
@@ -63,7 +76,9 @@ These rules define the behaviour for the greeting, mood-based replies and withdr
 - **Choosing a subject.** Greetings and general guidance offer a named list of supported topics, in a consistent order. The user can name a subject or say “the first one”, “option two”, or “which one?”. Contextual replies such as “like what?” and “I'm still here” are also handled; acknowledging an inactivity warning does not accept the outstanding topic offer.
 - **Idea continuity.** Asking for “another one” after a generated idea draws another from the same idea area, preserving the existing non-repeating deck. A request for more explanation offers practical prototype guidance without claiming to understand an arbitrary free-form product description.
 - **Inactivity.** Show one warning ten seconds before the selected withdrawal time. If the user remains inactive for those ten seconds, show a final reply, set mood to 0 and end the session. Inactivity does not otherwise reduce mood, and withdrawal is no longer random.
-- **Typing and unfinished drafts.** Start the mood-based countdown after the greeting or a reply appears. Editing the draft, including pasting or deleting text, starts a fresh countdown and cancels the current warning stage. An unfinished draft can still time out if it is not edited. Suspend the countdown while Steve's reply is pending.
+- **Typing and unfinished drafts.** The greeting does not start the timer. With the timer enabled, the first countdown starts when Steve finishes answering the first user message. Later replies start a new countdown. Editing the draft, including pasting or deleting text, starts a fresh countdown and cancels the current warning stage. An unfinished draft can still time out if it is not edited. Suspend the countdown while Steve's reply is pending.
 - **Inactive tabs.** Time spent in a hidden tab counts. Check elapsed time when the tab becomes active if the browser delayed the timer, and handle an overdue event once.
-- **Refresh.** A page reload starts a new session with a fresh ID and mood 50. Clear the old transcript, draft and timer state. Show one greeting when the new session starts, then start its countdown.
+- **Refresh.** A page reload starts a new session with a fresh ID and mood 50. Clear the old transcript, draft and timer state. Show one greeting and wait for the first exchange.
+- **Reset mood.** This restores the score to 50 in the current chat. It keeps the transcript, unfinished draft, last offer and remaining ideas. Try asking about the Apple Watch, clicking Reset mood and replying “yes”. Steve should continue with the original iPhone.
+- **Ended sessions.** The server rejects messages and resets for an ended session. Choose Start a new session to begin again.
 

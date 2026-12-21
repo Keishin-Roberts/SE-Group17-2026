@@ -153,3 +153,41 @@ test('an ended session rejects further chat without ending another session', asy
     assert.deepEqual(mood, { mood: 0, ended: true })
   })
 })
+
+test('reset keeps the last offer and cannot reopen an ended session', async () => {
+  await withServer(async (send, base) => {
+    const sessionId = randomUUID()
+    const reset = () => fetch(base + '/mood/reset', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sessionId })
+    })
+    await send('You are an idiot', sessionId)
+    await send('What do you think of the Apple Watch?', sessionId)
+    assert.deepEqual(await (await reset()).json(), { mood: 50 })
+    const answer = await send('yes', sessionId)
+    assert.match(answer.data.reply, /iphone/i)
+    await send('@', sessionId)
+    await reset()
+    assert.equal((await send('#', sessionId)).data.ended, true)
+    assert.equal((await reset()).status, 409)
+  })
+})
+
+test('reset preserves the remaining ideas and the current category', async () => {
+  await withServer(async (send, base) => {
+    const sessionId = randomUUID()
+    const ideas = require('./data/ideas.json')['idea app'].replies
+    const remaining = new Set(ideas)
+    for (let i = 0; i < ideas.length; i++) {
+      const { data } = await send(i ? 'another one' : 'Give me an app idea', sessionId)
+      const idea = ideas.find(text => data.reply.endsWith(text))
+      assert.ok(remaining.delete(idea), data.reply)
+      const response = await fetch(base + '/mood/reset', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sessionId })
+      })
+      assert.deepEqual(await response.json(), { mood: 50 })
+    }
+  })
+})

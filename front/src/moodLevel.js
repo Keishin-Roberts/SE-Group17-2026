@@ -1,8 +1,8 @@
-// Turns the mood number (0-100) into a level. The badge colour and the face of
-// Steve Jobs both use it, so they always match.
-//   name:       used for data-mood on the body and for the file steve_jobs_<name>.svg
-//   label:      shown beside the connection badge
-//   badgeClass: colour class of the badge in index.css
+/**
+ * Choose a matching portrait and badge.
+ * @param {number} mood Score from 0 to 100.
+ * @returns {{name: string, label: string, badgeClass: string}} Display settings.
+ */
 export function getMoodLevel(mood) {
     if (mood >= 80) {
         return { name: 'delighted', label: 'Delighted', badgeClass: 'mood-very-positive' }

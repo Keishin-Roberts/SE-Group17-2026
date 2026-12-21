@@ -4,7 +4,13 @@ import { getInactivityDelay } from './inactivityPolicy.js'
 export const WARNING_MESSAGE = '@'
 export const WITHDRAWAL_MESSAGE = '#'
 
-// A draft edit or a sent message starts a fresh inactivity cycle.
+/**
+ * Schedule a warning and withdrawal after a completed reply. Draft edits restart the cycle.
+ * @param {object} options Chat state and timer callback.
+ * @param {boolean} options.enabled True after the first send if the timer is enabled.
+ * @param {(message: string) => void} options.onTimeout Sends a timer event.
+ * @returns {{resetTimeoutCount: () => void}} Cancels the current deadline.
+ */
 function useInactivityTimer({ messages, draft, mood, onTimeout, enabled, ended = false }) {
     const hasWarned = useRef(false)
     const timerRef = useRef(null)

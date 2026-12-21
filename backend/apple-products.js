@@ -165,6 +165,11 @@ function findProducts(message) {
   return matches
 }
 
+/**
+ * Extract distinct products in the order the user named them.
+ * @param {string} message User question.
+ * @returns {Array<{label: string, topic: string}>|null} Menu or null for a single topic.
+ */
 function getProductChoices(message) {
   const explicit = explicitComparison.test(message)
   if (!explicit && !listSeparator.test(message)) return null
@@ -176,6 +181,9 @@ function getProductChoices(message) {
   return choices.length >= 2 ? choices.slice(0, maxChoices) : null
 }
 
+/**
+ * Match a reply to a displayed choice. Flag a family that fits several models.
+ */
 function pickProductChoice(text, choices) {
   const name = text.replace(/^(?:(?:i (?:pick|choose|want)|(?:ill|lets) (?:take|go with)|id like|tell me about|go with) )?(?:the )?/, '')
     .replace(/ please$/, '')
@@ -191,6 +199,9 @@ function pickProductChoice(text, choices) {
   return family.length > 1 ? { ambiguous: true } : null
 }
 
+/**
+ * Return one product match when it adds detail to the keyword match.
+ */
 function findProductMatch(message, matchedKeyword) {
   if (message === matchedKeyword) return null
   const matches = findProducts(message).filter(match =>

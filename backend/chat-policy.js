@@ -9,6 +9,11 @@ function getMoodGroup(mood) {
   return moodGroups.find(group => mood >= group.minimum)
 }
 
+/**
+ * Choose the tone before applying the new message score.
+ * @param {number} mood Current score.
+ * @returns {"negative"|"neutral"|"positive"} Reply group.
+ */
 function getReplyTone(mood) {
   return getMoodGroup(mood).tone
 }

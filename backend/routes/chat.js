@@ -173,6 +173,9 @@ function makeComplaint(keyword, mood) {
   return `${pickRandom(typoPrompts[getReplyTone(mood)])} "${keyword}".`
 }
 
+/**
+ * Resolve requests for another idea to the previous category or the general deck.
+ */
 function ideaContinuation(text, ideaArea) {
   // A short request for another idea keeps the current deck.
   const anotherIdea = /^(?:please )?(?:(?:give|show|tell) me )?(?:another|a different|one more|more) ideas?(?: please)?$/.test(text)
@@ -181,6 +184,9 @@ function ideaContinuation(text, ideaArea) {
   return anotherIdea || anotherFromContext ? ideaArea || 'all' : null
 }
 
+/**
+ * Save the next context and return the reply with its optional follow-up.
+ */
 function sendShortTurn(res, turn, sessionId, mood) {
   setLastTurn(turn, sessionId)
   return res.json({ reply: turn.reply, followUp: turn.followUp, mood })
