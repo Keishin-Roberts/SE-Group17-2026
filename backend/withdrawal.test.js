@@ -6,6 +6,7 @@ const chatRoute = require('./routes/chat')
 const moodRoute = require('./routes/mood')
 const { changeMood, isSessionEnded } = require('./mood')
 const inactivity = require('./data/inactivity.json')
+const { insult } = require('./data/conversation.json')
 
 function sessionAtMood(mood) {
   const sessionId = randomUUID()
@@ -188,6 +189,67 @@ test('reset preserves the remaining ideas and the current category', async () =>
         body: JSON.stringify({ sessionId })
       })
       assert.deepEqual(await response.json(), { mood: 50 })
+    }
+  })
+})
+
+test('two insults in a row end the session at every tone, whether repeated or different', async () => {
+  await withServer(async send => {
+    for (const [mood, tone] of [[100, 'positive'], [60, 'neutral'], [40, 'negative'], [0, 'negative']]) {
+      for (const second of ['you are an idiot', 'you are stupid', 'you are an idoit']) {
+        const sessionId = sessionAtMood(mood)
+        const first = await send('you are an idiot', sessionId)
+        assert.equal(first.status, 200)
+        assert.equal(first.data.ended, undefined)
+        assert.equal(first.data.mood, Math.max(0, mood - 15))
+        assert.equal(isSessionEnded(sessionId), false)
+
+        // The final reply uses the mood left by the first insult.
+        const toneAfter = mood === 60 ? 'negative' : tone
+        const { status, data } = await send(second, sessionId)
+        assert.equal(status, 200)
+        assert.ok(insult.leaveReplies[toneAfter].includes(data.reply), data.reply)
+        assert.equal(data.mood, 0)
+        assert.equal(data.ended, true)
+        assert.equal((await send('apple', sessionId)).status, 409)
+      }
+    }
+  })
+})
+
+test('any other message between insults keeps Steve in the conversation', async () => {
+  await withServer(async send => {
+    // A factual topic, short replies, an unknown message, an idea request and an apology.
+    for (const between of ['apple', 'ok', 'why', '7', 'zzzzzzzzzzzz', 'give me an idea', 'sorry']) {
+      const sessionId = sessionAtMood(50)
+      await send('you are an idiot', sessionId)
+      await send(between, sessionId)
+      const { status, data } = await send('you are an idiot', sessionId)
+      assert.equal(status, 200, between)
+      assert.equal(data.ended, undefined, between)
+      assert.equal(isSessionEnded(sessionId), false, between)
+    }
+  })
+})
+
+test('an inactivity warning does not clear the first insult', async () => {
+  await withServer(async send => {
+    const sessionId = sessionAtMood(50)
+    await send('you are an idiot', sessionId)
+    await send('@', sessionId)
+    assert.equal((await send('you are stupid', sessionId)).data.ended, true)
+  })
+})
+
+test('repeating other messages or reaching zero mood does not make Steve leave', async () => {
+  await withServer(async send => {
+    for (const message of ['apple', 'android', 'zzzzzzzzzzzz']) {
+      const sessionId = sessionAtMood(5)
+      for (let count = 0; count < 4; count++) {
+        const { status, data } = await send(message, sessionId)
+        assert.equal(status, 200, message)
+        assert.equal(data.ended, undefined, message)
+      }
     }
   })
 })

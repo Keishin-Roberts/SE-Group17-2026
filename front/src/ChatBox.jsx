@@ -131,8 +131,10 @@ function ChatBox(props) {
         setHasSentMessage(true)
     }
     const activityAtStart = activityVersion.current
-    const isWithdrawal = isTimer && text === WITHDRAWAL_MESSAGE
-    if (isWithdrawal) props.onWithdrawalPending(sessionId, true)
+    // Steve can leave after a withdrawal event or a user message (two insults in a row).
+    // Hold the left notice until his final reply is shown.
+    const canEndSession = !isTimer || text === WITHDRAWAL_MESSAGE
+    if (canEndSession) props.onWithdrawalPending(sessionId, true)
 
     // Store the send time once, when this message is created.
     const newMessage = isTimer ? null : {
@@ -222,6 +224,8 @@ function ChatBox(props) {
             : data.reply
         // Steve's final reply when he leaves, the input closes after it is shown.
         sessionEndsWithReply = data.ended === true
+        // Another reply finishing first may have released the hold.
+        if (sessionEndsWithReply) props.onWithdrawalPending(sessionId, true)
     } catch (error) {
         if (isTimer) {
             resetTimeoutCount()
@@ -261,7 +265,7 @@ function ChatBox(props) {
     }))
     announce(replyMessage.id, replyFailed ? replyText : `Steve: ${replyText}`)
     if (sessionEndsWithReply) props.onSessionEnded(sessionId)
-    if (isWithdrawal) props.onWithdrawalPending(sessionId, false)
+    if (canEndSession) props.onWithdrawalPending(sessionId, false)
 }
     
     return (

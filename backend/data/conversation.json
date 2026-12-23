@@ -181,6 +181,20 @@
       "negative": ["I'm not here to put up with your crap.", "Enough. If that's all you've got, this conversation is a waste of time.",
       "Keep insulting me and see how far this conversation goes."]
     },
+    "leaveReplies": {
+      "positive": [
+        "I was enjoying this until you made it personal twice. I'm leaving.",
+        "Good conversations need respect. That was your second insult, so I'm going."
+      ],
+      "neutral": [
+        "That's twice now. I don't stay where I'm insulted. Goodbye.",
+        "Two insults in a row. We're done here."
+      ],
+      "negative": [
+        "I warned you. I'm not listening to any more of this. Goodbye.",
+        "Enough. Insult somebody else, because I'm out of here."
+      ]
+    },
     "mood": -15
   },
   "joke": {

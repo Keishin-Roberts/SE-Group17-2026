@@ -14,15 +14,17 @@ const tick = ms => act(async () => { await vi.advanceTimersByTimeAsync(ms) })
 
 let messages
 let backendOnline
+let serverEnded
 beforeEach(async () => {
     vi.useFakeTimers()
     messages = []
     backendOnline = true
+    serverEnded = false
     vi.stubGlobal('matchMedia', () => ({ matches: false }))
     vi.stubGlobal('fetch', vi.fn(async (url, options) => {
         if (url.startsWith('/api/mood?')) {
             return backendOnline
-                ? Response.json({ mood: 50, ended: false })
+                ? Response.json({ mood: serverEnded ? 0 : 50, ended: serverEnded })
                 : new Response(null, { status: 503 })
         }
         if (url === '/api/mood/reset') return Response.json({ mood: 50 })
@@ -30,6 +32,10 @@ beforeEach(async () => {
         messages.push(message)
         if (message === '@') return Response.json({ reply: 'Ten seconds left.', mood: 50 })
         if (message === '#') return Response.json({ reply: 'Goodbye.', ended: true, mood: 0 })
+        if (message === 'second insult') {
+            serverEnded = true
+            return Response.json({ reply: 'We are done here.', ended: true, mood: 0 })
+        }
         if (message === 'failed request') return new Response(null, { status: 503 })
         if (message === 'Pixar') return Response.json({ reply: 'Let’s talk about Pixar.', mood: 50 })
         return Response.json({ reply: 'After my time.', followUp: 'Discuss the iPhone?', mood: 50 })
@@ -172,4 +178,19 @@ test('invalid input stays local and gives an accessible error', () => {
         expect(screen.getByRole('alert').id).toBe(input().getAttribute('aria-describedby'))
     }
     expect(messages).toEqual([])
+})
+
+test('a user message can end the session, with the final reply before the left notice', async () => {
+    // Status checks run every five seconds, so this one lands while the reply is pending.
+    await tick(4000)
+    send('second insult')
+    await tick(1500)
+    expect(screen.queryByText('Steve Jobs left')).toBeNull()
+    expect(screen.queryByText('We are done here.')).toBeNull()
+
+    await tick(600)
+    const conversation = screen.getByRole('log', { name: 'Conversation' }).textContent
+    expect(conversation.indexOf('We are done here.')).toBeGreaterThan(-1)
+    expect(conversation.indexOf('Steve Jobs left')).toBeGreaterThan(conversation.indexOf('We are done here.'))
+    expect(screen.getByRole('button', { name: 'Start a new session' })).toBeTruthy()
 })

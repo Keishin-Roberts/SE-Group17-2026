@@ -52,6 +52,9 @@ for (const area in ideas) {
 // The topic for users who share their own idea, it must not start idea mode
 const IDEA_FEEDBACK_TOPIC = 'idea feedback'
 
+// Two messages in a row on this topic make Jobs leave the conversation
+const INSULT_TOPIC = 'insult'
+
 // Used when the message has no known keyword
 const defaultResponse = {
   replies: ["I don't recognise that question. Try asking me about Apple, the iPhone or design."],
@@ -161,9 +164,17 @@ function handleInactivity(res, sessionId, isLeaving) {
     return res.status(400).json({ error: 'Inactivity warning required' })
   }
 
-  const mood = changeMood(-currentMood, sessionId)
+  return leaveConversation(res, sessionId, level.leaveReplies)
+}
+
+/**
+ * Send a final reply, set the mood to 0 and end the session.
+ * Used when the user stays inactive and when they insult Jobs twice in a row.
+ */
+function leaveConversation(res, sessionId, leaveReplies) {
+  const mood = changeMood(-getMood(sessionId), sessionId)
   endSession(sessionId)
-  return res.json({ reply: pickRandom(level.leaveReplies), mood: mood, ended: true })
+  return res.json({ reply: pickRandom(leaveReplies), mood: mood, ended: true })
 }
 
 /**
@@ -309,6 +320,12 @@ router.post('/', (req, res) => {
     }
   }
 
+  // A second insult in a row makes Jobs leave. Any other message in between clears the first one.
+  const isInsult = !isIdeaRequest && topic === INSULT_TOPIC
+  if (isInsult && previous.wasInsult) {
+    return leaveConversation(res, sessionId, conversation[INSULT_TOPIC].leaveReplies[getReplyTone(currentMood)])
+  }
+
   let reply
   let moodChange
   let ideaArea
@@ -345,7 +362,7 @@ router.post('/', (req, res) => {
     answeredTopic = true
   }
 
-  const answeredTurn = { topic, message: repeatText, reply, ideaArea }
+  const answeredTurn = { topic, message: repeatText, reply, ideaArea, wasInsult: isInsult }
   const nextTurn = answeredTopic ? withFollowUp(answeredTurn, currentMood, previous) : answeredTurn
   setLastTurn(nextTurn, sessionId)
 
