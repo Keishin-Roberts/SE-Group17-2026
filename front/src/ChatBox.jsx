@@ -19,12 +19,27 @@ function ChatBox(props) {
     const [hasSentMessage, setHasSentMessage] = useState(false)
     // Wait for a confirmed connection before Steve joins the conversation.
     const [messages, setMessages] = useState([])
+    const [announcement, setAnnouncement] = useState(null)
+    const renderedAnnouncement = useRef(null)
     const historyRef = useRef(null)
     const wasAvailable = useRef(false)
     const hasGreeted = useRef(false)
     const activityVersion = useRef(0)
 
     const { sessionId } = props
+
+    useLayoutEffect(() => {
+        renderedAnnouncement.current = announcement
+    }, [announcement])
+
+    function announce(id, text) {
+        const lastRendered = renderedAnnouncement.current
+        // Preserve all replies if React batches multiple completions into a single render.
+        setAnnouncement(pending => ({
+            id,
+            text: pending && pending !== lastRendered ? `${pending.text} ${text}` : text
+        }))
+    }
 
     // Changing the preference also invalidates a warning already awaiting a reply.
     useLayoutEffect(() => {
@@ -57,14 +72,16 @@ function ChatBox(props) {
                 author: 'system',
                 text: 'Steve Jobs joined'
             }
-            const greeting = hasGreeted.current ? [] : [{
+            const greeting = hasGreeted.current ? null : {
                 id: crypto.randomUUID(),
                 author: 'bot',
                 text: "I'm Steve. Ask me about the Macintosh, Apple or design.",
                 sentAt: new Date().toISOString()
-            }]
+            }
             hasGreeted.current = true
-            setMessages(previous => [...previous, notice, ...greeting])
+            const arrivals = greeting ? [notice, greeting] : [notice]
+            setMessages(previous => [...previous, ...arrivals])
+            if (greeting) announce(greeting.id, `Steve: ${greeting.text}`)
         } else if (wasAvailable.current && !isAvailable) {
             const notice = {
                 id: crypto.randomUUID(),
@@ -146,6 +163,7 @@ function ChatBox(props) {
     })
 
     let replyText
+    let replyFailed = false
     let sessionEndsWithReply = false
 
     // Bound each request separately, including the time spent reading the reply.
@@ -212,6 +230,7 @@ function ChatBox(props) {
                 return
             }
         }
+        replyFailed = true
         if (controller.signal.aborted) {
             replyText = 'The server took too long to reply. Please try again.'
         } else {
@@ -240,6 +259,7 @@ function ChatBox(props) {
         }
         return message
     }))
+    announce(replyMessage.id, replyFailed ? replyText : `Steve: ${replyText}`)
     if (sessionEndsWithReply) props.onSessionEnded(sessionId)
     if (isWithdrawal) props.onWithdrawalPending(sessionId, false)
 }
@@ -257,6 +277,7 @@ function ChatBox(props) {
                 className="chat-history"
                 role="log"
                 aria-label="Conversation"
+                aria-live="off"
             >
                 <MessageList message={messages} isOnline={props.isOnline} />
             </div>
@@ -269,6 +290,10 @@ function ChatBox(props) {
                 error={inputError}
             />
             {inputError && <p className="chat-input-error" id="chat-input-error" role="alert">{inputError}</p>}
+            {/* Keep the live region mounted so only its message changes when a reply arrives. */}
+            <div className="visually-hidden" role="status" aria-live="polite" aria-atomic="true">
+                {announcement && <span key={announcement.id}>{announcement.text}</span>}
+            </div>
             {props.ended && (
                 <div className="session-ended" role="status">
                     <p>Steve Jobs has left. Start a new session to continue.</p>

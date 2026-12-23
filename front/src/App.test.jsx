@@ -1,9 +1,11 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import App from './App.jsx'
 
 const input = () => screen.getByRole('textbox')
+const announcement = () => screen.getByRole('region', { name: 'Chat with Steve Jobs' })
+    .querySelector('[role="status"][aria-live="polite"]')
 const send = text => {
     fireEvent.change(input(), { target: { value: text } })
     fireEvent.click(screen.getByRole('button', { name: 'Send' }))
@@ -22,6 +24,8 @@ beforeEach(async () => {
         messages.push(message)
         if (message === '@') return Response.json({ reply: 'Ten seconds left.', mood: 50 })
         if (message === '#') return Response.json({ reply: 'Goodbye.', ended: true, mood: 0 })
+        if (message === 'failed request') return new Response(null, { status: 503 })
+        if (message === 'Pixar') return Response.json({ reply: 'Let’s talk about Pixar.', mood: 50 })
         return Response.json({ reply: 'After my time.', followUp: 'Discuss the iPhone?', mood: 50 })
     }))
     render(<App />)
@@ -59,6 +63,44 @@ test('reset keeps the transcript and an unfinished draft', async () => {
     expect(JSON.parse(calls[1][1].body).sessionId).toBe(JSON.parse(calls[0][1].body).sessionId)
 })
 
+test('a finished reply updates the mounted live region and keeps focus on Send', async () => {
+    const liveRegion = announcement()
+    const conversation = screen.getByRole('log', { name: 'Conversation' })
+    const sendButton = screen.getByRole('button', { name: 'Send' })
+    expect(liveRegion.textContent).toMatch(/^Steve: I'm Steve/)
+    expect(liveRegion.getAttribute('aria-atomic')).toBe('true')
+    expect(conversation.getAttribute('aria-live')).toBe('off')
+
+    sendButton.focus()
+    send('Apple Watch')
+    await tick(500)
+    expect(liveRegion.textContent).toMatch(/^Steve: I'm Steve/)
+    expect(within(conversation).getByText('Steve is thinking')).toBeTruthy()
+
+    await tick(1500)
+    expect(announcement()).toBe(liveRegion)
+    expect(liveRegion.textContent).toBe('Steve: After my time. Discuss the iPhone?')
+    expect(within(conversation).getByText('After my time. Discuss the iPhone?')).toBeTruthy()
+    expect(document.activeElement).toBe(sendButton)
+
+    const previousContent = liveRegion.firstElementChild
+    send('Apple Watch again')
+    await tick(2100)
+    expect(liveRegion.textContent).toBe('Steve: After my time. Discuss the iPhone?')
+    expect(liveRegion.firstElementChild).not.toBe(previousContent)
+})
+
+test('replies completed together are included and failed requests are announced', async () => {
+    send('Apple Watch')
+    send('Pixar')
+    await tick(2100)
+    expect(announcement().textContent).toBe('Steve: After my time. Discuss the iPhone? Steve: Let’s talk about Pixar.')
+
+    send('failed request')
+    await tick(2100)
+    expect(announcement().textContent).toBe('Could not get a reply. Please try again.')
+})
+
 test('no greeting timeout, then warning, withdrawal and a new conversation', async () => {
     await tick(95000)
     expect(messages).toEqual([])
@@ -68,13 +110,16 @@ test('no greeting timeout, then warning, withdrawal and a new conversation', asy
     expect(messages).toEqual(['hello'])
     await tick(1500)
     expect(screen.getByText('Ten seconds left.')).toBeTruthy()
+    expect(announcement().textContent).toBe('Steve: Ten seconds left.')
     await tick(10500)
     expect(input().readOnly).toBe(true)
+    expect(announcement().textContent).toBe('Steve: Goodbye.')
     fireEvent.click(screen.getByRole('button', { name: 'Start a new session' }))
     await tick(0)
     expect(input().readOnly).toBe(false)
     expect(screen.queryByText('Goodbye.')).toBeNull()
     expect(input()).toBe(document.activeElement)
+    expect(announcement().textContent).toMatch(/^Steve: I'm Steve/)
 })
 
 test('editing a draft cancels the final countdown', async () => {
