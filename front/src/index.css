@@ -480,22 +480,37 @@ select{
   padding-top: 72px;
 }
 
-/* Small top-right status badge. */
-.mood-status {
-  position: fixed;
-  top: 16px;
-  right: 16px;
-  z-index: 20;
+.connection-status,
+.mood-label,
+.mood-reset {
   box-sizing: border-box;
-  padding: 8px 14px;
-  border: 1px solid light-dark(rgb(23 37 54 / 12%), rgb(255 255 255 / 18%));
+  padding: 8px 12px;
+  border: 1px solid var(--line);
   border-radius: 999px;
+  font-family: inherit;
   font-size: 0.8rem;
   font-weight: 600;
   line-height: 1.4;
   white-space: nowrap;
+}
+
+.connection-status,
+.mood-label {
+  border-color: light-dark(rgb(23 37 54 / 12%), rgb(255 255 255 / 18%));
+}
+
+.connection-status {
   box-shadow: 0 2px 6px rgb(23 37 54 / 10%);
-  transition: background-color 200ms ease, color 200ms ease;
+}
+
+.connection-online {
+  background-color: light-dark(#dcfce7, #1e3a37);
+  color: light-dark(#166534, #bcebd8);
+}
+
+.connection-offline {
+  background-color: light-dark(#fee2e2, #4d2b34);
+  color: light-dark(#7f1d1d, #ffd0d6);
 }
 
 /* Mood 50–59. */
@@ -528,17 +543,6 @@ select{
   color: light-dark(#ffffff, #fff0f2);
 }
 
-/* Backend unavailable. */
-.mood-offline {
-  background-color: light-dark(#e5e7eb, #1c1c1c);
-  color: light-dark(#374151, #d0d0d0);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .mood-status {
-    transition: none;
-  }
-}
 /* Space for the controls and a possible error message. */
 .app-layout {
   padding-top: 96px;
@@ -565,33 +569,9 @@ select{
   min-width: 0;
 }
 
-/* The wrapper now positions the badge. */
-.mood-status {
-  position: static;
-}
-
-.mood-label {
-  padding: 4px 8px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background-color: var(--control-bg);
-  color: var(--ink);
-  font-size: 0.75rem;
-  font-weight: 600;
-  line-height: 1.3;
-}
-
 .mood-reset {
-  padding: 8px 12px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
   background-color: var(--control-bg);
   color: var(--ink);
-  font: inherit;
-  font-size: 0.8rem;
-  font-weight: 600;
-  line-height: 1.4;
-  white-space: nowrap;
   cursor: pointer;
 }
 
@@ -748,7 +728,7 @@ select{
     grid-template-columns: minmax(0, 1fr) auto;
   }
 
-  .mood-status {
+  .connection-status {
     white-space: normal;
     overflow-wrap: anywhere;
   }
@@ -874,7 +854,9 @@ select{
     gap: 6px 8px;
   }
 
-  .mood-status {
+  .connection-status,
+  .mood-label,
+  .mood-reset {
     padding-inline: 10px;
   }
 

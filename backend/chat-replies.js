@@ -84,20 +84,20 @@ function getSubjectChoices(previous) {
   return subjectMenus.find(menu => text.includes(menu.wording))?.topics
 }
 
-/** Recognise an ordinal only as a complete answer, never inside a factual question. */
+/** Recognise a written ordinal only as a complete answer. */
 function getChoiceIndex(text, count = 3) {
-  const choice = text.match(/^(?:(?:yes|yeah|no|nah|ok|okay|sure) )?(?:(?:ill (?:take|choose|pick|go with)|i (?:choose|pick|want|would choose)|lets go with) )?(?:(?:the|option|number|subject|topic|option number) )?(first|second|third|last|1st|2nd|3rd|1|2|3|one|two|three)(?: (?:one|option|subject|topic))?(?: please)?$/)
+  const choice = text.match(/^(?:(?:yes|yeah|no|nah|ok|okay|sure) )?(?:(?:ill (?:take|choose|pick|go with)|i (?:choose|pick|want|would choose)|lets go with) )?(?:(?:the|option|number|subject|topic|option number) )?(first|second|third|last|one|two|three)(?: (?:one|option|subject|topic))?(?: please)?$/)
   if (!choice) return null
   if (choice[1] === 'last') return count - 1
-  if (['first', '1st', '1', 'one'].includes(choice[1])) return 0
-  if (['second', '2nd', '2', 'two'].includes(choice[1])) return 1
+  if (['first', 'one'].includes(choice[1])) return 0
+  if (['second', 'two'].includes(choice[1])) return 1
   return 2
 }
 
 const ordinalPhrases = ['first', 'second', 'third', 'last'].flatMap(word =>
   [word, word + ' one', 'the ' + word, 'the ' + word + ' one', 'option ' + word])
-for (const [index, name] of ['one', 'two', 'three'].entries()) {
-  ordinalPhrases.push('option ' + name, 'option ' + (index + 1), 'number ' + name, 'number ' + (index + 1))
+for (const name of ['one', 'two', 'three']) {
+  ordinalPhrases.push('option ' + name, 'number ' + name)
 }
 const correctionPhrases = [
   ...intentByPhrase,
@@ -206,7 +206,10 @@ function shortReply(text, mood, previous) {
     }
   }
   const choices = getSubjectChoices(previous)
-  const choiceIndex = getChoiceIndex(normalised, choices?.length)
+  // Only the initial greeting accepts a numeric shortcut.
+  const choiceIndex = !previous.reply && /^[1-3]$/.test(normalised)
+    ? Number(normalised) - 1
+    : getChoiceIndex(normalised, choices?.length)
   if (choiceIndex !== null && choices) {
     const topic = choices[choiceIndex]
     if (topic) return withFollowUp({ topic, reply: pickTopicReply(conversation[topic], mood) }, mood, previous)

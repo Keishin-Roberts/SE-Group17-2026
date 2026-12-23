@@ -168,6 +168,29 @@ test('displayed subject menus support ordinal choices without guessing the wrong
   }
 })
 
+test('numeric shortcuts only select a subject from the initial greeting', () => {
+  for (const [index, topic] of ['macintosh', 'apple', 'design'].entries()) {
+    const digit = String(index + 1)
+    const firstReply = shortReply(digit, 50, {})
+    assert.equal(firstReply.topic, topic)
+    assert.equal(shortReply(digit, 50, firstReply), null)
+  }
+
+  const subjectMenu = { reply: 'Ask me about the Macintosh, Apple or design.' }
+  const productMenu = {
+    reply: 'We can talk about iPhone or iPad. Which one should we talk about first?',
+    productChoices: getProductChoices('iPhone versus iPad')
+  }
+  for (const input of ['1', '2', '3', '1st', 'option 1', 'number 2']) {
+    assert.equal(shortReply(input, 50, subjectMenu), null, input)
+    assert.equal(shortReply(input, 50, productMenu), null, input)
+    assert.equal(correctShortReply(input), null, input)
+  }
+  assert.equal(shortReply('second one', 50, subjectMenu).topic, 'apple')
+  assert.equal(shortReply('second one', 50, productMenu).topic, 'ipad')
+  assert.equal(shortReply('iPad', 50, productMenu).topic, 'ipad')
+})
+
 test('short answers have a tone at each mood and cannot take over longer questions', () => {
   for (const mood of [0, 49, 50, 59, 60, 100]) {
     const tone = getReplyTone(mood)
