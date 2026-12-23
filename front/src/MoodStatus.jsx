@@ -19,7 +19,7 @@ function MoodStatus(props) {
     }
 
     return (
-        <div className="mood-controls">
+        <section className="mood-controls" aria-label="Chat status">
             <div className="mood-summary" role="status">
                 <span className={`mood-status ${colour}`}>{status}</span>
                 {showMood && <span className="mood-label">Mood: {level.label}</span>}
@@ -40,7 +40,7 @@ function MoodStatus(props) {
                     {props.resetError}
                 </p>
             )}
-        </div>
+        </section>
     )
 }
 

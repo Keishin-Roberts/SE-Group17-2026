@@ -36,6 +36,7 @@ export default function Magnifier() {
       // Only copy the app. The portal lives outside it, so it cannot copy itself.
       const copy = app.cloneNode(true);
       copy.removeAttribute('id');
+      copy.removeAttribute('role');
       copy.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
       copy.style.position = 'relative';
       appCopy = copy;

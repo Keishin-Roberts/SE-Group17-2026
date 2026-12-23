@@ -1128,7 +1128,7 @@ select{
   min-width: var(--track-width);
   height: var(--track-height);
   min-height: var(--track-height);
-  background-color: light-dark(#cbd5e1, #424242);
+  background-color: light-dark(#64748b, #757575);
   border-radius: 999px;
   transition: background-color 0.25s ease;
 }

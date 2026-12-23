@@ -35,6 +35,17 @@ afterEach(() => {
     vi.useRealTimers()
 })
 
+test('the chat, status and accessibility settings have named regions', () => {
+    const chat = screen.getByRole('region', { name: 'Chat with Steve Jobs' })
+    const status = screen.getByRole('region', { name: 'Chat status' })
+    expect(chat.contains(input())).toBe(true)
+    expect(status.contains(screen.getByRole('button', { name: 'Reset mood' }))).toBe(true)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open accessibility settings' }))
+    const settings = screen.getByRole('region', { name: 'Accessibility' })
+    expect(settings.contains(screen.getByRole('checkbox', { name: 'Inactivity timer' }))).toBe(true)
+})
+
 test('reset keeps the transcript and an unfinished draft', async () => {
     send('Apple Watch')
     await tick(2100)

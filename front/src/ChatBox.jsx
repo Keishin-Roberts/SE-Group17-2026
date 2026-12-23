@@ -245,10 +245,10 @@ function ChatBox(props) {
 }
     
     return (
-        <main className="container">
+        <section className="container" aria-labelledby="chat-heading">
             <header className="chat-header">
                 <div>
-                    <h1>Chat with Steve Jobs</h1>
+                    <h1 id="chat-heading">Chat with Steve Jobs</h1>
                     <p className="chat-subtitle">A fictional conversation inspired by his life, work and ideas.</p>
                 </div>
             </header>
@@ -283,7 +283,7 @@ function ChatBox(props) {
                     </button>
                 </div>
             )}
-        </main>
+        </section>
     )
 }
 
