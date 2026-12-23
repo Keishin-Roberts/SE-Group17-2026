@@ -125,7 +125,7 @@ const productChoicePrompts = {
  * Build a prompt and remember products in display order.
  */
 function offerProductChoices(productChoices, mood) {
-  const list = productList.format(productChoices.map(choice => choice.label))
+  const list = productList.format(productChoices.map((choice, index) => `${index + 1}. ${choice.label}`))
   const prompt = productChoicePrompts[getReplyTone(mood)]
   return { reply: 'We can talk about ' + list + '. ' + prompt, productChoices }
 }
@@ -191,11 +191,15 @@ function withFollowUp(turn, mood, previous = {}) {
  */
 function shortReply(text, mood, previous) {
   const normalised = normalise(text)
+  const trimmed = text.trim()
+  const numericAnswer = /^[+-]?(?:\d+(?:[.,]\d+)*|[.,]\d+)[.!?…]*$/.test(trimmed)
   const tone = getReplyTone(mood)
   const intent = getShortIntent(normalised)
   const products = previous.productChoices
   if (products) {
-    const index = getChoiceIndex(normalised, products.length)
+    const digit = trimmed.match(/^(\d+)[.!?…]*$/)
+    if (numericAnswer && !digit) return offerProductChoices(products, mood)
+    const index = digit ? Number(digit[1]) - 1 : getChoiceIndex(normalised, products.length)
     const product = index === null ? pickProductChoice(normalised, products) : products[index]
     if (product?.topic) {
       const topic = product.topic
@@ -205,11 +209,13 @@ function shortReply(text, mood, previous) {
       return offerProductChoices(products, mood)
     }
   }
+  if (numericAnswer) {
+    const clarification = clarifyShortReply(mood, previous)
+    const reply = clarification.followUp ? 'Please answer yes or no.' : 'Give me a topic or ask me a question.'
+    return { ...clarification, reply }
+  }
   const choices = getSubjectChoices(previous)
-  // Only the initial greeting accepts a numeric shortcut.
-  const choiceIndex = !previous.reply && /^[1-3]$/.test(normalised)
-    ? Number(normalised) - 1
-    : getChoiceIndex(normalised, choices?.length)
+  const choiceIndex = getChoiceIndex(normalised, choices?.length)
   if (choiceIndex !== null && choices) {
     const topic = choices[choiceIndex]
     if (topic) return withFollowUp({ topic, reply: pickTopicReply(conversation[topic], mood) }, mood, previous)

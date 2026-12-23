@@ -168,24 +168,29 @@ test('displayed subject menus support ordinal choices without guessing the wrong
   }
 })
 
-test('numeric shortcuts only select a subject from the initial greeting', () => {
-  for (const [index, topic] of ['macintosh', 'apple', 'design'].entries()) {
-    const digit = String(index + 1)
-    const firstReply = shortReply(digit, 50, {})
-    assert.equal(firstReply.topic, topic)
-    assert.equal(shortReply(digit, 50, firstReply), null)
-  }
-
+test('bare digits select only from an active numbered product list', () => {
   const subjectMenu = { reply: 'Ask me about the Macintosh, Apple or design.' }
   const productMenu = {
-    reply: 'We can talk about iPhone or iPad. Which one should we talk about first?',
+    reply: 'We can talk about 1. iPhone or 2. iPad. Which one should we talk about first?',
     productChoices: getProductChoices('iPhone versus iPad')
   }
-  for (const input of ['1', '2', '3', '1st', 'option 1', 'number 2']) {
-    assert.equal(shortReply(input, 50, subjectMenu), null, input)
-    assert.equal(shortReply(input, 50, productMenu), null, input)
-    assert.equal(correctShortReply(input), null, input)
+  for (const input of ['1', '2', '3', '123']) {
+    assert.equal(shortReply(input, 50, {}).topic, undefined)
+    assert.equal(shortReply(input, 50, subjectMenu).topic, undefined)
   }
+  for (const input of ['0', '3', '123', '-2', '1.5']) {
+    const clarification = shortReply(input, 50, productMenu)
+    assert.equal(clarification.reply, productMenu.reply, input)
+    assert.deepEqual(clarification.productChoices, productMenu.productChoices, input)
+  }
+  const first = shortReply('1', 50, productMenu)
+  assert.equal(first.topic, 'iphone')
+  assert.equal(first.productChoices, undefined)
+  assert.equal(shortReply('2.', 50, productMenu).topic, 'ipad')
+  const clarification = shortReply('2', 50, first)
+  assert.equal(clarification.reply, 'Please answer yes or no.')
+  assert.equal(clarification.followUp, first.followUp)
+  assert.equal(shortReply('yes', 50, clarification).topic, first.offeredTopic)
   assert.equal(shortReply('second one', 50, subjectMenu).topic, 'apple')
   assert.equal(shortReply('second one', 50, productMenu).topic, 'ipad')
   assert.equal(shortReply('iPad', 50, productMenu).topic, 'ipad')
@@ -542,7 +547,8 @@ test('chat selects mood replies and preserves existing fallbacks and handling', 
         assert.deepEqual(getLastTurn(sessionId).productChoices?.map(product => product.label), labels, question)
         assert.equal(answer.mood, mood, question)
         assert.equal(answer.followUp, undefined, question)
-        assert.equal(answer.reply, 'We can talk about ' + new Intl.ListFormat('en-GB', { type: 'disjunction' }).format(labels) + '. ' + {
+        const numberedLabels = labels.map((label, index) => `${index + 1}. ${label}`)
+        assert.equal(answer.reply, 'We can talk about ' + new Intl.ListFormat('en-GB', { type: 'disjunction' }).format(numberedLabels) + '. ' + {
           negative: 'Pick one to start with.',
           neutral: 'Which one should we talk about first?',
           positive: 'Which one would you like to start with?'
@@ -550,10 +556,10 @@ test('chat selects mood replies and preserves existing fallbacks and handling', 
       }
     }
 
-    for (const [choice, topic] of [['IAPD', 'ipad'], ['seccond one', 'ipad'], ['last one', 'ipad'], ['the iPhone', 'iphone']]) {
+    for (const [choice, topic] of [['IAPD', 'ipad'], ['seccond one', 'ipad'], ['last one', 'ipad'], ['the iPhone', 'iphone'], ['2', 'ipad']]) {
       const sessionId = sessionAtMood(50)
       await send('compare iPhone and iPad', sessionId)
-      for (const clarification of ['yes', 'which one?', 'third one']) {
+      for (const clarification of ['yes', 'which one?', 'third one', '9']) {
         const response = await send(clarification, sessionId)
         assert.deepEqual(getLastTurn(sessionId).productChoices.map(product => product.label), ['iPhone', 'iPad'], clarification)
         assert.equal(response.mood, 50)
@@ -566,12 +572,34 @@ test('chat selects mood replies and preserves existing fallbacks and handling', 
       assert.equal(answer.mood, 50, choice)
     }
 
+    for (const mood of [25, 50, 75]) {
+      const sessionId = sessionAtMood(mood)
+      for (const number of ['2', '123', '1955']) {
+        const response = await send(number, sessionId)
+        assert.equal(response.mood, mood)
+        assert.equal(response.reply, 'Give me a topic or ask me a question.')
+        assert.equal(getLastTurn(sessionId).topic, undefined)
+      }
+      await send('Compare Macintosh, iPhone and iPad.', sessionId)
+      assert.equal((await send('2', sessionId)).mood, mood)
+      assert.equal(getLastTurn(sessionId).topic, 'iphone')
+      assert.equal(getLastTurn(sessionId).productChoices, undefined)
+      const clarification = await send('2', sessionId)
+      assert.equal(clarification.mood, mood)
+      assert.equal(clarification.followUp, followUps.iphone.question)
+      assert.equal(clarification.reply, 'Please answer yes or no.')
+      await send('yes', sessionId)
+      assert.equal(getLastTurn(sessionId).topic, followUps.iphone.next)
+      await send('Tell me about the iPhone 4.', sessionId)
+      assert.equal(getLastTurn(sessionId).topic, 'iphone 4')
+    }
+
     const deviceChoices = sessionAtMood(50)
     const anotherSession = sessionAtMood(50)
     await send('iPhone 16, iPhone 17 and MacBook Pro', deviceChoices)
     await send('Apple TV+ vs. iPadOS', anotherSession)
     const ambiguous = await send('iPhone', deviceChoices)
-    assert.match(ambiguous.reply, /iPhone 16, iPhone 17 or MacBook Pro/)
+    assert.match(ambiguous.reply, /1\. iPhone 16, 2\. iPhone 17 or 3\. MacBook Pro/)
     await send('iPhone 17', deviceChoices)
     assert.equal(getLastTurn(deviceChoices).topic, 'modern iphone')
     await send('the second one', anotherSession)
@@ -1069,11 +1097,12 @@ test('chat selects mood replies and preserves existing fallbacks and handling', 
       }
     }
 
-    // Check the route, not only the data: each literal keyword should reach its owner.
+    // Check that every keyword reaches its topic. A year needs context when sent on its own.
     for (const [topic, entry] of Object.entries(conversation)) {
       if (topic === 'no-response' || topic === 'double-no-response') continue
       for (const keyword of entry.keywords) {
-        const data = await send(keyword, sessionAtMood(50))
+        const input = /^\d+$/.test(keyword) ? `Tell me about ${keyword}.` : keyword
+        const data = await send(input, sessionAtMood(50))
         const reply = data.reply
         assert.ok(entry.moodReplies.neutral.includes(reply), `Keyword ${JSON.stringify(keyword)} should select ${topic}; got ${JSON.stringify(reply)}`)
       }

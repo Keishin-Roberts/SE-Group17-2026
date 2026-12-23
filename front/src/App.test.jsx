@@ -13,12 +13,18 @@ const send = text => {
 const tick = ms => act(async () => { await vi.advanceTimersByTimeAsync(ms) })
 
 let messages
+let backendOnline
 beforeEach(async () => {
     vi.useFakeTimers()
     messages = []
+    backendOnline = true
     vi.stubGlobal('matchMedia', () => ({ matches: false }))
     vi.stubGlobal('fetch', vi.fn(async (url, options) => {
-        if (url.startsWith('/api/mood?')) return Response.json({ mood: 50, ended: false })
+        if (url.startsWith('/api/mood?')) {
+            return backendOnline
+                ? Response.json({ mood: 50, ended: false })
+                : new Response(null, { status: 503 })
+        }
         if (url === '/api/mood/reset') return Response.json({ mood: 50 })
         const { message } = JSON.parse(options.body)
         messages.push(message)
@@ -102,6 +108,8 @@ test('replies completed together are included and failed requests are announced'
 })
 
 test('no greeting timeout, then warning, withdrawal and a new conversation', async () => {
+    const status = within(screen.getByRole('region', { name: 'Chat status' }))
+    expect(status.getByText('Steve Jobs is online')).toBeTruthy()
     await tick(95000)
     expect(messages).toEqual([])
     send('hello')
@@ -114,11 +122,24 @@ test('no greeting timeout, then warning, withdrawal and a new conversation', asy
     await tick(10500)
     expect(input().readOnly).toBe(true)
     expect(announcement().textContent).toBe('Steve: Goodbye.')
+    expect(status.getByText('Backend online · Steve Jobs has left')).toBeTruthy()
+    expect(status.queryByText('Steve Jobs is online')).toBeNull()
+    expect(status.queryByText(/^Mood:/)).toBeNull()
+
+    backendOnline = false
+    await tick(5000)
+    expect(status.getByText('Steve Jobs is offline')).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Start a new session' }).getAttribute('aria-disabled')).toBe('true')
+
+    backendOnline = true
+    await tick(5000)
+    expect(status.getByText('Backend online · Steve Jobs has left')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Start a new session' }))
     await tick(0)
     expect(input().readOnly).toBe(false)
     expect(screen.queryByText('Goodbye.')).toBeNull()
     expect(input()).toBe(document.activeElement)
+    expect(status.getByText('Steve Jobs is online')).toBeTruthy()
     expect(announcement().textContent).toMatch(/^Steve: I'm Steve/)
 })
 

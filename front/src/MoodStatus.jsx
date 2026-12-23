@@ -9,12 +9,15 @@ function MoodStatus(props) {
     const showMood = props.isOnline && !props.sessionEnded
     const resetDisabled = !showMood || props.isResetting
     const connection = props.isOnline ? 'online' : 'offline'
+    const status = props.isOnline && props.sessionEnded
+        ? 'Backend online · Steve Jobs has left'
+        : `Steve Jobs is ${connection}`
 
     return (
         <section className="mood-controls" aria-label="Chat status">
             <div className="mood-summary" role="status">
                 <span className={`connection-status connection-${connection}`}>
-                    Steve Jobs is {connection}
+                    {status}
                 </span>
                 {showMood && <span className={`mood-label ${level.badgeClass}`}>Mood: {level.label}</span>}
             </div>
