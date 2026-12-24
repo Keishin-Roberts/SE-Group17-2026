@@ -2,9 +2,30 @@
 
 Steve Jobs Chat is a fictional conversation built with React and Express. The server selects replies from JSON using the current message, the previous turn and the session mood.
 
+## Before you start
+
+Install Git and Node.js. Use Node.js **24.15 or newer within the 24.x release line** so you can run the app and its tests. The Node.js installer includes npm. Make sure your GitHub account can access the repository before cloning it. [Get Git](https://git-scm.com/downloads) · [Get Node.js](https://nodejs.org/en/download)
+
+Open Terminal on macOS or Linux, or PowerShell on Windows. Run these commands one at a time to check your tools are available.
+
+```bash
+git --version
+node --version
+npm --version
+```
+
+In a folder where you want to keep the project, run these commands to download it and enter the project folder.
+
+```bash
+git clone https://github.com/Keishin-Roberts/SE-Group17-2026.git
+cd SE-Group17-2026
+```
+
+If you already downloaded the repository, open a terminal in the `SE-Group17-2026` folder and start below.
+
 ## Start the backend
 
-Install [Node.js and npm](https://nodejs.org/). Open a terminal in the project root (`SE-Group17-2026`), then run the following commands.
+In the terminal at the project root (`SE-Group17-2026`), run the following commands.
 
 ```bash
 cd backend
