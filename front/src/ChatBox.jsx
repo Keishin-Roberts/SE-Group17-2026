@@ -131,7 +131,7 @@ function ChatBox(props) {
         setHasSentMessage(true)
     }
     const activityAtStart = activityVersion.current
-    // Steve can leave after a withdrawal event or a user message (two insults in a row).
+    // Both a withdrawal event and an ordinary chat response can end the session.
     // Hold the left notice until his final reply is shown.
     const canEndSession = !isTimer || text === WITHDRAWAL_MESSAGE
     if (canEndSession) props.onWithdrawalPending(sessionId, true)

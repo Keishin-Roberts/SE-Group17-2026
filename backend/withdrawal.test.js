@@ -193,22 +193,23 @@ test('reset preserves the remaining ideas and the current category', async () =>
   })
 })
 
-test('two insults in a row end the session at every tone, whether repeated or different', async () => {
+test('two direct insults use the same warnings and farewell at every mood', async () => {
+  assert.equal(insult.replies.length, 2)
+  assert.equal(insult.leaveReplies.length, 1)
   await withServer(async send => {
-    for (const [mood, tone] of [[100, 'positive'], [60, 'neutral'], [40, 'negative'], [0, 'negative']]) {
+    for (const mood of [100, 60, 40, 26]) {
       for (const second of ['you are an idiot', 'you are stupid', 'you are an idoit']) {
         const sessionId = sessionAtMood(mood)
         const first = await send('you are an idiot', sessionId)
         assert.equal(first.status, 200)
         assert.equal(first.data.ended, undefined)
         assert.equal(first.data.mood, Math.max(0, mood - 15))
+        assert.ok(insult.replies.includes(first.data.reply), first.data.reply)
         assert.equal(isSessionEnded(sessionId), false)
 
-        // The final reply uses the mood left by the first insult.
-        const toneAfter = mood === 60 ? 'negative' : tone
         const { status, data } = await send(second, sessionId)
         assert.equal(status, 200)
-        assert.ok(insult.leaveReplies[toneAfter].includes(data.reply), data.reply)
+        assert.equal(data.reply, insult.leaveReplies[0])
         assert.equal(data.mood, 0)
         assert.equal(data.ended, true)
         assert.equal((await send('apple', sessionId)).status, 409)
@@ -217,7 +218,7 @@ test('two insults in a row end the session at every tone, whether repeated or di
   })
 })
 
-test('any other message between insults keeps Steve in the conversation', async () => {
+test('ordinary messages and a mood reset preserve the first insult', async () => {
   await withServer(async send => {
     // A factual topic, short replies, an unknown message, an idea request and an apology.
     for (const between of ['apple', 'ok', 'why', '7', 'zzzzzzzzzzzz', 'give me an idea', 'sorry']) {
@@ -226,9 +227,41 @@ test('any other message between insults keeps Steve in the conversation', async 
       await send(between, sessionId)
       const { status, data } = await send('you are an idiot', sessionId)
       assert.equal(status, 200, between)
-      assert.equal(data.ended, undefined, between)
-      assert.equal(isSessionEnded(sessionId), false, between)
+      assert.equal(data.ended, true, between)
+      assert.equal(isSessionEnded(sessionId), true, between)
     }
+  })
+  await withServer(async (send, base) => {
+    const sessionId = sessionAtMood(50)
+    await send("Steve, you're a moron!", sessionId)
+    const reset = await fetch(`${base}/mood/reset`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sessionId })
+    })
+    assert.equal(reset.status, 200)
+    assert.equal((await send('you are stupid', sessionId)).data.ended, true)
+    const fresh = await send('you are stupid', sessionAtMood(50))
+    assert.ok(insult.replies.includes(fresh.data.reply))
+    assert.equal(fresh.data.ended, undefined)
+  })
+})
+
+test('references to insults and negated statements carry no strike or mood penalty', async () => {
+  await withServer(async send => {
+    const sessionId = sessionAtMood(50)
+    for (const message of [
+      'What does moron mean?', 'What does liar mean?', 'My friend called me a moron.',
+      'The witness was a liar.', 'You are not a moron.', "You're not a liar.", "You're not useless.",
+      '"You are a moron."', 'Are you a moron?', 'moron', 'Tell me what “shut up” means.'
+    ]) {
+      const { status, data } = await send(message, sessionId)
+      assert.equal(status, 200, message)
+      assert.equal(data.mood, 50, message)
+      assert.equal(data.ended, undefined, message)
+    }
+    assert.ok(insult.replies.includes((await send('you are an idiot', sessionId)).data.reply))
+    const information = await send('Tell me about the iPhone.', sessionId)
+    assert.match(information.data.reply, /iPhone/i)
+    assert.equal((await send('shut up', sessionId)).data.ended, true)
   })
 })
 
@@ -241,15 +274,87 @@ test('an inactivity warning does not clear the first insult', async () => {
   })
 })
 
-test('repeating other messages or reaching zero mood does not make Steve leave', async () => {
+test('British slang and common English insults count when directed at Steve', async () => {
   await withServer(async send => {
-    for (const message of ['apple', 'android', 'zzzzzzzzzzzz']) {
-      const sessionId = sessionAtMood(5)
-      for (let count = 0; count < 4; count++) {
+    for (const message of [
+      'You absolute muppet!', 'Steve, you bloody plonker.', 'Steve, pillock!',
+      'You are a numpty.', 'Piss off!', 'You are a complete jackass.',
+      "You're a hypocrite.", 'You are a waste of space.', 'You absolute dimwti!',
+      "You're full of shit.", 'You are an asshole.', 'a piece of shit!'
+    ]) {
+      const { status, data } = await send(message, sessionAtMood(50))
+      assert.equal(status, 200, message)
+      assert.ok(insult.replies.includes(data.reply), message)
+      assert.equal(data.mood, 35, message)
+      assert.equal(data.ended, undefined, message)
+    }
+
+    const sessionId = sessionAtMood(50)
+    assert.equal((await send('fuck off', sessionId)).data.mood, 35)
+    const second = await send('piece of shit', sessionId)
+    assert.deepEqual(second.data, { reply: insult.leaveReplies[0], mood: 0, ended: true })
+  })
+})
+
+test('new insult words in quotations, negations and product criticism do not count', async () => {
+  await withServer(async send => {
+    const sessionId = sessionAtMood(50)
+    for (const message of [
+      'What does pillock mean?', 'My friend called me a plonker.', 'The witness was a jackass.',
+      'You are not a muppet.', 'Steve, you are not a clown.',
+      '"piece of shit"', 'He said "piss off".', 'That charger is a piece of crap.'
+    ]) {
+      const { data } = await send(message, sessionId)
+      assert.equal(data.mood, 50, message)
+      assert.equal(data.ended, undefined, message)
+    }
+    const product = await send('The iPhone is a piece of shit.', sessionId)
+    assert.match(product.data.reply, /iPhone/i)
+    assert.equal(product.data.ended, undefined)
+    const first = await send('You absolute plonker!', sessionId)
+    assert.ok(insult.replies.includes(first.data.reply))
+    assert.equal(first.data.ended, undefined)
+  })
+})
+
+test('a chat turn that lowers mood to 10 or below ends the session', async () => {
+  await withServer(async send => {
+    for (const [message, penalty] of [['zzzzzzzzzzzz', 5], ['you are an idiot', 15]]) {
+      for (const resultingMood of [11, 10, 9, 0]) {
+        const sessionId = sessionAtMood(resultingMood + penalty)
         const { status, data } = await send(message, sessionId)
-        assert.equal(status, 200, message)
-        assert.equal(data.ended, undefined, message)
+        assert.equal(status, 200)
+        if (resultingMood === 11) {
+          assert.equal(data.mood, 11)
+          assert.equal(data.ended, undefined)
+        } else {
+          assert.equal(data.reply, "I've had enough for now. Goodbye.")
+          assert.equal(data.mood, 0)
+          assert.equal(data.ended, true)
+          assert.equal((await send('apple', sessionId)).status, 409)
+        }
       }
     }
+  })
+})
+
+test('the threshold also applies when an unclear reply loses mood while an offer is pending', async () => {
+  await withServer(async send => {
+    const sessionId = sessionAtMood(15)
+    assert.equal((await send('Compare iPhone and iPad', sessionId)).data.mood, 15)
+    const { data } = await send('zzzzzzzzzzzz', sessionId)
+    assert.deepEqual(data, { reply: "I've had enough for now. Goodbye.", mood: 0, ended: true })
+  })
+})
+
+test('unchanged or improving mood does not trigger low-mood withdrawal', async () => {
+  await withServer(async send => {
+    const sessionId = sessionAtMood(1)
+    const clarification = await send('123', sessionId)
+    assert.equal(clarification.data.mood, 1)
+    assert.equal(clarification.data.ended, undefined)
+    const positive = await send('sorry', sessionId)
+    assert.ok(positive.data.mood > 1 && positive.data.mood <= 10)
+    assert.equal(positive.data.ended, undefined)
   })
 })

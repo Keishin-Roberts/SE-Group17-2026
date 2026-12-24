@@ -109,11 +109,13 @@ async function testEveryKeyword() {
   console.log('\n--- Every keyword in conversation.json ---')
 
   for (const topic in conversation) {
-    // Timer events follow their own warning/withdrawal protocol and are tested separately.
+    // Timer events follow their own warning/withdrawal protocol.
     if (topic === 'no-response' || topic === 'double-no-response') continue
     for (const keyword of conversation[topic].keywords) {
       startSession()
-      const message = 'tell me about ' + keyword.toUpperCase()
+      const message = topic === 'insult'
+        ? `Steve, ${keyword}`
+        : 'tell me about ' + keyword.toUpperCase()
       const result = await chat(message)
       const expectedMood = Math.max(0, Math.min(100, 50 + conversation[topic].mood))
 
@@ -367,7 +369,6 @@ async function testNoMatch() {
     'do you have a phone',
     'I am tired',
     'I think so',
-    'that is garbage',
     'what is the weather',
     'put it on the table',
     'open the window',
@@ -384,6 +385,12 @@ async function testNoMatch() {
       result
     )
   }
+
+  startSession()
+  const criticism = await chat('that is garbage')
+  check('criticism without a personal target keeps mood at 50',
+    criticism.reply === 'Give me a topic or ask me a question.' && criticism.mood === 50 && !criticism.ended,
+    criticism)
 }
 
 async function testInvalidMessages() {
@@ -445,8 +452,9 @@ async function testMoodLimits() {
   let result
   for (let count = 0; count < 20; count++) {
     result = await chat('android')
+    if (result.ended) break
   }
-  check('many "android" messages stop at 0', result.mood === 0, result)
+  check('repeated penalties end the session at low mood', result.ended === true && result.mood === 0, result)
 
   // Different topics each time, otherwise the repeat penalty kicks in
   startSession()

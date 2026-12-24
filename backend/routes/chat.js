@@ -1,26 +1,39 @@
 const express = require('express')
 const {
   parseSessionId, getMood, isSessionEnded, endSession, changeMood, getLastTurn, setLastTurn,
-  drawIdea, hasInactivityWarning, setInactivityWarning
+  drawIdea, hasInactivityWarning, setInactivityWarning, recordInsult
 } = require('../mood')
 const { getReplyTone } = require('../chat-policy')
 const {
   pickRandom, pickTopicReply, shortReply, correctShortReply, clarifyShortReply,
   withFollowUp, offerProductChoices, hasHistoricalRedirect, isSocialTopic
 } = require('../chat-replies')
-const { findClosestKeyword } = require('../spelling')
+const { findClosestKeyword, findClosestPhrase } = require('../spelling')
 const { matchIntent, wantsIdea } = require('../intent-matcher')
 const { getProductChoices, findProductMatch } = require('../apple-products')
 
 const router = express.Router()
 const MAX_MESSAGE_LENGTH = 150
+const WITHDRAWAL_MOOD = 10
 
 // Topics: { "topic": { "keywords": [...], "replies": [...], "mood": number } }
 const conversation = require('../data/conversation.json')
+const insult = conversation.insult
+const directCommands = new Set([
+  'you suck', 'fuck you', 'fuck off', 'screw you', 'shut up', 'hate you', 'i hate you',
+  'piss off', 'bugger off', 'get stuffed', 'get lost', 'go to hell'
+])
+const standaloneInsults = new Set(['piece of shit', 'piece of crap'])
+const insultDescriptors = [...new Set(insult.keywords
+  .filter(keyword => !directCommands.has(keyword))
+  .map(keyword => keyword.replace(/^(?:you are|you're|you) /, '')))]
+const insultMentions = [...insultDescriptors, ...directCommands]
+const insultSpelling = insultDescriptors.map(phrase => ({ phrase, meaning: 'insult', words: phrase.split(' ') }))
 
 // Every keyword and the topic it belongs to, e.g. { "hi": "greeting", "woz": "wozniak" }
 const topicOfKeyword = {}
 for (const topic in conversation) {
+  if (topic === 'insult') continue
   for (const keyword of conversation[topic].keywords) {
     topicOfKeyword[keyword] = topic
   }
@@ -51,9 +64,6 @@ for (const area in ideas) {
 
 // The topic for users who share their own idea, it must not start idea mode
 const IDEA_FEEDBACK_TOPIC = 'idea feedback'
-
-// Two messages in a row on this topic make Jobs leave the conversation
-const INSULT_TOPIC = 'insult'
 
 // Used when the message has no known keyword
 const defaultResponse = {
@@ -116,6 +126,18 @@ function containsKeyword(message, keyword) {
   return pattern.test(message)
 }
 
+/** Accept direct address and a small set of complete hostile utterances. */
+function isDirectInsult(message) {
+  const text = message.replace(/[.!]+$/, '').trim()
+  const addressed = text.match(/^steve(?: jobs)?(?:, +| +)(.+)$/)?.[1]
+  const direct = addressed ?? text
+  if (directCommands.has(direct) || standaloneInsults.has(direct.replace(/^a /, ''))) return true
+  const target = direct.match(/^(?:you are|you're|youre|you) (.+)$/)?.[1] ?? addressed
+  if (!target) return false
+  const descriptor = target.replace(/^(?:(?:a|an|such|really|so|very|absolutely|absolute|just|total|complete|fucking|bloody|proper|utter|right|damn) )+/, '')
+  return insultDescriptors.includes(descriptor) || Boolean(findClosestPhrase(descriptor, insultSpelling)?.phrase)
+}
+
 
 /**
  * Gives an idea for the area named in the message (the longest area keyword wins),
@@ -169,7 +191,7 @@ function handleInactivity(res, sessionId, isLeaving) {
 
 /**
  * Send a final reply, set the mood to 0 and end the session.
- * Used when the user stays inactive and when they insult Jobs twice in a row.
+ * Used for inactivity, direct insults and low mood.
  */
 function leaveConversation(res, sessionId, leaveReplies) {
   const mood = changeMood(-getMood(sessionId), sessionId)
@@ -196,9 +218,13 @@ function ideaContinuation(text, ideaArea) {
 }
 
 /**
- * Save the next context and return the reply with its optional follow-up.
+ * Apply the turn's mood change before choosing whether to reply or leave.
  */
-function sendShortTurn(res, turn, sessionId, mood) {
+function sendTurn(res, turn, sessionId, previousMood, moodChange = 0) {
+  const mood = moodChange === 0 ? previousMood : changeMood(moodChange, sessionId)
+  if (mood < previousMood && mood <= WITHDRAWAL_MOOD) {
+    return leaveConversation(res, sessionId, ["I've had enough for now. Goodbye."])
+  }
   setLastTurn(turn, sessionId)
   return res.json({ reply: turn.reply, followUp: turn.followUp, mood })
 }
@@ -241,9 +267,13 @@ router.post('/', (req, res) => {
   // Short answers use the current tone without a typo, repeat or unknown-topic penalty.
   const previous = getLastTurn(sessionId)
   const currentMood = getMood(sessionId)
+  if (isDirectInsult(userMessage)) {
+    if (recordInsult(sessionId) >= 2) return leaveConversation(res, sessionId, insult.leaveReplies)
+    return sendTurn(res, { topic: 'insult', reply: pickRandom(insult.replies) }, sessionId, currentMood, insult.mood)
+  }
   let continuationArea = ideaContinuation(repeatText, previous.ideaArea)
   const turn = continuationArea ? null : shortReply(userMessage, currentMood, previous)
-  if (turn) return sendShortTurn(res, turn, sessionId, currentMood)
+  if (turn) return sendTurn(res, turn, sessionId, currentMood)
 
   // Prefer a question's topic over an accompanying greeting.
   // Within either group, the longest keyword is the most specific match.
@@ -269,7 +299,10 @@ router.post('/', (req, res) => {
 
   if (!isIdeaRequest) {
     const products = getProductChoices(userMessage)
-    if (products) return sendShortTurn(res, offerProductChoices(products, currentMood), sessionId, currentMood)
+    if (products) return sendTurn(res, offerProductChoices(products, currentMood), sessionId, currentMood)
+    if (topic === null && insultMentions.some(keyword => containsKeyword(userMessage, keyword))) {
+      return res.json({ reply: 'Give me a topic or ask me a question.', mood: currentMood })
+    }
   }
 
   // Check typos when nothing matched, or when a broad single-word match might
@@ -303,27 +336,20 @@ router.post('/', (req, res) => {
   if ((topic === null || partialSocial) && !isIdeaRequest) {
     const correction = correctShortReply(userMessage)
     if (correction?.ambiguous && topic === null) {
-      return sendShortTurn(res, clarifyShortReply(currentMood, previous), sessionId, currentMood)
+      return sendTurn(res, clarifyShortReply(currentMood, previous), sessionId, currentMood)
     }
     if (correction?.phrase) {
       continuationArea = ideaContinuation(correction.phrase, previous.ideaArea)
       isIdeaRequest = continuationArea !== null
       if (!isIdeaRequest) {
         const correctedTurn = shortReply(correction.phrase, currentMood, previous)
-        if (correctedTurn) return sendShortTurn(res, correctedTurn, sessionId, currentMood)
+        if (correctedTurn) return sendTurn(res, correctedTurn, sessionId, currentMood)
       }
     }
     if (topic === null && !isIdeaRequest && (previous.offeredTopic || previous.topicChoices || previous.productChoices)) {
       // An unrecognised input should not consume an offer the user has not answered.
-      const mood = changeMood(defaultResponse.mood, sessionId)
-      return sendShortTurn(res, clarifyShortReply(currentMood, previous), sessionId, mood)
+      return sendTurn(res, clarifyShortReply(currentMood, previous), sessionId, currentMood, defaultResponse.mood)
     }
-  }
-
-  // A second insult in a row makes Jobs leave. Any other message in between clears the first one.
-  const isInsult = !isIdeaRequest && topic === INSULT_TOPIC
-  if (isInsult && previous.wasInsult) {
-    return leaveConversation(res, sessionId, conversation[INSULT_TOPIC].leaveReplies[getReplyTone(currentMood)])
   }
 
   let reply
@@ -362,15 +388,9 @@ router.post('/', (req, res) => {
     answeredTopic = true
   }
 
-  const answeredTurn = { topic, message: repeatText, reply, ideaArea, wasInsult: isInsult }
+  const answeredTurn = { topic, message: repeatText, reply, ideaArea }
   const nextTurn = answeredTopic ? withFollowUp(answeredTurn, currentMood, previous) : answeredTurn
-  setLastTurn(nextTurn, sessionId)
-
-  // Every answer makes Jobs a bit happier or angrier
-  const mood = changeMood(moodChange, sessionId)
-
-  // The frontend uses mood separately for the status display and appearance.
-  res.json({ reply: reply, followUp: nextTurn.followUp, mood: mood })
+  return sendTurn(res, nextTurn, sessionId, currentMood, moodChange)
 })
 
 module.exports = router

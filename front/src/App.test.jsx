@@ -192,5 +192,11 @@ test('a user message can end the session, with the final reply before the left n
     const conversation = screen.getByRole('log', { name: 'Conversation' }).textContent
     expect(conversation.indexOf('We are done here.')).toBeGreaterThan(-1)
     expect(conversation.indexOf('Steve Jobs left')).toBeGreaterThan(conversation.indexOf('We are done here.'))
-    expect(screen.getByRole('button', { name: 'Start a new session' })).toBeTruthy()
+    expect(input().readOnly).toBe(true)
+    serverEnded = false
+    fireEvent.click(screen.getByRole('button', { name: 'Start a new session' }))
+    await tick(0)
+    expect(input().readOnly).toBe(false)
+    expect(document.activeElement).toBe(input())
+    expect(screen.queryByText('Steve Jobs left')).toBeNull()
 })

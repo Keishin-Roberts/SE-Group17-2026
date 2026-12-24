@@ -24,6 +24,7 @@ function getSession(sessionId = 'default') {
     sessions.set(sessionId, {
       mood: DEFAULT_MOOD,
       ended: false,
+      insultCount: 0,
       lastTurn: {},
       // Idea Jobs gave last, so a new deck never starts with the idea that ended the old one
       lastIdea: null,
@@ -56,6 +57,13 @@ function isSessionEnded(sessionId = 'default') {
  */
 function endSession(sessionId = 'default') {
   getSession(sessionId).ended = true
+}
+
+/** Count a confirmed direct insult for the lifetime of this session. */
+function recordInsult(sessionId) {
+  const session = getSession(sessionId)
+  session.insultCount += 1
+  return session.insultCount
 }
 
 /**
@@ -147,5 +155,5 @@ function resetMood(sessionId = 'default') {
 
 module.exports = {
   parseSessionId, getMood, isSessionEnded, endSession, changeMood, getLastTurn, setLastTurn,
-  drawIdea, resetMood, hasInactivityWarning, setInactivityWarning
+  drawIdea, resetMood, hasInactivityWarning, setInactivityWarning, recordInsult
 }
